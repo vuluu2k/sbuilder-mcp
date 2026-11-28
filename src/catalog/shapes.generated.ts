@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 3973
+  "structsRead": 3987
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4380,6 +4380,19 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "wallet",
         "type": "string",
         "note": "Wallet is a wallet the asker chose to spend (`org:<id>`)."
+      },
+      {
+        "name": "reach",
+        "type": "boolean",
+        "note": "Reach asks for find_api/call_api, Screen names the route the asker is on (bounded in the service — see editoragent."
+      },
+      {
+        "name": "screen",
+        "type": "string"
+      },
+      {
+        "name": "private",
+        "type": "boolean"
       }
     ],
     "source": "go",
