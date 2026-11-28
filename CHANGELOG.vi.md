@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.119.0] - 2026-11-28
+
+### Added
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.370, nên `sb_api_find` ghi rõ các trường request của editor-agent là `reach` (cung cấp `find_api`/`call_api` trên một stream), `screen` (tên route mà người hỏi đang ở) và `private` (không lưu gì; client giữ lại cuộc hội thoại).
+
 ## [0.118.0] - 2026-11-28
 
 ### Added

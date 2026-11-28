@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.119.0] - 2026-11-28
+
+### Added
+- The bundled platform catalog is regenerated from web_builder v1.0.370, so `sb_api_find` documents the editor-agent request fields `reach` (offer `find_api`/`call_api` on a stream), `screen` (the route name the asker is on) and `private` (store nothing; the client keeps the thread).
+
 ## [0.118.0] - 2026-11-28
 
 ### Added
