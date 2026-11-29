@@ -2521,7 +2521,15 @@ export const API_OPERATIONS: ApiOperation[] = [
       "ai"
     ],
     "summary": "Whether the signed-in author's sb agent is running",
-    "params": [],
+    "params": [
+      {
+        "name": "codex",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "1: on a Codex site — wait briefly past an agent without --codex for another that has it"
+      }
+    ],
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
