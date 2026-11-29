@@ -738,6 +738,10 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           .describe('action:"menu" — the menu node; "global_promote"/"template_save" — the section; "form" — a node of the open page to place it in'),
         global_kind: z.enum(['header', 'footer', 'custom']).optional(),
         template_id: z.string().optional().describe('action:"template_save" — overwrite this template\'s content'),
+        template_kind: z
+          .enum(['section', 'block'])
+          .optional()
+          .describe('block = any node, saved as a component'),
         description: z
           .string()
           .optional()
@@ -792,6 +796,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
     },
     async ({
       action,
+      template_kind,
       site_id: given,
       language,
       page_name,
@@ -855,6 +860,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           await saveTemplate(ctx, session, siteId, node_id, name, {
             dryRun: dry_run !== false,
             templateId: template_id,
+            kind: template_kind,
             description,
             categories,
             language,

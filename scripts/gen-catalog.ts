@@ -4557,6 +4557,9 @@ export const APP_SCAFFOLDS: Record<
     // `Rules` is the default path: FieldKnobs = ChromeKnobs + Knobs, mirrored by
     // FIELD_NODE_SKIN_KNOBS. This is what the FORM itself emits.
     Rules: grp('FIELD_NODE_SKIN_KNOBS'),
+    // web_builder 4d124e614 moved the input fields onto `FieldRulesFor(…, FieldKnobs)`;
+    // an unmapped name dropped five fields from this table without a word.
+    FieldKnobs: grp('FIELD_NODE_SKIN_KNOBS'),
     RadioFieldKnobs: [...grp('FIELD_CHROME_KNOBS'), ...grp('CHOICE_SKIN_KNOBS'), ...grp('RADIO_ONLY_SKIN_KNOBS')],
     CheckboxFieldKnobs: [...grp('FIELD_CHROME_KNOBS'), ...grp('CHOICE_SKIN_KNOBS'), ...grp('CHECKBOX_ONLY_SKIN_KNOBS')],
     TimeslotFieldKnobs: [...grp('FIELD_CHROME_KNOBS'), ...grp('TIMESLOT_SKIN_KNOBS'), ...grp('TIMESLOT_MARKER_SKIN_KNOBS')],
@@ -4614,7 +4617,12 @@ export const APP_SCAFFOLDS: Record<
     for (const n of named) {
       // `RulesFor` is the generic emitter a node passes its own group to; the
       // group is named beside it, so it carries no keys of its own.
-      if (n === 'RulesFor') continue;
+      // PayCardKnobs is the payment CARD's own skin (pay_card_skin), deliberately not a field's.
+      if (n === 'RulesFor' || n === 'FieldRulesFor' || n === 'PayCardKnobs') continue;
+      if (/Knobs$/.test(n) && !GO_GROUPS[n]) {
+        console.error(`${entry.name}/css.go reads fieldskin.${n}, which GO_GROUPS does not map — teach the reader`);
+        process.exit(1);
+      }
       for (const k of GO_GROUPS[n] ?? []) keys.add(k);
     }
     if (keys.size) skinByNode[entry.name] = [...keys];
@@ -5047,7 +5055,81 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     base: p.base,
     ...(p.responsive ? { responsive: p.responsive } : {}),
     ...(p.states?.hover ? { states: { hover: p.states.hover } } : {}),
+    ...((p as { parts?: unknown }).parts ? { parts: (p as { parts?: unknown }).parts } : {}),
+    ...((p as { seed?: unknown }).seed ? { seed: (p as { seed?: unknown }).seed } : {}),
   }));
+
+  // THE PART / SEED / STRIP TABLES sb_theme validates against and sb_set's
+  // preset strip reads (web_builder editor/src/theme/preset.ts). Read, never
+  // hand-copied: selectors stay on the platform, only names/states/deny cross.
+  const partsMod = (await import(resolve(repo, 'schema/src/presetParts.ts'))) as {
+    PRESET_PARTS: Record<string, Record<string, { hover?: unknown; active?: unknown; deny?: string[] }>>;
+  };
+  const seedKeysMod = (await import(resolve(repo, 'schema/src/presetSeeds.ts'))) as {
+    PRESET_SEED_KEYS: Record<string, { ns: string; key: string; values: readonly string[] }>;
+  };
+  const partSkinMod = themeMod as unknown as {
+    PART_SKIN: Record<string, Record<string, { satellite: string; keys: readonly string[] }>>;
+    satelliteSeedPart: (kind: string, part: string) => unknown;
+  };
+  const editorPreset = (await import(resolve(repo, 'editor/src/theme/preset.ts'))) as {
+    PRESET_AWARE_SKIN: Record<string, Array<{ key: string; unit: string; fallback?: string }>>;
+    FORM_BUTTON_SEEDS: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }>;
+    FORM_FIELD_SKIN_TYPES: ReadonlySet<string>;
+  };
+  const schemaIdx = (await import(resolve(repo, 'schema/src/index.ts'))) as {
+    FORM_BUTTON_PART_TYPES: Record<string, string>;
+  };
+  const presetPartTable = Object.fromEntries(
+    Object.entries(partsMod.PRESET_PARTS).map(([kind, parts]) => [
+      kind,
+      Object.fromEntries(
+        Object.entries(parts).map(([part, spec]) => [
+          part,
+          {
+            states: (['hover', 'active'] as const).filter((st) => spec[st]),
+            deny: [...(spec.deny ?? [])],
+          },
+        ]),
+      ),
+    ]),
+  );
+  const partSkin = Object.fromEntries(
+    Object.entries(partSkinMod.PART_SKIN).map(([kind, parts]) => [
+      kind,
+      Object.fromEntries(
+        Object.entries(parts).map(([part, spec]) => [
+          part,
+          {
+            satellite: spec.satellite,
+            // The host config key holding the skin node's id (meta.satellite) — a
+            // skin is a SATELLITE node, not a child, so this is how it is found.
+            configKey: (
+              (registry.ELEMENTS[kind] as { satellite?: Array<{ type: string; configKey: string }> } | undefined)
+                ?.satellite ?? []
+            ).find((x) => x.type === spec.satellite)?.configKey,
+            keys: [...spec.keys],
+            seed: partSkinMod.satelliteSeedPart(kind, part),
+          },
+        ]),
+      ),
+    ]),
+  );
+  const fallbackKnobs = Object.fromEntries(
+    Object.entries(editorPreset.PRESET_AWARE_SKIN).map(([type, knobs]) => {
+      const seen = new Set<string>();
+      return [
+        type,
+        knobs
+          .filter((k) => k.unit !== 'enum' && typeof k.fallback === 'string' && !seen.has(k.key) && seen.add(k.key))
+          .map((k) => ({ key: k.key, unit: k.unit, fallback: k.fallback })),
+      ];
+    }),
+  );
+  const formButtons = {
+    types: schemaIdx.FORM_BUTTON_PART_TYPES,
+    seeds: editorPreset.FORM_BUTTON_SEEDS,
+  };
 
   // WHICH ELEMENT WEARS WHICH PRESET, read off `meta.defaults.specials`. That is
   // where the platform stores it, so `createNode` already seeds it correctly —
@@ -5057,6 +5139,13 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     const preset = (meta as { defaults?: { specials?: Record<string, unknown> } }).defaults?.specials
       ?.stylePreset;
     if (typeof preset === 'string' && preset) elementPresets[type] = preset;
+  }
+  // WHICH LOOK FAMILY an element takes (meta.presetKind) — the kind a preset
+  // must have for sb_set stylePreset to mean anything on that element.
+  const elementPresetKinds: Record<string, string> = {};
+  for (const [type, meta] of Object.entries(registry.ELEMENTS)) {
+    const k = (meta as { presetKind?: unknown }).presetKind;
+    if (typeof k === 'string' && k) elementPresetKinds[type] = k;
   }
   // A default naming a preset the starter theme does not hold resolves to
   // nothing and renders unstyled — the exact failure THEME_VERSION 6 was bumped
@@ -5096,6 +5185,28 @@ export const PRESET_KINDS: string[] = ${JSON.stringify([...themeMod.PRESET_KINDS
  * their own "style" object does not contain.
  */
 export const ELEMENT_PRESETS: Record<string, string> = ${JSON.stringify(elementPresets, null, 2)};
+
+/** element type -> the preset kind it wears (meta.presetKind). */
+export const ELEMENT_PRESET_KINDS: Record<string, string> = ${JSON.stringify(elementPresetKinds, null, 2)};
+
+/** kind -> part -> the states it offers and the kebab-case key FAMILIES it never emits
+ *  (a family denies itself and every longhand \`<family>-…\`; "--" denies every custom property).
+ *  Source: schema/src/presetParts.ts PRESET_PARTS. */
+export const PRESET_PART_TABLE: Record<string, Record<string, { states: string[]; deny: string[] }>> = ${JSON.stringify(presetPartTable, null, 2)};
+
+/** kind -> the one drop-time seed word a preset may carry. Source: schema/src/presetSeeds.ts. */
+export const PRESET_SEED_KEYS: Record<string, { ns: string; key: string; values: string[] }> = ${JSON.stringify(seedKeysMod.PRESET_SEED_KEYS, null, 2)};
+
+/** kind -> part -> the skin node type that paints it, the keys its controls offer, and that
+ *  skin's seed as a part (satelliteSeedPart). Source: schema/src/theme.ts PART_SKIN. */
+export const PART_SKIN: Record<string, Record<string, { satellite: string; configKey: string; keys: string[]; seed: { base: Record<string, string>; responsive?: Record<string, Record<string, string>>; states?: Record<string, Record<string, string>> } }>> = ${JSON.stringify(partSkin, null, 2)};
+
+/** node type -> the skin knobs whose FALLBACK-equal value must leave the node when it starts
+ *  wearing a preset (editor PRESET_AWARE_SKIN, enum knobs excluded — they never compare). */
+export const PRESET_FALLBACK_KNOBS: Record<string, Array<{ key: string; unit: string; fallback: string }>> = ${JSON.stringify(fallbackKnobs, null, 2)};
+
+/** The form's button parts: node type per part and each part's seed (editor FORM_BUTTON_SEEDS). */
+export const FORM_BUTTON_PARTS: { types: Record<string, string>; seeds: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }> } = ${JSON.stringify(formButtons, null, 2)};
 
 /**
  * The STARTER theme — what a site that has never customised its theme resolves

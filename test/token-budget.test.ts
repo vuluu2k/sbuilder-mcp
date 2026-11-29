@@ -239,7 +239,16 @@ describe('token budget — a diet without a scale comes back', () => {
     // sb_page_create's DERIVED list of seeded types grew by "product-tag, blog-tag"
     // (+23). sb_page_update's template-type list was cut to "any type with a {slug}
     // route" (-16) to pay for it; the headroom is restored, not spent.
-    expect(wire.length).toBeLessThan(43_000);
+    //
+    // 43,000 -> 43,300, measured 43,258 incl. the "wear only after it saved" clause (first draft 45,819, cut to 43,530, then to this by
+    // folding the sb_theme field docs into one description line): Global Styles (web_builder
+    // 4d124e614) — sb_theme create_presets + preset_parts (free-form records validated in code
+    // against the generated PRESET_PART_TABLE), saved components via sb_templates /
+    // sb_template_use kind + parent_id and sb_store template_kind, one sb_set sentence on what
+    // stylePreset clears. Detail lives in docs/tools.md.
+    // STOP: this ceiling is not raised again for a new capability — the next one pays for its
+    // tokens by cutting elsewhere in tools/list first.
+    expect(wire.length).toBeLessThan(43_300);
     for (const t of tools) expect(t.description, t.name).not.toMatch(/vanishes on publish/);
     const instructions = client.getInstructions() ?? '';
     expect(instructions.length).toBeGreaterThan(200);

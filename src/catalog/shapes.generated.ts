@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 3988
+  "structsRead": 3997
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4393,6 +4393,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "private",
         "type": "boolean"
+      },
+      {
+        "name": "readData",
+        "type": "boolean",
+        "note": "ReadData: the client's thread has read shop data (editoragent."
       }
     ],
     "source": "go",
@@ -12181,6 +12186,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "type": "boolean"
       },
       {
+        "name": "kind",
+        "type": "sectiontemplates.Kind",
+        "note": "Kind is \"section\" (absent) or \"block\"; anything else is a 400."
+      },
+      {
         "name": "categoryIds",
         "type": "string[]",
         "note": "CategoryIDs files the template as it is created."
@@ -12206,6 +12216,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "listed",
         "type": "boolean | null"
+      },
+      {
+        "name": "kind",
+        "type": "string | null",
+        "note": "Kind is fixed at create."
       },
       {
         "name": "categoryIds",

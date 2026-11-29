@@ -676,6 +676,72 @@ took four pages blank in one run. Both `sb_add` and `sb_set` refuse it and name 
   every page; a pop-up edit lands on the pages the pop-up is attached to
   (`GET /api/sites/{siteId}/overlays/{id}/pages`, or all of them when `allPages`).
 
+## Global Styles: looks, parts and saved components
+
+A **look** is a style preset in the site theme. `sb_theme create_presets` adds one, `presets`
+patches its own declarations, and `preset_parts` patches its parts in place (keys you do not
+name are kept). Never written: the editor's `seededStarters` ledger.
+
+```json
+{ "create_presets": [{ "id": "tab-pill", "name": "Pill", "kind": "tab",
+    "parts": { "button": { "base": { "borderRadius": "999px" },
+                           "states": { "active": { "backgroundColor": "#171717" } } } },
+    "seed": { "config": { "tabPosition": "left" } } }], "dry_run": false }
+```
+
+**Kinds** are `PRESET_KINDS`. These part kinds carry `parts`:
+
+| kind | parts (states) | denied key families |
+| --- | --- | --- |
+| tab | button (hover, active) | — |
+| accordion | header (hover, active), body | body: `display` |
+| menu | item (hover, active), sub | sub: `display`, `position`, `top/right/bottom/left`, `inset`, `z-index` |
+| list | item (hover), icon | — |
+| content-list | item (hover), arrow (hover), dot (active) | — |
+| countdown | box, digit, label | — |
+| carousel | arrow (hover), dot (active) | arrow: `background`, `color`, `--*`; dot: `background`, `--*` |
+| form | submit (hover), next (hover), back (hover) | all: `display` |
+| filter | option (hover, active), box (hover, active), track, range, handle | option: `color`, `border`, `--*`; box: `background`, `border`, `outline`, `--*`; track: `height`, `background`, `--*`; range: `background`; handle: `width`, `height`, `border`, `background` |
+
+A family denies itself and every longhand (`border` denies `borderTopColor`). The platform
+SAVES an unknown part, a missing state or a denied key and paints nothing, so `sb_theme`
+refuses all three before writing. A part kind created without `parts` is fine: the editor fills
+each part from its skin seed when the site is opened. **Seed:** only `tab` takes one,
+`config.tabPosition` (`top`, `bottom`, `left`, `right`). It is copied onto a tab once, when
+dropped.
+
+**Limits.** A menu look reaches 4 submenu levels. A countdown's config looks (box colour,
+corner, gap, digit size/colour) and a filter's accent, box size, radius and border are node
+config, not preset-able. `filter` is one kind for five shapes. Box parts do nothing on a tag or
+slider filter, option parts do nothing on a slider, and track/range/handle apply to a slider
+only. Carousel arrow and dot colours are host variables, so a bare carousel nested in a styled
+one inherits them.
+
+**Wearing a look** is `sb_set` `specials.stylePreset`. `sb_set` applies the look the same way
+the editor does, in the same save. These values would hide it, so they are cleared:
+
+- a form's skin values equal to the fallback (base and every breakpoint), when the form wore
+  no look before;
+- a form's own button values equal to the button seed (same document only);
+- a tab, accordion or menu skin's seed-equal values for the keys the part offers.
+
+The seed values are cleared **only when the site's stored theme (GET theme) holds the
+preset**. A preset the server does not hold yet is worn in name only: nothing paints and
+`preset_apply` says so. Create the preset first, then set it again. `preset_apply` also lists
+the skin keys that keep an author value and still outrank the part. Values left by a retired
+Form look or Menu look card are not cleared; unset them by hand.
+
+**Form look inheritance.** A form PLACEMENT on a page (a `form` node with `formId`) normally
+carries **no** `stylePreset`. It follows the look set on the form document's root, and
+`"none"` or an unset value on a placement means "follow the form". A preset set on a placement
+cannot clear seed values inside the form document.
+
+**Saved components** are section templates with `kind:"block"`. `sb_templates kind:"block"`
+lists them. `sb_store action:"template_save" template_kind:"block"` saves any node, not only a
+page section. `sb_template_use kind:"block" parent_id:<container>` inserts one as the
+container's last child. A block never leaves its site: share or instantiate answers
+`400 block_not_shareable`, and a PATCH naming `kind` answers `400 kind_immutable`.
+
 ## `sb_move` / `sb_remove`
 
 | Arg | Type | Notes |

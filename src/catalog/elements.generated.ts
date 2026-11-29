@@ -1774,6 +1774,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "childAllows": [],
     "defaults": {
       "specials": {
+        "stylePreset": "divider-default",
         "contentType": "none",
         "label": "OR",
         "iconName": "StarFill",
@@ -2451,7 +2452,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "name the filter after the question a shopper is asking (\"Brand\", \"Size\"), not after the database field",
       "leave the source on All filter values so a new category appears without re-editing the page, and exclude the few you do not want",
-      "a filter with no matching products renders nothing at all, so an empty-looking page usually means the catalog has no values for that source yet"
+      "a filter with no matching products renders nothing at all, so an empty-looking page usually means the catalog has no values for that source yet",
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
     ],
     "semantics": [
       "filter",
@@ -2666,7 +2668,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "give every value a colour: an unmapped value still renders, as an empty ringed swatch, and a shopper cannot tell what it stands for",
       "keep the swatch large enough to be a comfortable tap target on a phone — the size is per-breakpoint, so it can grow there",
-      "point it at the attribute axis that actually holds colours, not at the whole attribute source"
+      "point it at the attribute axis that actually holds colours, not at the whole attribute source",
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
     ],
     "semantics": [
       "filter",
@@ -2882,7 +2885,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "offer a value that means \"any\", or a shopper who picks one can never get back to the full list from this control",
       "keep the label a question with one answer (\"Availability\"), which is what the round box already promises",
-      "order the values the way a shopper would scan them, not the way the catalog returns them"
+      "order the values the way a shopper would scan them, not the way the catalog returns them",
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
     ],
     "semantics": [
       "filter",
@@ -3095,7 +3099,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "keep labels to a word or two so the row wraps predictably at every breakpoint",
       "the columns control is what fits chips per line; lower it on mobile rather than shrinking the text",
-      "a chip with no products is hidden on the storefront, so a sparse-looking row usually means the catalog, not the filter"
+      "a chip with no products is hidden on the storefront, so a sparse-looking row usually means the catalog, not the filter",
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
     ],
     "semantics": [
       "filter",
@@ -3290,7 +3295,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "set the bounds to the real cheapest and dearest products; a max far above the catalog leaves most of the track dead",
       "the two labels are your own words — write them in the currency a shopper reads, since the element never formats money itself",
-      "a shopper can also arrive with a range in the URL, so the handles show what the page is already filtered to"
+      "a shopper can also arrive with a range in the URL, so the handles show what the page is already filtered to",
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
     ],
     "semantics": [
       "filter",
@@ -6672,13 +6678,6 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             ]
           },
           {
-            "key": "form_look",
-            "label": "Form look",
-            "controls": [
-              "form_look"
-            ]
-          },
-          {
             "key": "field_chrome",
             "label": "Label & hint",
             "controls": [
@@ -6765,7 +6764,6 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "border",
       "corner",
       "shadow",
-      "form_look",
       "field_chrome",
       "field_skin",
       "field_text_skin",
@@ -6791,7 +6789,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "Ask for the fewest fields that make the request answerable. Every additional field measurably reduces the number of people who finish.",
       "Say what happens next — when a reply is coming, what the address is used for — near the submit button rather than after it.",
-      "A form split into parts still sends one response, so the submit button belongs on the part the visitor reaches last."
+      "A form split into parts still sends one response, so the submit button belongs on the part the visitor reaches last.",
+      "To restyle every field at once set specials.stylePreset to a preset of the `form` family (form-default, form-outlined, form-soft, form-pill, form-minimal, form-dark); the form's own skin config still wins."
     ],
     "semantics": [
       "form",
@@ -11484,7 +11483,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "Children must be list-item elements — one per point",
       "Keep each item to a short phrase",
-      "Typography set on the list cascades to every item"
+      "Typography set on the list cascades to every item",
+      "Set specials.stylePreset to a `list` family preset (list-divided, list-badges, list-muted) to restyle every item"
     ],
     "semantics": [
       "list",
@@ -11792,7 +11792,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Keep tab labels to 1–2 words so the row stays on one line",
       "2–5 tabs reads best; more than ~6 starts to crowd the row",
       "Order tabs by importance — config.activeTab picks the tab shown first (0-based)",
-      "config.tabPosition places the button row: top, bottom, left or right of the panels"
+      "config.tabPosition places the button row: top, bottom, left or right of the panels",
+      "Set specials.stylePreset to a `tab` family preset (tab-underline, tab-pill, tab-outline) to restyle every tab button"
     ],
     "semantics": [
       "layout",
@@ -12241,7 +12242,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "Keep header labels to 3–6 words for fast scanning",
       "Open the most important item by default (config.openItems: [0])",
-      "3–8 items reads best; more than ~10 becomes hard to navigate"
+      "3–8 items reads best; more than ~10 becomes hard to navigate",
+      "Set specials.stylePreset to an `accordion` family preset (accordion-divided, accordion-card, accordion-minimal) to restyle every header"
     ],
     "semantics": [
       "layout",
@@ -12864,13 +12866,6 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             ]
           },
           {
-            "key": "menu_look",
-            "label": "Menu look",
-            "controls": [
-              "menu_look"
-            ]
-          },
-          {
             "key": "size",
             "label": "Size",
             "controls": [
@@ -12957,7 +12952,6 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "menu_skins",
       "menu_source",
       "menu_structure",
-      "menu_look",
       "width_select",
       "height_select",
       "size_bounds",
@@ -12993,7 +12987,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "items come from the referenced site menu — edit them once in Manage menu and every placement updates",
       "keep top-level labels short (one or two words); long labels wrap badly in a horizontal bar",
-      "desktop is a horizontal row with 16px gap; mobile flips to a vertical column with 8px gap"
+      "desktop is a horizontal row with 16px gap; mobile flips to a vertical column with 8px gap",
+      "Set specials.stylePreset to a `menu` family preset (menu-plain, menu-pill-active…) to restyle every link; it loads the menu script"
     ],
     "semantics": [
       "menu",
@@ -15388,7 +15383,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "The four unit labels (dayLabel/hourLabel/minuteLabel/secondLabel) are short words under each box, not sentences",
       "expiredText is the line shown once the countdown reaches zero — word it as the sale being over, not as an error",
       "sourceFlashSale: true counts to the end of the flash sale running right now (falling back to endsAt when none runs) — use it on a flash-sale block instead of typing an end time",
-      "sourceCode only matters when the SAME code is also published on a voucher-list — leave it empty for a countdown with no discount behind it"
+      "sourceCode only matters when the SAME code is also published on a voucher-list — leave it empty for a countdown with no discount behind it",
+      "Set specials.stylePreset to a `countdown` family preset (countdown-elevated, countdown-compact) to shape boxes and labels"
     ],
     "semantics": [
       "store",
@@ -38155,7 +38151,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Toggle config.showArrows / config.showDots for the navigation affordances",
       "Enable config.autoplay (with config.autoplayMs) for a self-advancing banner",
       "Set config.transition to \"fade\" for a cross-fade instead of a horizontal slide",
-      "Set config.navPosition to \"bottom-right\" to group the arrows in the bottom-right corner with the pagination bars beside them (a fashion-store hero); \"sides\" (default) centres them on each edge"
+      "Set config.navPosition to \"bottom-right\" to group the arrows in the bottom-right corner with the pagination bars beside them (a fashion-store hero); \"sides\" (default) centres them on each edge",
+      "Set specials.stylePreset to a `carousel` family preset (carousel-dark, carousel-soft) for the arrows and dots"
     ],
     "semantics": [
       "carousel",
@@ -38721,7 +38718,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "Children must be content-list-item elements — one per block",
       "Set \"items per row\" to match the number of blocks (3 is the common default)",
-      "Keep each block short: an icon/image, a heading, and one or two sentences"
+      "Keep each block short: an icon/image, a heading, and one or two sentences",
+      "Set specials.stylePreset to a `content-list` family preset (content-list-elevated, content-list-dark-nav) to restyle items"
     ],
     "semantics": [
       "content-list",

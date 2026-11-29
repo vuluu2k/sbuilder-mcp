@@ -24853,6 +24853,13 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Site ID"
+      },
+      {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "section or block; absent means section"
       }
     ],
     "bodyDescribed": false,

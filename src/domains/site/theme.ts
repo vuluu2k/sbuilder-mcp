@@ -1,4 +1,12 @@
-import { ELEMENT_PRESETS, STARTER_THEME } from '../../catalog/theme.generated.js';
+import {
+  ELEMENT_PRESETS,
+  FORM_BUTTON_PARTS,
+  PART_SKIN,
+  PRESET_FALLBACK_KNOBS,
+  PRESET_PART_TABLE,
+  PRESET_SEED_KEYS,
+  STARTER_THEME,
+} from '../../catalog/theme.generated.js';
 import type { StarterTheme, StylePreset } from '../../catalog/theme-types.js';
 import type { SourceTokens } from './sourcetokens.js';
 
@@ -394,3 +402,339 @@ export function applyThemePatch(theme: StarterTheme, patch: ThemePatch): ThemeAp
 }
 
 export { STARTER_THEME };
+
+// ── Preset parts: validation ────────────────────────────────────────────────
+
+const kebab = (k: string) => (k.startsWith('--') ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
+
+/** The deny family (presetParts.ts) that swallows `key`, or null. */
+export function deniedFamily(kind: string, part: string, key: string): string | null {
+  const k = kebab(key);
+  for (const f of PRESET_PART_TABLE[kind]?.[part]?.deny ?? []) {
+    if (k === f || k.startsWith(f === '--' ? '--' : `${f}-`)) return f;
+  }
+  return null;
+}
+
+/**
+ * Every reason `parts` would save 200 and paint nothing on a `kind` preset: an
+ * unknown part, a state the part has no selector for, a denied key. The platform
+ * accepts all three (O17), so this is the only place they are caught.
+ */
+export function presetPartProblems(kind: string, parts: Record<string, unknown>): string[] {
+  const table = PRESET_PART_TABLE[kind];
+  const out: string[] = [];
+  for (const [part, raw] of Object.entries(parts)) {
+    const spec = table?.[part];
+    if (!spec) {
+      out.push(
+        table
+          ? `"${part}" is not a ${kind} part — its parts are ${Object.keys(table).join(', ')}`
+          : `a ${kind} preset has no parts (part kinds: ${Object.keys(PRESET_PART_TABLE).join(', ')})`,
+      );
+      continue;
+    }
+    const isDecls = (v: unknown) =>
+      !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every((x) => typeof x === 'string');
+    const r = raw as Record<string, unknown> | null;
+    const bad =
+      !r || typeof r !== 'object' ||
+      Object.keys(r).some((k) => !['base', 'responsive', 'states'].includes(k)) ||
+      (r.base !== undefined && !isDecls(r.base)) ||
+      [r.responsive, r.states].some((m) => m !== undefined && (typeof m !== 'object' || !Object.values(m as object).every(isDecls)));
+    if (bad) {
+      out.push(`${kind}.${part} must be { base?, responsive?: {bp: decls}, states?: {hover|active: decls} } with string values`);
+      continue;
+    }
+    const style = (raw ?? {}) as {
+      base?: Record<string, string>;
+      responsive?: Record<string, Record<string, string>>;
+      states?: Record<string, Record<string, string>>;
+    };
+    const lanes: Array<[string, Record<string, string> | undefined]> = [
+      ['base', style.base],
+      ...Object.entries(style.responsive ?? {}).map(([bp, v]) => [`responsive.${bp}`, v] as [string, Record<string, string>]),
+      ...Object.entries(style.states ?? {}).map(([st, v]) => [`states.${st}`, v] as [string, Record<string, string>]),
+    ];
+    for (const st of Object.keys(style.states ?? {})) {
+      if (!spec.states.includes(st)) {
+        out.push(`${kind}.${part} has no "${st}" state (it offers: ${spec.states.join(', ') || 'none'})`);
+      }
+    }
+    for (const [lane, decls] of lanes) {
+      for (const key of Object.keys(decls ?? {})) {
+        const fam = deniedFamily(kind, part, key);
+        if (fam) out.push(`${kind}.${part}.${lane}.${key} is denied (family "${fam}") — it never emits`);
+      }
+    }
+  }
+  return out;
+}
+
+/** A seed the kind does not take, or a word outside its vocabulary. */
+export function presetSeedProblem(kind: string, seed: Record<string, Record<string, string>> | undefined): string | null {
+  if (!seed) return null;
+  const k = PRESET_SEED_KEYS[kind];
+  if (!k) return `a ${kind} preset takes no seed (only: ${Object.keys(PRESET_SEED_KEYS).join(', ')})`;
+  for (const [ns, keys] of Object.entries(seed)) {
+    for (const [key, v] of Object.entries(keys ?? {})) {
+      if (ns !== k.ns || key !== k.key) return `a ${kind} seed is ${k.ns}.${k.key} only, not ${ns}.${key}`;
+      if (!k.values.includes(v)) return `${k.ns}.${k.key} must be one of ${k.values.join(', ')}`;
+    }
+  }
+  return null;
+}
+
+// ── Applying a preset: the editor's strip rules (editor/src/theme/preset.ts) ──
+
+type Lane = Record<string, unknown> | undefined;
+export interface PresetNode {
+  id: string;
+  data: { type: string; parent?: string; nodes?: string[] };
+  style?: Lane;
+  config?: Lane;
+  specials?: Lane;
+  responsive?: Record<string, { style?: Lane; config?: Lane } | undefined>;
+}
+type Bp = 'desktop' | 'laptop' | 'tablet' | 'mobile';
+const BPS: Bp[] = ['desktop', 'laptop', 'tablet', 'mobile'];
+const slotOf = (n: PresetNode, ns: 'style' | 'config', bp: Bp): Lane =>
+  bp === 'desktop' ? n[ns] : n.responsive?.[bp]?.[ns];
+
+/** One write the strip adds to sb_set's batch (`value` absent = unset). */
+export interface StripWrite {
+  id: string;
+  namespace: 'style' | 'config';
+  bp: Bp;
+  key: string;
+  value?: unknown;
+  /** An interaction-state lane (satellite skins' hover/active). */
+  state?: 'hover' | 'active';
+  rule: 'fallback_skin' | 'button_seed' | 'satellite_seed';
+}
+
+/** fieldSkinDeclarations' "equal to the fallback" test (schema/src/elements/fieldSkin.ts). */
+function fallbackEqual(k: { unit: string; fallback: string }, raw: unknown): boolean {
+  if (raw == null || raw === '') return false;
+  const v = k.unit === 'px' ? `${Number(raw)}px` : k.unit === 'num' ? String(Number(raw)) : String(raw);
+  if (k.unit !== '' && !Number.isFinite(Number(raw))) return false;
+  return v === k.fallback;
+}
+
+/** fallbackSkinValuesToClear: a fallback-equal skin value on base or any slot. */
+export function fallbackSkinValuesToClear(node: PresetNode): StripWrite[] {
+  const knobs = PRESET_FALLBACK_KNOBS[node.data.type];
+  if (!knobs) return [];
+  const out: StripWrite[] = [];
+  for (const bp of BPS) {
+    const slot = slotOf(node, 'config', bp);
+    if (!slot) continue;
+    for (const k of knobs) {
+      if (Object.hasOwn(slot, k.key) && fallbackEqual(k, slot[k.key])) {
+        // NULL, not a delete (editor clearFallbackSkinValues): the key stays present to the
+        // cascade, so a base pin still stops a narrower value falling back up to desktop.
+        out.push({ id: node.id, namespace: 'config', bp, key: k.key, value: null, rule: 'fallback_skin' });
+      }
+    }
+  }
+  return out;
+}
+
+function formButtonPart(n: PresetNode): string | undefined {
+  const t = FORM_BUTTON_PARTS.types;
+  if (n.data.type === t.submit) return 'submit';
+  if (n.data.type !== t.next) return undefined;
+  return n.specials?.dir === 'prev' ? 'back' : 'next';
+}
+
+/** ownedFormNodes: descendants in THIS document, a nested form and its subtree excluded. */
+function ownedFormNodes(form: PresetNode, get: (id: string) => PresetNode | undefined): PresetNode[] {
+  const out: PresetNode[] = [];
+  const seen = new Set([form.id]);
+  const walk = (id: string) => {
+    for (const kid of get(id)?.data.nodes ?? []) {
+      if (seen.has(kid)) continue;
+      seen.add(kid);
+      const n = get(kid);
+      if (!n || n.data.type === 'form') continue;
+      out.push(n);
+      walk(kid);
+    }
+  };
+  walk(form.id);
+  return out;
+}
+
+/**
+ * seedEqualButtonValuesToClear + clearSeedButtonValues: a form button's own value
+ * equal to its part's seed shadows the preset's part rule, so it leaves — base and
+ * every slot up to the first author value; base keeps '' when a narrower slot keeps
+ * its own. Hover: seed-equal stateHover keys leave the map.
+ * ponytail: retired FORM_LOOKS values are NOT stripped here (see the sb_set note).
+ */
+export function seedEqualButtonValuesToClear(
+  form: PresetNode,
+  get: (id: string) => PresetNode | undefined,
+): StripWrite[] {
+  if (form.data.type !== 'form') return [];
+  const out: StripWrite[] = [];
+  for (const n of ownedFormNodes(form, get)) {
+    const part = formButtonPart(n);
+    if (!part) continue;
+    const seed = FORM_BUTTON_PARTS.seeds[part];
+    for (const [key, want] of Object.entries(seed.style)) {
+      const listed: Bp[] = [];
+      let kept = false;
+      let keptNarrow = false;
+      for (const bp of BPS) {
+        const v = slotOf(n, 'style', bp)?.[key];
+        if (v === undefined || v === '') continue;
+        if (!kept && v === want) listed.push(bp);
+        else {
+          kept = true;
+          if (bp !== 'desktop') keptNarrow = true;
+        }
+      }
+      for (const bp of listed) {
+        out.push({
+          id: n.id, namespace: 'style', bp, key, rule: 'button_seed',
+          ...(bp === 'desktop' && keptNarrow ? { value: '' } : {}),
+        });
+      }
+    }
+    const hover = n.config?.stateHover as Record<string, unknown> | undefined;
+    if (hover && typeof hover === 'object') {
+      const left = { ...hover };
+      for (const [k, v] of Object.entries(seed.hover)) if (hover[k] === v) delete left[k];
+      if (Object.keys(left).length !== Object.keys(hover).length) {
+        out.push({
+          id: n.id, namespace: 'config', bp: 'desktop', key: 'stateHover', rule: 'button_seed',
+          ...(Object.keys(left).length ? { value: left } : {}),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * satelliteSkinWrites, the CLEARING direction: when the new preset has the part,
+ * a skin satellite (found through host.config[configKey]) gives up every
+ * SEED-equal value of the keys the part's controls offer — base, each slot up to
+ * the first author value, and the hover/active state at base — so the part paints.
+ * Author values stay and are returned as `kept` for the note.
+ * ponytail: the restore direction (wearing a part-less preset after a part one)
+ * and retired MENU_LOOKS values are not ported; the sb_set note says so.
+ */
+export function satelliteSkinWrites(
+  host: PresetNode,
+  kind: string,
+  get: (id: string) => PresetNode | undefined,
+): { writes: StripWrite[]; kept: Array<{ id: string; keys: string[] }> } {
+  const writes: StripWrite[] = [];
+  const kept: Array<{ id: string; keys: string[] }> = [];
+  if (kind !== host.data.type) return { writes, kept };
+  for (const spec of Object.values(PART_SKIN[kind] ?? {})) {
+    const id = spec.configKey ? host.config?.[spec.configKey] : undefined;
+    const n = typeof id === 'string' ? get(id) : undefined;
+    if (!n) continue;
+    const authorKeys = new Set<string>();
+    for (const key of spec.keys) {
+      let authorAbove = false;
+      const rest = BPS.map((bp) => {
+        const w = bp === 'desktop' ? spec.seed.base[key] : spec.seed.responsive?.[bp]?.[key];
+        return { bp, want: typeof w === 'string' ? w : undefined, own: slotOf(n, 'style', bp)?.[key] };
+      });
+      for (const { bp, want, own } of rest) {
+        const author = typeof own === 'string' && own !== '' && own !== want;
+        if (want !== undefined && own === want && !(bp !== 'desktop' && authorAbove)) {
+          const narrowKept =
+            bp === 'desktop' &&
+            rest.some((r) => r.bp !== 'desktop' && typeof r.own === 'string' && r.own !== '' && r.own !== r.want);
+          writes.push({
+            id: n.id, namespace: 'style', bp, key, rule: 'satellite_seed',
+            ...(narrowKept ? { value: '' } : {}),
+          });
+        }
+        if (author) {
+          authorAbove = true;
+          authorKeys.add(key);
+        }
+      }
+      const states = (n as { states?: Record<string, { style?: Lane } | undefined> }).states;
+      for (const st of ['hover', 'active'] as const) {
+        const want = spec.seed.states?.[st]?.[key];
+        const own = states?.[st]?.style?.[key];
+        if (want !== undefined && own === want) {
+          writes.push({ id: n.id, namespace: 'style', bp: 'desktop', key, state: st, rule: 'satellite_seed' });
+        }
+      }
+    }
+    if (authorKeys.size) kept.push({ id: n.id, keys: [...authorKeys] });
+  }
+  return { writes, kept };
+}
+
+export interface PresetApplyPlan {
+  writes: StripWrite[];
+  /** Plain sentences the caller must read: what still paints and what to do. */
+  notes: string[];
+}
+
+/**
+ * What applyPreset (editor/src/theme/preset.ts) would also write when `node`
+ * starts wearing `presetId`. `held` is the "server holds the preset" gate (O35):
+ * the stored theme (GET theme) carries the id. Not held → only the fallback-skin
+ * strip runs (ungated in the editor too) and the note says the preset is worn in
+ * name only.
+ */
+export function presetApplyPlan(
+  node: PresetNode,
+  presetId: string,
+  theme: StarterTheme | null,
+  get: (id: string) => PresetNode | undefined,
+): PresetApplyPlan {
+  const notes: string[] = [];
+  const writes: StripWrite[] = [];
+  const own = node.specials?.stylePreset;
+  const hadPreset = typeof own === 'string' && own !== '';
+  // Clearing a look (stylePreset '') runs no strip — the editor's clearPreset never does.
+  if (!presetId) return { writes, notes };
+  if (!hadPreset) writes.push(...fallbackSkinValuesToClear(node));
+  const preset = theme?.presets?.find((p) => p.id === presetId) ?? null;
+  if (!preset) {
+    notes.push(
+      theme
+        ? `"${presetId}" is not in this site's STORED theme, so it is worn in name only: nothing paints ` +
+            'and no seed value was cleared. Create it with sb_theme create_presets first, then set it again.'
+        : "This site's theme could not be read, so no seed value was cleared and the look may not paint. " +
+            'Set stylePreset again once sb_theme reads the theme.',
+    );
+    return { writes, notes };
+  }
+  if (node.data.type === 'form') {
+    if (node.specials?.formId) {
+      notes.push(
+        'This is a form PLACEMENT: its fields and buttons live in the form document, so their seed ' +
+          'values were not cleared here. A placement normally carries NO stylePreset — it follows the ' +
+          "form's own look (set it on the form document root with sb_form); unset it to follow the form.",
+      );
+    } else writes.push(...seedEqualButtonValuesToClear(node, get));
+  }
+  const sat = satelliteSkinWrites(node, preset.kind, get);
+  writes.push(...sat.writes);
+  if (sat.kept.length) {
+    notes.push(
+      "These skin nodes keep author values, which outrank the preset's parts: " +
+        sat.kept.map((s) => `${s.id} (${s.keys.join(', ')})`).join('; ') +
+        ' — unset those style keys with sb_set (every breakpoint) if the part should paint.',
+    );
+  }
+  if (node.data.type === 'form' || preset.kind === 'menu') {
+    notes.push(
+      'Values left by a RETIRED form/menu look (the old Form look / Menu look cards) are not ' +
+        'cleared by this server; if the node still looks unchanged, unset its skin keys.',
+    );
+  }
+  return { writes, notes };
+}

@@ -884,9 +884,10 @@ export async function detachGlobal(
  * drawer a band member (`promote.ts canPromoteToGlobal`), and an app block's
  * interior is stored nowhere. So any stamp anywhere in the subtree refuses.
  */
-function liftable(doc: DocLike, nodeId: string | undefined, action: string): string {
+function liftable(doc: DocLike, nodeId: string | undefined, action: string, block = false): string {
   if (!nodeId) throw new Error(`sbuilder: action:"${action}" needs node_id — a section on the open page.`);
-  if (!pageChildren(doc).includes(nodeId)) {
+  // A BLOCK (saved component) is any node below ROOT; a section must be a page section.
+  if (block ? !doc.nodes[nodeId] || nodeId === doc.root_node_id : !pageChildren(doc).includes(nodeId)) {
     throw new Error(
       `sbuilder: action:"${action}" takes a page SECTION — a direct child of ROOT that is not an ` +
         `overlay. "${nodeId}" is not one; sb_outline shows the page's sections.`,
@@ -1069,10 +1070,10 @@ export async function saveTemplate(
   siteId: string,
   nodeId: string | undefined,
   name: string | undefined,
-  opts: { dryRun: boolean; templateId?: string; description?: string; categories?: string[]; language?: string },
+  opts: { dryRun: boolean; templateId?: string; kind?: 'section' | 'block'; description?: string; categories?: string[]; language?: string },
 ): Promise<Record<string, unknown>> {
   const doc = session.current();
-  const id = liftable(doc.doc, nodeId, 'template_save');
+  const id = liftable(doc.doc, nodeId, 'template_save', opts.kind === 'block');
   const base = `/api/sites/${encodeURIComponent(siteId)}/section-templates`;
   // Read only when it is used: a plain save must not start failing because the
   // catalogue read does.
@@ -1142,7 +1143,13 @@ export async function saveTemplate(
     method: 'POST',
     path: base,
     token: siteToken(ctx),
-    body: { name: name.trim(), ...(description ? { description } : {}), document, ...(categoryIds ? { categoryIds } : {}) },
+    body: {
+      name: name.trim(),
+      ...(description ? { description } : {}),
+      document,
+      ...(categoryIds ? { categoryIds } : {}),
+      ...(opts.kind === 'block' ? { kind: 'block' } : {}),
+    },
     fetchImpl: ctx.fetchImpl,
   })) as { sectionTemplate?: { id?: unknown; categoryIds?: string[] } };
   const tid = made.sectionTemplate?.id;

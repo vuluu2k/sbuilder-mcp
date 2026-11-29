@@ -40,6 +40,16 @@ export interface StylePreset {
   base: Record<string, string>;
   responsive?: Record<string, Record<string, string>>;
   states?: { hover?: Record<string, string> };
+  /** Per-part looks for a part kind (tab, menu, form…); names in PRESET_PART_TABLE. */
+  parts?: Record<string, PresetPartStyle>;
+  /** Drop-time seed (PRESET_SEED_KEYS), copied onto a node once at drop, never re-applied. */
+  seed?: { config?: Record<string, string>; specials?: Record<string, string> };
+}
+
+export interface PresetPartStyle {
+  base: Record<string, string>;
+  responsive?: Record<string, Record<string, string>>;
+  states?: { hover?: Record<string, string>; active?: Record<string, string> };
 }
 
 export interface StarterTheme {

@@ -669,6 +669,71 @@ mọi trang mang nó. Không phải giả định: một lần chạy đã làm 
   xuống mọi trang; sửa pop-up rơi xuống các trang pop-up được gắn
   (`GET /api/sites/{siteId}/overlays/{id}/pages`, hoặc tất cả khi `allPages`).
 
+## Global Styles: kiểu dáng, phần (part) và thành phần đã lưu
+
+Một **kiểu dáng** (look) là một style preset trong theme của site. `sb_theme create_presets`
+tạo mới, `presets` sửa khai báo của chính preset, `preset_parts` sửa các phần tại chỗ (khóa
+không nêu thì giữ nguyên). Không bao giờ ghi sổ `seededStarters` của editor.
+
+```json
+{ "create_presets": [{ "id": "tab-pill", "name": "Pill", "kind": "tab",
+    "parts": { "button": { "base": { "borderRadius": "999px" },
+                           "states": { "active": { "backgroundColor": "#171717" } } } },
+    "seed": { "config": { "tabPosition": "left" } } }], "dry_run": false }
+```
+
+**Kind** là `PRESET_KINDS`. Các kind có phần (`parts`):
+
+| kind | phần (trạng thái) | họ khóa bị chặn |
+| --- | --- | --- |
+| tab | button (hover, active) | — |
+| accordion | header (hover, active), body | body: `display` |
+| menu | item (hover, active), sub | sub: `display`, `position`, `top/right/bottom/left`, `inset`, `z-index` |
+| list | item (hover), icon | — |
+| content-list | item (hover), arrow (hover), dot (active) | — |
+| countdown | box, digit, label | — |
+| carousel | arrow (hover), dot (active) | arrow: `background`, `color`, `--*`; dot: `background`, `--*` |
+| form | submit (hover), next (hover), back (hover) | tất cả: `display` |
+| filter | option (hover, active), box (hover, active), track, range, handle | option: `color`, `border`, `--*`; box: `background`, `border`, `outline`, `--*`; track: `height`, `background`, `--*`; range: `background`; handle: `width`, `height`, `border`, `background` |
+
+Một họ chặn chính nó và mọi khóa con (`border` chặn `borderTopColor`). Nền tảng vẫn LƯU một
+phần lạ, một trạng thái không có hoặc một khóa bị chặn mà không tô gì, nên `sb_theme` từ chối
+cả ba trước khi ghi. Tạo một kind có phần mà không kèm `parts` vẫn được: editor tự điền từng
+phần từ seed của skin khi mở site. **Seed:** chỉ `tab` có, `config.tabPosition` (`top`,
+`bottom`, `left`, `right`). Seed được chép lên tab một lần, lúc thả.
+
+**Giới hạn.** Kiểu dáng menu tới 4 cấp menu con. Các kiểu cấu hình của countdown (màu ô, bo
+góc, khoảng cách, cỡ/màu chữ số) và accent, cỡ ô, bo góc, viền của filter là config của node,
+không đặt bằng preset được. `filter` là một kind cho năm dạng. Phần box không có tác dụng trên
+filter dạng tag hoặc slider, phần option không có tác dụng trên slider, còn track/range/handle
+chỉ dùng cho slider. Màu mũi tên và chấm của carousel là biến của host, nên một carousel trần
+lồng trong carousel đã tạo kiểu sẽ thừa hưởng chúng.
+
+**Mặc một kiểu dáng** là `sb_set` `specials.stylePreset`. `sb_set` áp kiểu dáng giống editor,
+trong cùng một lần lưu. Các giá trị sau sẽ che kiểu dáng nên được xoá:
+
+- giá trị skin của form bằng giá trị fallback (base và mọi breakpoint), khi form trước đó chưa
+  mặc kiểu dáng nào;
+- giá trị riêng của nút trong form bằng seed của nút (chỉ trong cùng tài liệu);
+- giá trị bằng seed của skin tab, accordion hoặc menu, với các khóa mà phần đó cung cấp.
+
+Các giá trị seed chỉ được xoá **khi theme đã lưu của site (GET theme) có preset đó**. Preset mà
+server chưa có thì chỉ mặc trên danh nghĩa: không tô gì và `preset_apply` nói rõ điều này. Hãy
+tạo preset trước rồi đặt lại. `preset_apply` cũng liệt kê các khóa skin còn giữ giá trị của tác
+giả, vẫn ưu tiên hơn phần. Giá trị do thẻ Form look hoặc Menu look cũ (đã bỏ) để lại thì không
+được xoá; hãy tự bỏ chúng.
+
+**Form thừa hưởng kiểu dáng.** Một BẢN ĐẶT form trên trang (node `form` có `formId`) thường
+**không** có `stylePreset`. Nó theo kiểu dáng đặt trên gốc tài liệu form, và `"none"` hoặc để
+trống trên bản đặt nghĩa là "theo form". Preset đặt trên bản đặt không xoá được seed bên trong
+tài liệu form.
+
+**Thành phần đã lưu** là section template có `kind:"block"`. `sb_templates kind:"block"` liệt
+kê chúng. `sb_store action:"template_save" template_kind:"block"` lưu bất kỳ node nào, không chỉ
+section của trang. `sb_template_use kind:"block" parent_id:<container>` chèn một thành phần làm
+con cuối của container. Block không rời khỏi site của nó: chia sẻ hoặc instantiate trả về
+`400 block_not_shareable`, và PATCH có `kind` trả về `400 kind_immutable`.
+
 ## `sb_move` / `sb_remove`
 
 | Tham số | Kiểu | Ghi chú |

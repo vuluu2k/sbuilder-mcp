@@ -4,9 +4,10 @@ import { text } from '../mcp/response.js';
 import { ApiError, request } from '../transport/http.js';
 import { siteToken } from './credentialpick.js';
 import { siteFor, type ToolContext } from './context.js';
-import { STARTER_THEME } from '../domains/site/theme.js';
+import { presetPartProblems, presetSeedProblem, STARTER_THEME } from '../domains/site/theme.js';
+import { PRESET_KINDS } from '../catalog/theme.generated.js';
 import { clearThemeCache } from '../domains/site/theme-fetch.js';
-import type { StarterTheme } from '../catalog/theme-types.js';
+import type { StarterTheme, StylePreset } from '../catalog/theme-types.js';
 
 /**
  * THE SITE'S OWN LOOK — the one design decision that reaches every page.
@@ -253,7 +254,9 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         'site actually has. `colors` and `text_styles` PATCH the saved document: what you do not ' +
         'name is kept, and so does `presets` (a preset\'s own literal outranks the text style). ' +
         'A mobile/tablet/laptop object writes that breakpoint. `locale` sets the site\'s language (settings.locale, what <html lang> is ' +
-        'served from) — site-wide, every other setting kept.',
+        'served from) — site-wide, every other setting kept. create_presets [{id,name,kind,base,responsive,' +
+        'states,parts,seed}] / preset_parts {id:{part:{base,states}}}: bad parts refused, parts optional. ' +
+        'Wear a new look (sb_set stylePreset) only after it saved.',
       inputSchema: {
         site_id: z.string().optional(),
         colors: z
@@ -268,15 +271,22 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
           .record(z.record(z.union([z.string(), z.record(z.string())])))
           .optional()
           .describe('Preset id -> declarations, e.g. { "heading-default": { "fontFamily": "Inter" } }'),
+        create_presets: z
+          .array(z.record(z.unknown()))
+          .optional(),
+        preset_parts: z
+          .record(z.record(z.unknown()))
+          .optional(),
         locale: z.string().optional().describe('Site language tag, e.g. "vi" or "en"'),
         dry_run: z.boolean().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
-    async ({ site_id: given, colors, text_styles, presets, locale, dry_run }) => {
+    async ({ site_id: given, colors, text_styles, presets, create_presets, preset_parts, locale, dry_run }) => {
+      const writesPresets = !!create_presets?.length || !!preset_parts;
       const site_id = siteFor(ctx, given);
       const report = ({ from, to, unchanged }: LocaleChange) => ({ locale: { from, to, ...(unchanged ? { unchanged } : {}) } });
-      if (locale && !colors && !text_styles && !presets) {
+      if (locale && !colors && !text_styles && !presets && !writesPresets) {
         const plan = await planLocale(ctx, site_id, locale);
         if (dry_run === false) await plan.write();
         return text({
@@ -289,7 +299,7 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
 
       // READ. What the site actually paints from, which is what rule 0 wants
       // before anything is decided.
-      if (!colors && !text_styles && !presets) {
+      if (!colors && !text_styles && !presets && !writesPresets) {
         return text({
           origin:
             origin === 'site'
@@ -369,6 +379,75 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
       }
       for (const [id, decls] of Object.entries(presets ?? {})) {
         patchLayers(theme.presets.find((p) => p.id === id)!, decls, `presets.${id}`, changes);
+      }
+
+      // CREATE + PART PATCH. The platform saves an unknown part or a denied key
+      // with a 200 and paints nothing (O17), so both are refused here, from the
+      // generated PRESET_PART_TABLE. `seededStarters` is the editor's ledger and
+      // is never written by this server.
+      const problems: string[] = [];
+      const KNOWN = ['id', 'name', 'kind', 'base', 'responsive', 'states', 'parts', 'seed'];
+      for (const c of (create_presets ?? []) as Array<Record<string, unknown>>) {
+        const extra = Object.keys(c).filter((k) => !KNOWN.includes(k));
+        if (extra.length) problems.push(`create_presets keys are ${KNOWN.join(', ')} — not ${extra.join(', ')}`);
+        if (typeof c.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(c.id)) problems.push('a created preset needs a kebab-case id');
+        if (typeof c.name !== 'string' || !c.name.trim()) problems.push(`preset ${String(c.id)} needs a name`);
+      }
+      const creates = (problems.length ? [] : create_presets ?? []) as unknown as Array<{
+        id: string; name: string; kind: string;
+        base?: Record<string, string>; responsive?: Record<string, Record<string, string>>;
+        states?: { hover?: Record<string, string> }; parts?: Record<string, unknown>;
+        seed?: Record<string, Record<string, string>>;
+      }>;
+      for (const c of creates) {
+        if (presetIds.has(c.id)) problems.push(`preset "${c.id}" already exists — patch it with presets / preset_parts`);
+        if (!PRESET_KINDS.includes(c.kind)) problems.push(`"${c.kind}" is not a preset kind (${PRESET_KINDS.join(', ')})`);
+        if (c.parts) problems.push(...presetPartProblems(c.kind, c.parts));
+        const seedBad = presetSeedProblem(c.kind, c.seed);
+        if (seedBad) problems.push(seedBad);
+        for (const bp of Object.keys(c.responsive ?? {})) {
+          if (!RESPONSIVE_BPS.includes(bp)) problems.push(`${c.id}.responsive.${bp} — use ${RESPONSIVE_BPS.join(', ')}`);
+        }
+      }
+      for (const [id, parts] of Object.entries(preset_parts ?? {})) {
+        const target = theme.presets.find((p) => p.id === id) ?? creates.find((c) => c.id === id);
+        if (!target) problems.push(`no style preset named "${id}" to patch parts on`);
+        else problems.push(...presetPartProblems(target.kind, parts));
+      }
+      if (problems.length) {
+        throw new Error(`sbuilder: refused, nothing was written — ${problems.join('; ')}.`);
+      }
+      for (const c of creates) {
+        const p: StylePreset = {
+          id: c.id,
+          name: c.name,
+          kind: c.kind,
+          base: c.base ?? {},
+          ...(c.responsive ? { responsive: c.responsive } : {}),
+          ...(c.states?.hover ? { states: { hover: c.states.hover } } : {}),
+          ...(c.parts ? { parts: c.parts as StylePreset['parts'] } : {}),
+          ...(c.seed ? { seed: c.seed } : {}),
+        };
+        theme.presets.push(p);
+        presetIds.add(c.id);
+        changes.push({ what: `presets.${c.id}`, from: '(new)', to: `${c.kind} "${c.name}"` });
+      }
+      for (const [id, parts] of Object.entries(preset_parts ?? {})) {
+        const target = theme.presets.find((p) => p.id === id)!;
+        for (const [part, raw] of Object.entries(parts)) {
+          const style = raw as { base?: Record<string, string>; responsive?: Record<string, Record<string, string>>; states?: Record<string, Record<string, string>> };
+          const slot = ((target.parts ??= {})[part] ??= { base: {} });
+          const label = `presets.${id}.parts.${part}`;
+          patchLayers(slot, { ...(style.base ?? {}), ...(style.responsive ?? {}) }, label, changes);
+          for (const [st, decls] of Object.entries(style.states ?? {})) {
+            const lane = ((slot.states ??= {})[st as 'hover' | 'active'] ??= {});
+            for (const [k, v] of Object.entries(decls ?? {})) {
+              if (lane[k] === v) continue;
+              changes.push({ what: `${label}.states.${st}.${k}`, from: lane[k] ?? '(unset)', to: v });
+              lane[k] = v;
+            }
+          }
+        }
       }
 
       // A FAMILY ON A TEXT STYLE REACHES NOTHING A PRESET PINS. A site theme saved

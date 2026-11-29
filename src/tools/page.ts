@@ -24,7 +24,7 @@ import {
   type SetEdit,
 } from '../domains/site/builder.js';
 import { baseOnlyNote, splitBaseOnly } from '../domains/site/baseonly.js';
-import { detachNote, findPreset, presetIdOf, presetLayer } from '../domains/site/theme.js';
+import { detachNote, findPreset, presetApplyPlan, presetIdOf, presetLayer, type PresetNode } from '../domains/site/theme.js';
 import { STARTER_THEME } from '../catalog/theme.generated.js';
 import { inertHintsFor } from '../domains/site/inert.js';
 import {
@@ -1883,7 +1883,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'Write style, config or specials keys on one node, or on many through edits (one ' +
           'save, one live frame). Per BREAKPOINT by default; base:true writes the fallback ' +
-          'layer, right for a value that should not vary.',
+          'layer, right for a value that should not vary. stylePreset clears seeds hiding the look ' +
+          '(preset_apply); a form placement takes none.',
       inputSchema: {
         id: z.string().optional(),
         namespace: z.enum(['style', 'config', 'specials']).optional(),
@@ -1943,6 +1944,57 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           throw new Error('sbuilder: sb_set needs id + namespace + keys (or unset), or edits[]');
         }
         batch.push({ id, namespace, keys: keys ?? {}, breakpoint: breakpoint as Breakpoint | undefined, base, state, unset });
+      }
+      // APPLYING A LOOK — the editor's applyPreset strips (domains/site/theme.ts
+      // presetApplyPlan, ported from editor/src/theme/preset.ts), so an
+      // MCP-set preset paints instead of being shadowed by fallback/seed values
+      // the node already carries. Gated on the STORED theme holding the id (O35).
+      const presetApply: Array<{ id: string; preset: string; cleared: number; notes: string[] }> = [];
+      const looks = batch.filter((e) => e.namespace === 'specials' && typeof e.keys.stylePreset === 'string');
+      if (looks.length) {
+        const st = await siteTheme(ctx, session.site());
+        // A site with NO theme row is served the starter theme, and the editor counts it
+        // as persisted — so it holds the starter's presets. Only a FAILED read holds nothing.
+        const held = st.failed ? null : st.emptyRow ? { ...st.theme, presets: [] } : st.theme;
+        // A strip never overwrites what this same call writes (an author value wins).
+        const planned = [...batch];
+        // EXACT slot only (builder.ts setKeys): base:true → the base lane; otherwise
+        // responsive.<breakpoint ?? 'desktop'>. A strip's 'desktop' is BASE, so an edit with no
+        // breakpoint (responsive.desktop) never suppresses it.
+        const slotOfEdit = (e: SetEdit) => `${e.base ? 'base' : `responsive.${e.breakpoint ?? 'desktop'}`}${e.state ? `:${e.state}` : ''}`;
+        const slotOfStrip = (w: { bp: string; state?: string }) => `${w.bp === 'desktop' ? 'base' : `responsive.${w.bp}`}${w.state ? `:${w.state}` : ''}`;
+        const claimed = (w: { id: string; namespace: string; bp: string; key: string; state?: string }) =>
+          planned.some(
+            (e) =>
+              e.id === w.id &&
+              (w.key === 'stateHover'
+                ? 'stateHover' in e.keys || !!e.unset?.includes('stateHover')
+                : e.namespace === w.namespace &&
+                  slotOfEdit(e) === slotOfStrip(w) &&
+                  (w.key in e.keys || !!e.unset?.includes(w.key))),
+          );
+        const get = (nid: string) => d.doc.nodes[nid] as unknown as PresetNode | undefined;
+        for (const e of looks) {
+          const n = get(e.id);
+          if (!n) continue;
+          const plan = presetApplyPlan(n, e.keys.stylePreset as string, held, get);
+          const kept = plan.writes.filter((w) => claimed(w));
+          plan.writes = plan.writes.filter((w) => !claimed(w));
+          for (const w of kept) plan.notes.push(`kept ${w.id} ${w.namespace}.${w.key} on ${slotOfStrip(w)} because this call writes it`);
+          for (const w of plan.writes) {
+            batch.push({
+              id: w.id,
+              namespace: w.namespace,
+              keys: w.value !== undefined ? { [w.key]: w.value } : {},
+              ...(w.value === undefined ? { unset: [w.key] } : {}),
+              ...(w.bp === 'desktop' ? { base: true } : { breakpoint: w.bp }),
+              ...(w.state ? { state: w.state } : {}),
+            });
+          }
+          if (plan.writes.length || plan.notes.length) {
+            presetApply.push({ id: e.id, preset: e.keys.stylePreset as string, cleared: plan.writes.length, notes: plan.notes });
+          }
+        }
       }
       // A code-component's pin is re-checked against what the site pushed —
       // a new version may not take the props the node carries — and its
@@ -2162,6 +2214,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           ...(hoverNote ? { hover: hoverNote } : {}),
           ...(baseNote ? { base_only: baseNote } : {}),
           ...(presetNote ? { preset: presetNote } : {}),
+        ...(presetApply.length ? { preset_apply: presetApply } : {}),
           ...checks,
           ...pinned,
           ...(skinNote ? { field_skin: skinNote } : {}),
@@ -2197,6 +2250,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           ...(hoverNote ? { hover: hoverNote } : {}),
           ...(baseNote ? { base_only: baseNote } : {}),
           ...(presetNote ? { preset: presetNote } : {}),
+        ...(presetApply.length ? { preset_apply: presetApply } : {}),
           ...checks,
           ...pinned,
           ...(skinNote ? { field_skin: skinNote } : {}),
@@ -2214,6 +2268,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         ...(hoverNote ? { hover: hoverNote } : {}),
         ...(baseNote ? { base_only: baseNote } : {}),
         ...(presetNote ? { preset: presetNote } : {}),
+        ...(presetApply.length ? { preset_apply: presetApply } : {}),
         ...checks,
         ...pinned,
         ...(skinNote ? { field_skin: skinNote } : {}),
@@ -2521,16 +2576,19 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     {
       description:
         "The store's saved section templates — designed sections a person starts from rather " +
-          'than assembling one. Use sb_template_use to drop one into the open page.',
-      inputSchema: { site_id: z.string().optional() },
+          'than assembling one. Use sb_template_use to drop one into the open page. kind:block = saved components.',
+      inputSchema: {
+        site_id: z.string().optional(),
+        kind: z.enum(['section', 'block']).optional(),
+      },
       annotations: { readOnlyHint: true },
     },
-    async ({ site_id: given }) => {
+    async ({ site_id: given, kind }) => {
       const listed = projectList(
         await request({
           base: ctx.base,
           method: 'GET',
-          path: `/api/sites/${encodeURIComponent(siteFor(ctx, given))}/section-templates`,
+          path: `/api/sites/${encodeURIComponent(siteFor(ctx, given))}/section-templates${kind ? `?kind=${kind}` : ''}`,
           token: siteToken(ctx),
           fetchImpl: ctx.fetchImpl,
         }),
@@ -2541,6 +2599,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       // site's answer; these are defaults for a page that has none. Measured on
       // a live site, the platform's library held TWO — which is why an agent
       // asked for "a hero" was inventing one from flex-blocks every time.
+      if (kind === 'block') return text(listed);
       return text({
         ...listed,
         built_in: LAYOUT_PATTERNS.map((p) => ({ id: p.id, name: p.name, use: p.use })),
@@ -2559,11 +2618,15 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       site_id: z.string().optional(),
       template_id: z.string(),
       page_id: z.string(),
+      kind: z
+        .enum(['section', 'block'])
+        .optional(),
+      parent_id: z.string().optional(),
       dry_run: z.boolean().optional(),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
-    async ({ site_id: given, template_id, page_id, dry_run }) => {
+    async ({ site_id: given, template_id, page_id, kind, parent_id, dry_run }) => {
       const site_id = siteFor(ctx, given);
 
       // A BUILT-IN IS NOT A SERVER COPY. A server row is a stored tree
@@ -2715,18 +2778,31 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       const listed = (await request({
         base: ctx.base,
         method: 'GET',
-        path: tplBase,
+        path: kind === 'block' ? `${tplBase}?kind=block` : tplBase,
         token: siteToken(ctx),
         fetchImpl: ctx.fetchImpl,
       })) as { sectionTemplates?: Array<{ id?: string; name?: string; source?: string; document?: TemplateDoc }> };
+      if (kind === 'block' && !parent_id) {
+        throw new Error('sbuilder: a saved component (kind:"block") needs parent_id — the container it lands in.');
+      }
       const row = (listed.sectionTemplates ?? []).find((t) => t.id === template_id);
       if (!row) {
         throw new Error(`sbuilder: no template "${template_id}" on this site's shelf or among the built-ins — list them with sb_templates.`);
       }
       const own = row.source === 'site';
+      // The platform refuses a block's share/instantiate (400 block_not_shareable):
+      // a saved component never leaves its site, so a foreign one is not offered.
+      if (kind === 'block' && !own) {
+        throw new Error(`sbuilder: "${template_id}" is another site's saved component — blocks are not shareable (block_not_shareable).`);
+      }
       const path = `${tplBase}/${encodeURIComponent(template_id)}/instantiate`;
       const insert = (tree: TemplateDoc | undefined, target: PageDoc) => {
         if (!tree?.nodes || !tree.root_node_id || !(tree.root_node_id in tree.nodes)) return null;
+        if (kind === 'block') {
+          const host = target.doc.nodes[parent_id!];
+          if (!host) throw new Error(`sbuilder: no node "${parent_id}" on page ${page_id} to put the component in.`);
+          return copyNodeInto(heldTree(tree.root_node_id, tree.nodes), tree.root_node_id, target, parent_id!, host.data.nodes?.length ?? 0);
+        }
         return copyNodeInto(heldTree(tree.root_node_id, tree.nodes), tree.root_node_id, target, target.doc.root_node_id, middleEnd(target.doc));
       };
       const doc =

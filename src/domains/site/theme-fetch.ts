@@ -20,16 +20,16 @@ import { STARTER_THEME, type ThemeOrigin } from './theme.js';
  * this whole module exists to prevent. So the origin travels with the value and
  * every caller reports it.
  */
-const cache = new Map<string, { theme: StarterTheme; from: ThemeOrigin }>();
+const cache = new Map<string, { theme: StarterTheme; from: ThemeOrigin; failed?: true; emptyRow?: true }>();
 
 export async function siteTheme(
   ctx: ToolContext,
   siteId: string,
-): Promise<{ theme: StarterTheme; from: ThemeOrigin }> {
+): Promise<{ theme: StarterTheme; from: ThemeOrigin; failed?: true; emptyRow?: true }> {
   const hit = cache.get(siteId);
   if (hit) return hit;
 
-  let out: { theme: StarterTheme; from: ThemeOrigin } = {
+  let out: { theme: StarterTheme; from: ThemeOrigin; failed?: true; emptyRow?: true } = {
     theme: STARTER_THEME,
     from: 'starter',
   };
@@ -52,6 +52,9 @@ export async function siteTheme(
     // A site that has never customised answers with no presets at all, which is
     // not a failure — it means the starter IS its theme. Saying 'site' there
     // would be true and useless; saying 'starter' is both.
+    // A STORED row with no presets holds none (publish compiles none; the editor agrees),
+    // which is not the same as NO row (served the starter). Flagged for the preset gate.
+    if (raw && !(Array.isArray(raw.presets) && raw.presets.length)) out = { ...out, emptyRow: true };
     if (raw && Array.isArray(raw.presets) && raw.presets.length) {
       out = {
         theme: {
@@ -67,6 +70,7 @@ export async function siteTheme(
       };
     }
   } catch {
+    out = { ...out, failed: true };
     // Keep the starter, keep the origin honest.
   }
   cache.set(siteId, out);

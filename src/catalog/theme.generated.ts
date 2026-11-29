@@ -4,11 +4,11 @@ import type { StarterTheme } from './theme-types.js';
 
 export const THEME_SOURCE = {
   "themeVersion": 6,
-  "presets": 58,
+  "presets": 99,
   "colors": 5,
   "textStyles": 9,
   "schemes": 2,
-  "elementsWearingOne": 9
+  "elementsWearingOne": 10
 } as const;
 
 export const PRESET_KINDS: string[] = [
@@ -20,7 +20,16 @@ export const PRESET_KINDS: string[] = [
   "icon",
   "media",
   "divider",
-  "field"
+  "field",
+  "form",
+  "tab",
+  "accordion",
+  "menu",
+  "list",
+  "content-list",
+  "countdown",
+  "carousel",
+  "filter"
 ];
 
 /**
@@ -37,9 +46,625 @@ export const ELEMENT_PRESETS: Record<string, string> = {
   "button": "button-default",
   "image": "image-default",
   "icon": "icon-default",
+  "divider": "divider-default",
   "search-input": "search-input-default",
   "quantity-input": "quantity-input-default",
   "text-dataset": "text-dataset-default"
+};
+
+/** element type -> the preset kind it wears (meta.presetKind). */
+export const ELEMENT_PRESET_KINDS: Record<string, string> = {
+  "flex-section": "section",
+  "flex-block": "container",
+  "heading": "heading",
+  "text": "bodyText",
+  "button": "button",
+  "image": "media",
+  "icon": "icon",
+  "divider": "divider",
+  "search-input": "field",
+  "filter-checkbox": "filter",
+  "filter-color": "filter",
+  "filter-radio": "filter",
+  "filter-tag": "filter",
+  "filter-slider": "filter",
+  "form": "form",
+  "list": "list",
+  "tab": "tab",
+  "accordion": "accordion",
+  "menu": "menu",
+  "countdown": "countdown",
+  "quantity-input": "field",
+  "text-dataset": "bodyText",
+  "carousel": "carousel",
+  "content-list": "content-list"
+};
+
+/** kind -> part -> the states it offers and the kebab-case key FAMILIES it never emits
+ *  (a family denies itself and every longhand `<family>-…`; "--" denies every custom property).
+ *  Source: schema/src/presetParts.ts PRESET_PARTS. */
+export const PRESET_PART_TABLE: Record<string, Record<string, { states: string[]; deny: string[] }>> = {
+  "tab": {
+    "button": {
+      "states": [
+        "hover",
+        "active"
+      ],
+      "deny": []
+    }
+  },
+  "accordion": {
+    "header": {
+      "states": [
+        "hover",
+        "active"
+      ],
+      "deny": []
+    },
+    "body": {
+      "states": [],
+      "deny": [
+        "display"
+      ]
+    }
+  },
+  "menu": {
+    "item": {
+      "states": [
+        "hover",
+        "active"
+      ],
+      "deny": []
+    },
+    "sub": {
+      "states": [],
+      "deny": [
+        "display",
+        "position",
+        "top",
+        "right",
+        "bottom",
+        "left",
+        "inset",
+        "z-index"
+      ]
+    }
+  },
+  "list": {
+    "item": {
+      "states": [
+        "hover"
+      ],
+      "deny": []
+    },
+    "icon": {
+      "states": [],
+      "deny": []
+    }
+  },
+  "content-list": {
+    "item": {
+      "states": [
+        "hover"
+      ],
+      "deny": []
+    },
+    "arrow": {
+      "states": [
+        "hover"
+      ],
+      "deny": []
+    },
+    "dot": {
+      "states": [
+        "active"
+      ],
+      "deny": []
+    }
+  },
+  "countdown": {
+    "box": {
+      "states": [],
+      "deny": []
+    },
+    "digit": {
+      "states": [],
+      "deny": []
+    },
+    "label": {
+      "states": [],
+      "deny": []
+    }
+  },
+  "carousel": {
+    "arrow": {
+      "states": [
+        "hover"
+      ],
+      "deny": [
+        "background",
+        "color",
+        "--"
+      ]
+    },
+    "dot": {
+      "states": [
+        "active"
+      ],
+      "deny": [
+        "background",
+        "--"
+      ]
+    }
+  },
+  "form": {
+    "submit": {
+      "states": [
+        "hover"
+      ],
+      "deny": [
+        "display"
+      ]
+    },
+    "next": {
+      "states": [
+        "hover"
+      ],
+      "deny": [
+        "display"
+      ]
+    },
+    "back": {
+      "states": [
+        "hover"
+      ],
+      "deny": [
+        "display"
+      ]
+    }
+  },
+  "filter": {
+    "option": {
+      "states": [
+        "hover",
+        "active"
+      ],
+      "deny": [
+        "color",
+        "border",
+        "--"
+      ]
+    },
+    "box": {
+      "states": [
+        "hover",
+        "active"
+      ],
+      "deny": [
+        "background",
+        "border",
+        "outline",
+        "--"
+      ]
+    },
+    "track": {
+      "states": [],
+      "deny": [
+        "height",
+        "background",
+        "--"
+      ]
+    },
+    "range": {
+      "states": [],
+      "deny": [
+        "background"
+      ]
+    },
+    "handle": {
+      "states": [],
+      "deny": [
+        "width",
+        "height",
+        "border",
+        "background"
+      ]
+    }
+  }
+};
+
+/** kind -> the one drop-time seed word a preset may carry. Source: schema/src/presetSeeds.ts. */
+export const PRESET_SEED_KEYS: Record<string, { ns: string; key: string; values: string[] }> = {
+  "tab": {
+    "ns": "config",
+    "key": "tabPosition",
+    "values": [
+      "top",
+      "bottom",
+      "left",
+      "right"
+    ]
+  }
+};
+
+/** kind -> part -> the skin node type that paints it, the keys its controls offer, and that
+ *  skin's seed as a part (satelliteSeedPart). Source: schema/src/theme.ts PART_SKIN. */
+export const PART_SKIN: Record<string, Record<string, { satellite: string; configKey: string; keys: string[]; seed: { base: Record<string, string>; responsive?: Record<string, Record<string, string>>; states?: Record<string, Record<string, string>> } }>> = {
+  "tab": {
+    "button": {
+      "satellite": "tab-item",
+      "configKey": "tabItemId",
+      "keys": [
+        "color",
+        "fontStyle",
+        "textDecoration",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "lineHeight",
+        "letterSpacing",
+        "textTransform",
+        "backgroundColor",
+        "backgroundImage",
+        "backgroundSize",
+        "backgroundPosition",
+        "backgroundRepeat",
+        "backgroundAttachment",
+        "border",
+        "borderWidth",
+        "borderStyle",
+        "borderColor",
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth",
+        "borderRadius",
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius",
+        "boxShadow",
+        "padding",
+        "margin"
+      ],
+      "seed": {
+        "base": {
+          "color": "var(--wb-sc-text, #7b7b7b)",
+          "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+          "fontSize": "14px",
+          "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+          "padding": "8px 16px"
+        },
+        "responsive": {
+          "mobile": {
+            "padding": "8px 12px"
+          }
+        },
+        "states": {
+          "hover": {
+            "color": "var(--wb-sc-heading, #171717)",
+            "backgroundColor": "var(--wb-sc-border, #ebebeb)"
+          },
+          "active": {
+            "color": "var(--wb-sc-buttonText, #ffffff)",
+            "backgroundColor": "var(--wb-sc-buttonBg, #171717)"
+          }
+        }
+      }
+    }
+  },
+  "accordion": {
+    "header": {
+      "satellite": "accordion-item",
+      "configKey": "accordionItemId",
+      "keys": [
+        "color",
+        "fontStyle",
+        "textDecoration",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "lineHeight",
+        "letterSpacing",
+        "textTransform",
+        "backgroundColor",
+        "backgroundImage",
+        "backgroundSize",
+        "backgroundPosition",
+        "backgroundRepeat",
+        "backgroundAttachment",
+        "border",
+        "borderWidth",
+        "borderStyle",
+        "borderColor",
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth",
+        "borderRadius",
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius",
+        "boxShadow",
+        "padding",
+        "margin"
+      ],
+      "seed": {
+        "base": {
+          "color": "var(--wb-sc-heading, #171717)",
+          "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+          "fontSize": "14px",
+          "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+          "padding": "12px 16px"
+        },
+        "responsive": {
+          "mobile": {
+            "padding": "12px"
+          }
+        },
+        "states": {
+          "hover": {
+            "color": "var(--wb-sc-text, #7b7b7b)",
+            "backgroundColor": "var(--wb-sc-border, #ebebeb)"
+          }
+        }
+      }
+    }
+  },
+  "menu": {
+    "item": {
+      "satellite": "menu-item",
+      "configKey": "menuItemId",
+      "keys": [
+        "color",
+        "fontStyle",
+        "textDecoration",
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "lineHeight",
+        "letterSpacing",
+        "textTransform",
+        "backgroundColor",
+        "backgroundImage",
+        "backgroundSize",
+        "backgroundPosition",
+        "backgroundRepeat",
+        "backgroundAttachment",
+        "border",
+        "borderWidth",
+        "borderStyle",
+        "borderColor",
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth",
+        "borderRadius",
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius",
+        "boxShadow",
+        "padding",
+        "margin"
+      ],
+      "seed": {
+        "base": {
+          "color": "var(--wb-sc-link, #171717)",
+          "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+          "fontSize": "14px",
+          "lineHeight": "1.5",
+          "padding": "4px 8px"
+        },
+        "states": {
+          "hover": {
+            "color": "var(--wb-sc-text, #676767)"
+          }
+        }
+      }
+    },
+    "sub": {
+      "satellite": "menu-dropdown",
+      "configKey": "menuDropdownId",
+      "keys": [
+        "backgroundColor",
+        "backgroundImage",
+        "backgroundSize",
+        "backgroundPosition",
+        "backgroundRepeat",
+        "backgroundAttachment",
+        "border",
+        "borderWidth",
+        "borderStyle",
+        "borderColor",
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth",
+        "borderRadius",
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius",
+        "boxShadow",
+        "padding",
+        "margin"
+      ],
+      "seed": {
+        "base": {
+          "backgroundColor": "var(--wb-sc-background, #ffffff)",
+          "padding": "16px 32px"
+        }
+      }
+    }
+  }
+};
+
+/** node type -> the skin knobs whose FALLBACK-equal value must leave the node when it starts
+ *  wearing a preset (editor PRESET_AWARE_SKIN, enum knobs excluded — they never compare). */
+export const PRESET_FALLBACK_KNOBS: Record<string, Array<{ key: string; unit: string; fallback: string }>> = {
+  "form": [
+    {
+      "key": "fieldStackGap",
+      "unit": "px",
+      "fallback": "6px"
+    },
+    {
+      "key": "fieldReqColor",
+      "unit": "",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldHintOpacity",
+      "unit": "num",
+      "fallback": "70"
+    },
+    {
+      "key": "fieldLabelColor",
+      "unit": "",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldLabelSize",
+      "unit": "px",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldLabelWeight",
+      "unit": "num",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldHintColor",
+      "unit": "",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldHintSize",
+      "unit": "px",
+      "fallback": "0.875em"
+    },
+    {
+      "key": "fieldLabelWidth",
+      "unit": "px",
+      "fallback": "120px"
+    },
+    {
+      "key": "fieldBg",
+      "unit": "",
+      "fallback": "#ffffff"
+    },
+    {
+      "key": "fieldBorderColor",
+      "unit": "",
+      "fallback": "#d4d4d4"
+    },
+    {
+      "key": "fieldBorderWidth",
+      "unit": "px",
+      "fallback": "1px"
+    },
+    {
+      "key": "fieldRadius",
+      "unit": "px",
+      "fallback": "6px"
+    },
+    {
+      "key": "fieldPadY",
+      "unit": "px",
+      "fallback": "8px"
+    },
+    {
+      "key": "fieldPadX",
+      "unit": "px",
+      "fallback": "10px"
+    },
+    {
+      "key": "fieldTextColor",
+      "unit": "",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldFontSize",
+      "unit": "px",
+      "fallback": "inherit"
+    },
+    {
+      "key": "fieldPlaceholderColor",
+      "unit": "",
+      "fallback": "#a3a3a3"
+    },
+    {
+      "key": "fieldFocusColor",
+      "unit": "",
+      "fallback": "currentColor"
+    },
+    {
+      "key": "fieldErrorColor",
+      "unit": "",
+      "fallback": "#e5484d"
+    },
+    {
+      "key": "formSentColor",
+      "unit": "",
+      "fallback": "inherit"
+    },
+    {
+      "key": "formSentSize",
+      "unit": "px",
+      "fallback": "inherit"
+    },
+    {
+      "key": "formErrorSize",
+      "unit": "px",
+      "fallback": "0.875em"
+    }
+  ]
+};
+
+/** The form's button parts: node type per part and each part's seed (editor FORM_BUTTON_SEEDS). */
+export const FORM_BUTTON_PARTS: { types: Record<string, string>; seeds: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }> } = {
+  "types": {
+    "submit": "form-submit",
+    "next": "form-step-button",
+    "back": "form-step-button"
+  },
+  "seeds": {
+    "submit": {
+      "style": {
+        "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+        "color": "var(--wb-sc-buttonText, #ffffff)",
+        "borderRadius": "6px",
+        "padding": "10px 16px"
+      },
+      "hover": {}
+    },
+    "next": {
+      "style": {
+        "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+        "color": "var(--wb-sc-buttonText, #ffffff)",
+        "borderRadius": "6px",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "var(--wb-sc-buttonBg, #171717)",
+        "padding": "8px 16px"
+      },
+      "hover": {}
+    },
+    "back": {
+      "style": {
+        "backgroundColor": "#ffffff",
+        "color": "#171717",
+        "borderRadius": "6px",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "borderColor": "#d4d4d4",
+        "padding": "8px 16px"
+      },
+      "hover": {}
+    }
+  }
 };
 
 /**
@@ -870,6 +1495,16 @@ export const STARTER_THEME: StarterTheme = {
       }
     },
     {
+      "id": "divider-default",
+      "name": "Default",
+      "kind": "divider",
+      "base": {
+        "--wb-divider-thickness": "1px",
+        "--wb-divider-style": "solid",
+        "--wb-divider-color": "#e5e5e5"
+      }
+    },
+    {
       "id": "divider-hairline",
       "name": "Hairline",
       "kind": "divider",
@@ -993,6 +1628,1237 @@ export const STARTER_THEME: StarterTheme = {
         "backgroundColor": "transparent",
         "color": "var(--wb-sc-text, var(--wb-color-text))",
         "padding": "10px 2px"
+      }
+    },
+    {
+      "id": "form-default",
+      "name": "Default",
+      "kind": "form",
+      "base": {},
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+            "color": "var(--wb-sc-buttonText, #ffffff)",
+            "borderRadius": "6px",
+            "padding": "10px 16px"
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+            "color": "var(--wb-sc-buttonText, #ffffff)",
+            "borderRadius": "6px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "var(--wb-sc-buttonBg, #171717)",
+            "padding": "8px 16px"
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "#ffffff",
+            "color": "#171717",
+            "borderRadius": "6px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#d4d4d4",
+            "padding": "8px 16px"
+          }
+        }
+      }
+    },
+    {
+      "id": "form-outlined",
+      "name": "Outlined",
+      "kind": "form",
+      "base": {
+        "--wb-field-label-c": "#171717",
+        "--wb-field-label-size": "13px",
+        "--wb-field-label-weight": "500",
+        "--wb-field-hint-c": "#737373",
+        "--wb-field-hint-size": "12px",
+        "--wb-field-border-c": "#171717",
+        "--wb-field-border-w": "2px",
+        "--wb-field-radius": "8px",
+        "--wb-field-pad-y": "10px",
+        "--wb-field-pad-x": "12px",
+        "--wb-field-focus-c": "#171717",
+        "--wb-choice-border-w": "2px",
+        "--wb-choice-border-c": "#171717",
+        "--wb-choice-accent": "#171717",
+        "--wb-choice-radius": "6px",
+        "--wb-slot-border-c": "#171717",
+        "--wb-slot-border-w": "2px",
+        "--wb-slot-accent": "#171717",
+        "--wb-pay-card-border-c": "#171717",
+        "--wb-pay-card-border-w": "2px",
+        "--wb-pay-card-accent": "#171717"
+      },
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "8px",
+            "borderWidth": "2px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "8px",
+            "borderWidth": "2px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "transparent",
+            "color": "#171717",
+            "borderRadius": "8px",
+            "borderWidth": "2px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "borderColor": "#333333"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "form-soft",
+      "name": "Soft",
+      "kind": "form",
+      "base": {
+        "--wb-field-label-c": "#262626",
+        "--wb-field-label-size": "13px",
+        "--wb-field-label-weight": "500",
+        "--wb-field-hint-c": "#737373",
+        "--wb-field-hint-size": "12px",
+        "--wb-field-bg": "#f5f5f5",
+        "--wb-field-border-c": "#f5f5f5",
+        "--wb-field-radius": "10px",
+        "--wb-field-pad-y": "12px",
+        "--wb-field-pad-x": "14px",
+        "--wb-field-text-c": "#171717",
+        "--wb-field-ph-c": "#8a8a8a",
+        "--wb-field-focus-c": "#171717",
+        "--wb-choice-border-c": "#d4d4d4",
+        "--wb-choice-accent": "#171717",
+        "--wb-choice-radius": "6px",
+        "--wb-slot-border-c": "#d4d4d4",
+        "--wb-slot-radius": "10px",
+        "--wb-slot-accent": "#171717",
+        "--wb-pay-card-border-c": "#d4d4d4",
+        "--wb-pay-card-radius": "10px",
+        "--wb-pay-card-accent": "#171717"
+      },
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "10px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "12px 14px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "10px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "12px 14px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "transparent",
+            "color": "#171717",
+            "borderRadius": "10px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "12px 14px"
+          },
+          "states": {
+            "hover": {
+              "borderColor": "#333333"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "form-pill",
+      "name": "Pill",
+      "kind": "form",
+      "base": {
+        "--wb-field-label-c": "#171717",
+        "--wb-field-label-size": "13px",
+        "--wb-field-label-weight": "500",
+        "--wb-field-hint-c": "#737373",
+        "--wb-field-hint-size": "12px",
+        "--wb-field-radius": "999px",
+        "--wb-field-pad-y": "10px",
+        "--wb-field-pad-x": "16px",
+        "--wb-field-focus-c": "#171717",
+        "--wb-choice-border-c": "#d4d4d4",
+        "--wb-choice-accent": "#171717",
+        "--wb-choice-radius": "6px",
+        "--wb-slot-border-c": "#d4d4d4",
+        "--wb-slot-radius": "999px",
+        "--wb-slot-accent": "#171717",
+        "--wb-pay-card-border-c": "#d4d4d4",
+        "--wb-pay-card-radius": "16px",
+        "--wb-pay-card-accent": "#171717"
+      },
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "999px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "999px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "transparent",
+            "color": "#171717",
+            "borderRadius": "999px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "borderColor": "#333333"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "form-minimal",
+      "name": "Minimal",
+      "kind": "form",
+      "base": {
+        "--wb-field-stack-gap": "4px",
+        "--wb-field-hint-o": "100",
+        "--wb-field-label-c": "#525252",
+        "--wb-field-label-size": "12px",
+        "--wb-field-label-weight": "600",
+        "--wb-field-hint-c": "#737373",
+        "--wb-field-hint-size": "12px",
+        "--wb-field-border-c": "#e5e5e5",
+        "--wb-field-radius": "4px",
+        "--wb-field-focus-c": "#171717",
+        "--wb-choice-border-c": "#e5e5e5",
+        "--wb-choice-accent": "#171717",
+        "--wb-slot-border-c": "#e5e5e5",
+        "--wb-slot-radius": "4px",
+        "--wb-slot-accent": "#171717",
+        "--wb-pay-card-border-c": "#e5e5e5",
+        "--wb-pay-card-radius": "4px",
+        "--wb-pay-card-accent": "#171717"
+      },
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "4px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "8px 10px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "#171717",
+            "color": "#ffffff",
+            "borderRadius": "4px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "8px 10px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#333333",
+              "borderColor": "#333333"
+            }
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "transparent",
+            "color": "#171717",
+            "borderRadius": "4px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#171717",
+            "padding": "8px 10px"
+          },
+          "states": {
+            "hover": {
+              "borderColor": "#333333"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "form-dark",
+      "name": "Dark",
+      "kind": "form",
+      "base": {
+        "--wb-field-label-c": "#171717",
+        "--wb-field-label-size": "13px",
+        "--wb-field-label-weight": "500",
+        "--wb-field-hint-c": "#737373",
+        "--wb-field-hint-size": "12px",
+        "--wb-field-bg": "#171717",
+        "--wb-field-border-c": "#171717",
+        "--wb-field-radius": "8px",
+        "--wb-field-pad-y": "10px",
+        "--wb-field-pad-x": "12px",
+        "--wb-field-text-c": "#ffffff",
+        "--wb-field-ph-c": "#8a8a8a",
+        "--wb-field-focus-c": "#171717",
+        "--wb-choice-border-c": "#171717",
+        "--wb-choice-accent": "#171717",
+        "--wb-choice-radius": "6px",
+        "--wb-slot-border-c": "#171717",
+        "--wb-slot-accent": "#171717",
+        "--wb-pay-card-border-c": "#171717",
+        "--wb-pay-card-accent": "#171717"
+      },
+      "parts": {
+        "submit": {
+          "base": {
+            "backgroundColor": "#ffffff",
+            "color": "#171717",
+            "borderRadius": "8px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#ffffff",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#e5e5e5",
+              "borderColor": "#e5e5e5"
+            }
+          }
+        },
+        "next": {
+          "base": {
+            "backgroundColor": "#ffffff",
+            "color": "#171717",
+            "borderRadius": "8px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#ffffff",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "backgroundColor": "#e5e5e5",
+              "borderColor": "#e5e5e5"
+            }
+          }
+        },
+        "back": {
+          "base": {
+            "backgroundColor": "transparent",
+            "color": "#ffffff",
+            "borderRadius": "8px",
+            "borderWidth": "1px",
+            "borderStyle": "solid",
+            "borderColor": "#ffffff",
+            "padding": "10px 16px"
+          },
+          "states": {
+            "hover": {
+              "borderColor": "#e5e5e5"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tab-default",
+      "name": "Default",
+      "kind": "tab",
+      "base": {},
+      "parts": {
+        "button": {
+          "base": {
+            "color": "var(--wb-sc-text, #7b7b7b)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+            "padding": "8px 16px"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "8px 12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, #171717)",
+              "backgroundColor": "var(--wb-sc-border, #ebebeb)"
+            },
+            "active": {
+              "color": "var(--wb-sc-buttonText, #ffffff)",
+              "backgroundColor": "var(--wb-sc-buttonBg, #171717)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tab-left",
+      "name": "Left",
+      "kind": "tab",
+      "base": {},
+      "parts": {
+        "button": {
+          "base": {
+            "color": "var(--wb-sc-text, #7b7b7b)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+            "padding": "8px 16px"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "8px 12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, #171717)",
+              "backgroundColor": "var(--wb-sc-border, #ebebeb)"
+            },
+            "active": {
+              "color": "var(--wb-sc-buttonText, #ffffff)",
+              "backgroundColor": "var(--wb-sc-buttonBg, #171717)"
+            }
+          }
+        }
+      },
+      "seed": {
+        "config": {
+          "tabPosition": "left"
+        }
+      }
+    },
+    {
+      "id": "tab-underline",
+      "name": "Underline",
+      "kind": "tab",
+      "base": {},
+      "parts": {
+        "button": {
+          "base": {
+            "color": "var(--wb-sc-text, var(--wb-color-text))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "transparent",
+            "padding": "10px 16px",
+            "borderRadius": "0px",
+            "borderStyle": "solid",
+            "borderColor": "transparent",
+            "borderTopWidth": "0px",
+            "borderRightWidth": "0px",
+            "borderLeftWidth": "0px",
+            "borderBottomWidth": "2px",
+            "fontWeight": "500"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "8px 12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+              "backgroundColor": "transparent"
+            },
+            "active": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+              "backgroundColor": "transparent",
+              "borderColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tab-pill",
+      "name": "Pill",
+      "kind": "tab",
+      "base": {},
+      "parts": {
+        "button": {
+          "base": {
+            "color": "var(--wb-sc-text, var(--wb-color-text))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "transparent",
+            "padding": "8px 18px",
+            "borderRadius": "999px",
+            "fontWeight": "500"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "8px 12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+              "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))"
+            },
+            "active": {
+              "color": "var(--wb-sc-buttonText, var(--wb-color-background))",
+              "backgroundColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tab-outline",
+      "name": "Outline",
+      "kind": "tab",
+      "base": {},
+      "parts": {
+        "button": {
+          "base": {
+            "color": "var(--wb-sc-text, var(--wb-color-text))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "transparent",
+            "padding": "8px 16px",
+            "border": "1px solid var(--wb-sc-border, var(--wb-color-muted))",
+            "borderRadius": "8px"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "8px 12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+              "backgroundColor": "transparent",
+              "borderColor": "var(--wb-sc-heading, var(--wb-color-heading))"
+            },
+            "active": {
+              "color": "var(--wb-sc-buttonText, var(--wb-color-background))",
+              "backgroundColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+              "borderColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "accordion-default",
+      "name": "Default",
+      "kind": "accordion",
+      "base": {},
+      "parts": {
+        "header": {
+          "base": {
+            "color": "var(--wb-sc-heading, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+            "padding": "12px 16px"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-text, #7b7b7b)",
+              "backgroundColor": "var(--wb-sc-border, #ebebeb)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "accordion-divided",
+      "name": "Divided",
+      "kind": "accordion",
+      "base": {},
+      "parts": {
+        "header": {
+          "base": {
+            "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "transparent",
+            "padding": "16px 0px",
+            "borderStyle": "solid",
+            "borderColor": "var(--wb-sc-border, var(--wb-color-muted))",
+            "borderTopWidth": "0px",
+            "borderRightWidth": "0px",
+            "borderLeftWidth": "0px",
+            "borderBottomWidth": "1px",
+            "fontWeight": "600"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-text, var(--wb-color-text))",
+              "backgroundColor": "transparent"
+            }
+          }
+        },
+        "body": {
+          "base": {
+            "padding": "12px 0px 16px"
+          }
+        }
+      }
+    },
+    {
+      "id": "accordion-card",
+      "name": "Card",
+      "kind": "accordion",
+      "base": {},
+      "parts": {
+        "header": {
+          "base": {
+            "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))",
+            "padding": "14px 16px",
+            "borderRadius": "8px",
+            "fontWeight": "600"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-text, var(--wb-color-text))",
+              "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))"
+            },
+            "active": {
+              "backgroundColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+              "color": "var(--wb-sc-buttonText, var(--wb-color-background))"
+            }
+          }
+        },
+        "body": {
+          "base": {
+            "padding": "12px 16px"
+          }
+        }
+      }
+    },
+    {
+      "id": "accordion-minimal",
+      "name": "Minimal",
+      "kind": "accordion",
+      "base": {},
+      "parts": {
+        "header": {
+          "base": {
+            "color": "var(--wb-sc-text, var(--wb-color-text))",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "backgroundColor": "transparent",
+            "padding": "12px 0px",
+            "fontWeight": "500"
+          },
+          "responsive": {
+            "mobile": {
+              "padding": "12px"
+            }
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+              "backgroundColor": "transparent"
+            },
+            "active": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))"
+            }
+          }
+        },
+        "body": {
+          "base": {
+            "padding": "0px 0px 12px"
+          }
+        }
+      }
+    },
+    {
+      "id": "menu-plain",
+      "name": "Plain",
+      "kind": "menu",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "var(--wb-sc-link, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "lineHeight": "1.5",
+            "padding": "4px 8px"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-text, #676767)"
+            }
+          }
+        },
+        "sub": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, #ffffff)",
+            "padding": "16px 32px"
+          }
+        }
+      }
+    },
+    {
+      "id": "menu-underline-active",
+      "name": "Underline active",
+      "kind": "menu",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "var(--wb-sc-link, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "lineHeight": "1.5",
+            "padding": "4px 8px"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-link, #171717)",
+              "backgroundColor": "var(--wb-sc-border, #f5f5f5)"
+            },
+            "active": {
+              "color": "var(--wb-sc-link, #171717)",
+              "borderBottomWidth": "2px",
+              "borderBottomStyle": "solid",
+              "borderBottomColor": "var(--wb-sc-link, #171717)"
+            }
+          }
+        },
+        "sub": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, #ffffff)",
+            "padding": "16px 32px"
+          }
+        }
+      }
+    },
+    {
+      "id": "menu-pill-active",
+      "name": "Pill active",
+      "kind": "menu",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "var(--wb-sc-link, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "lineHeight": "1.5",
+            "padding": "6px 14px",
+            "borderRadius": "999px"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-link, #171717)",
+              "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+              "borderRadius": "999px",
+              "padding": "6px 14px"
+            },
+            "active": {
+              "color": "var(--wb-sc-buttonText, #ffffff)",
+              "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+              "borderRadius": "999px",
+              "padding": "6px 14px"
+            }
+          }
+        },
+        "sub": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, #ffffff)",
+            "padding": "16px 32px"
+          }
+        }
+      }
+    },
+    {
+      "id": "menu-soft-hover",
+      "name": "Soft hover",
+      "kind": "menu",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "var(--wb-sc-link, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "lineHeight": "1.5",
+            "padding": "4px 8px"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-link, #171717)",
+              "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+              "borderRadius": "8px",
+              "padding": "6px 10px"
+            }
+          }
+        },
+        "sub": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, #ffffff)",
+            "padding": "16px 32px"
+          }
+        }
+      }
+    },
+    {
+      "id": "menu-uppercase-spaced",
+      "name": "Uppercase spaced",
+      "kind": "menu",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "var(--wb-sc-link, #171717)",
+            "fontFamily": "var(--wb-ts-text-2-family, Inter)",
+            "fontSize": "14px",
+            "lineHeight": "1.5",
+            "padding": "4px 8px",
+            "textTransform": "uppercase",
+            "letterSpacing": "0.08em",
+            "fontWeight": "600"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-text, #676767)",
+              "textTransform": "uppercase",
+              "letterSpacing": "0.08em",
+              "fontWeight": "600"
+            },
+            "active": {
+              "color": "var(--wb-sc-link, #171717)",
+              "textTransform": "uppercase",
+              "letterSpacing": "0.08em",
+              "fontWeight": "700",
+              "borderBottomWidth": "2px",
+              "borderBottomStyle": "solid",
+              "borderBottomColor": "var(--wb-sc-link, #171717)"
+            }
+          }
+        },
+        "sub": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, #ffffff)",
+            "padding": "16px 32px"
+          }
+        }
+      }
+    },
+    {
+      "id": "list-default",
+      "name": "Default",
+      "kind": "list",
+      "base": {}
+    },
+    {
+      "id": "list-divided",
+      "name": "Divided",
+      "kind": "list",
+      "base": {
+        "lineHeight": "2"
+      },
+      "parts": {
+        "item": {
+          "base": {
+            "borderStyle": "solid",
+            "borderColor": "var(--wb-sc-border, var(--wb-color-muted))",
+            "borderTopWidth": "0px",
+            "borderRightWidth": "0px",
+            "borderLeftWidth": "0px",
+            "borderBottomWidth": "1px"
+          }
+        }
+      }
+    },
+    {
+      "id": "list-badges",
+      "name": "Badges",
+      "kind": "list",
+      "base": {},
+      "parts": {
+        "icon": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))",
+            "borderRadius": "999px",
+            "padding": "6px"
+          }
+        }
+      }
+    },
+    {
+      "id": "list-muted",
+      "name": "Muted",
+      "kind": "list",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "color": "color-mix(in srgb, var(--wb-sc-text, var(--wb-color-text)) 65%, transparent)"
+          },
+          "states": {
+            "hover": {
+              "color": "var(--wb-sc-heading, var(--wb-color-heading))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "content-list-default",
+      "name": "Default",
+      "kind": "content-list",
+      "base": {}
+    },
+    {
+      "id": "content-list-elevated",
+      "name": "Elevated",
+      "kind": "content-list",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-background, var(--wb-color-background))",
+            "borderRadius": "12px",
+            "boxShadow": "0 2px 12px rgb(0 0 0 / 0.08)"
+          }
+        }
+      }
+    },
+    {
+      "id": "content-list-divided",
+      "name": "Divided",
+      "kind": "content-list",
+      "base": {},
+      "parts": {
+        "item": {
+          "base": {
+            "borderStyle": "solid",
+            "borderColor": "var(--wb-sc-border, var(--wb-color-muted))",
+            "borderTopWidth": "0px",
+            "borderRightWidth": "0px",
+            "borderLeftWidth": "0px",
+            "borderBottomWidth": "1px"
+          }
+        }
+      }
+    },
+    {
+      "id": "content-list-dark-nav",
+      "name": "Dark nav",
+      "kind": "content-list",
+      "base": {},
+      "parts": {
+        "arrow": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+            "color": "var(--wb-sc-buttonText, var(--wb-color-background))"
+          }
+        },
+        "dot": {
+          "base": {
+            "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))"
+          },
+          "states": {
+            "active": {
+              "backgroundColor": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "countdown-default",
+      "name": "Default",
+      "kind": "countdown",
+      "base": {}
+    },
+    {
+      "id": "countdown-elevated",
+      "name": "Elevated",
+      "kind": "countdown",
+      "base": {},
+      "parts": {
+        "box": {
+          "base": {
+            "boxShadow": "0 4px 12px rgb(0 0 0 / 0.18)"
+          }
+        },
+        "label": {
+          "base": {
+            "fontWeight": "600"
+          }
+        }
+      }
+    },
+    {
+      "id": "countdown-compact",
+      "name": "Compact",
+      "kind": "countdown",
+      "base": {},
+      "parts": {
+        "box": {
+          "base": {
+            "padding": "4px 8px",
+            "minWidth": "36px"
+          }
+        },
+        "digit": {
+          "base": {
+            "fontWeight": "600"
+          }
+        },
+        "label": {
+          "base": {
+            "fontSize": "10px",
+            "letterSpacing": "0px"
+          }
+        }
+      }
+    },
+    {
+      "id": "countdown-airy",
+      "name": "Airy",
+      "kind": "countdown",
+      "base": {},
+      "parts": {
+        "box": {
+          "base": {
+            "padding": "14px 16px",
+            "minWidth": "64px"
+          }
+        },
+        "digit": {
+          "base": {
+            "letterSpacing": "0.02em"
+          }
+        },
+        "label": {
+          "base": {
+            "fontSize": "12px",
+            "textTransform": "none"
+          }
+        }
+      }
+    },
+    {
+      "id": "carousel-default",
+      "name": "Default",
+      "kind": "carousel",
+      "base": {}
+    },
+    {
+      "id": "carousel-dark",
+      "name": "Dark",
+      "kind": "carousel",
+      "base": {
+        "--wb-cxl-arrow-bg": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+        "--wb-cxl-arrow": "var(--wb-sc-buttonText, var(--wb-color-background))",
+        "--wb-cxl-dot": "var(--wb-sc-border, var(--wb-color-muted))",
+        "--wb-cxl-dot-active": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+      }
+    },
+    {
+      "id": "carousel-soft",
+      "name": "Soft",
+      "kind": "carousel",
+      "base": {
+        "--wb-cxl-arrow-bg": "var(--wb-sc-background, var(--wb-color-background))",
+        "--wb-cxl-arrow": "var(--wb-sc-heading, var(--wb-color-heading))"
+      },
+      "parts": {
+        "arrow": {
+          "base": {
+            "boxShadow": "0 2px 8px rgb(0 0 0 / 0.15)"
+          }
+        },
+        "dot": {
+          "base": {
+            "borderRadius": "2px"
+          }
+        }
+      }
+    },
+    {
+      "id": "carousel-minimal",
+      "name": "Minimal",
+      "kind": "carousel",
+      "base": {
+        "--wb-cxl-arrow-bg": "transparent",
+        "--wb-cxl-arrow": "var(--wb-sc-heading, var(--wb-color-heading))"
+      },
+      "parts": {
+        "dot": {
+          "base": {
+            "borderRadius": "0px"
+          }
+        }
+      }
+    },
+    {
+      "id": "filter-default",
+      "name": "Default",
+      "kind": "filter",
+      "base": {}
+    },
+    {
+      "id": "filter-compact",
+      "name": "Compact",
+      "kind": "filter",
+      "base": {
+        "fontSize": "13px",
+        "lineHeight": "1.4"
+      }
+    },
+    {
+      "id": "filter-highlight",
+      "name": "Highlight",
+      "kind": "filter",
+      "base": {},
+      "parts": {
+        "option": {
+          "base": {},
+          "states": {
+            "hover": {
+              "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))"
+            },
+            "active": {
+              "backgroundColor": "var(--wb-sc-border, var(--wb-color-muted))"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "filter-strong",
+      "name": "Strong",
+      "kind": "filter",
+      "base": {
+        "color": "var(--wb-sc-heading, var(--wb-color-heading))",
+        "fontWeight": "600"
+      },
+      "parts": {
+        "handle": {
+          "base": {
+            "boxShadow": "0 1px 4px rgb(0 0 0 / 0.2)"
+          }
+        }
       }
     }
   ]

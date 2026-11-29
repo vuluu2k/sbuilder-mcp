@@ -55,7 +55,8 @@ export const CHECKOUT_FORM_DOCUMENT = {
       "specials": {
         "formId": "",
         "segmentId": "",
-        "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]"
+        "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]",
+        "stylePreset": "form-default"
       },
       "responsive": {},
       "events": [],
@@ -746,11 +747,7 @@ export const CHECKOUT_FORM_DOCUMENT = {
         "custom": {}
       },
       "style": {
-        "width": "100%",
-        "padding": "10px 16px",
-        "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-        "color": "var(--wb-sc-buttonText, #ffffff)",
-        "borderRadius": "6px"
+        "width": "100%"
       },
       "config": {
         "iconSize": 20,
@@ -811,7 +808,8 @@ export const CHECKOUT_FORM_DOCUMENT_EN = {
       "specials": {
         "formId": "",
         "segmentId": "",
-        "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]"
+        "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]",
+        "stylePreset": "form-default"
       },
       "responsive": {},
       "events": [],
@@ -1502,11 +1500,7 @@ export const CHECKOUT_FORM_DOCUMENT_EN = {
         "custom": {}
       },
       "style": {
-        "width": "100%",
-        "padding": "10px 16px",
-        "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-        "color": "var(--wb-sc-buttonText, #ffffff)",
-        "borderRadius": "6px"
+        "width": "100%"
       },
       "config": {
         "iconSize": 20,
@@ -1895,7 +1889,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -2122,11 +2117,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -2174,7 +2165,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -2401,11 +2393,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -2456,7 +2444,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -2577,11 +2566,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -2627,7 +2612,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -2748,11 +2734,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -2808,7 +2790,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -3166,11 +3149,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -3221,7 +3200,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -3579,11 +3559,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -3649,7 +3625,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]"
+            "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -4340,11 +4317,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -4403,7 +4376,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]"
+            "formRules": "[{\"id\":\"rule_vat\",\"join\":\"and\",\"conditions\":[{\"field\":\"xuat_hoa_don_vat\",\"op\":\"empty\",\"value\":\"\"}],\"targets\":[{\"field\":\"vat_tax_code\",\"action\":\"hidden\"},{\"field\":\"vat_company\",\"action\":\"hidden\"},{\"field\":\"vat_address\",\"action\":\"hidden\"},{\"field\":\"vat_email\",\"action\":\"hidden\"}]}]",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -5094,11 +5068,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -5162,7 +5132,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -5875,11 +5846,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -5938,7 +5905,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -6651,11 +6619,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -6708,7 +6672,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -6917,11 +6882,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -6969,7 +6930,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -7178,11 +7140,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -7236,7 +7194,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -7490,11 +7449,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -7543,7 +7498,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -7797,11 +7753,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -7857,7 +7809,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -8196,11 +8149,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -8251,7 +8200,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -8590,11 +8540,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -8646,7 +8592,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -8825,11 +8772,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -8876,7 +8819,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -9055,11 +8999,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -9112,7 +9052,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -9335,11 +9276,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -9387,7 +9324,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -9610,11 +9548,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -9667,7 +9601,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -9894,11 +9829,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -9946,7 +9877,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -10173,11 +10105,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -10231,7 +10159,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -10492,11 +10421,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -10545,7 +10470,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -10806,11 +10732,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -10863,7 +10785,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -11002,11 +10925,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -11112,7 +11031,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -11251,11 +11171,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -11367,7 +11283,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -11594,11 +11511,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -11676,7 +11589,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -11903,11 +11817,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -11987,7 +11897,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -12082,11 +11993,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -12161,7 +12068,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -12256,11 +12164,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -12340,7 +12244,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -12479,11 +12384,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -12529,7 +12430,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -12668,11 +12570,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -12725,7 +12623,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -12952,11 +12851,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
@@ -13004,7 +12899,8 @@ export const FORM_TEMPLATES = {
           "specials": {
             "formId": "",
             "segmentId": "",
-            "formRules": ""
+            "formRules": "",
+            "stylePreset": "form-default"
           },
           "responsive": {},
           "events": [],
@@ -13231,11 +13127,7 @@ export const FORM_TEMPLATES = {
             "custom": {}
           },
           "style": {
-            "width": "100%",
-            "padding": "10px 16px",
-            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
-            "color": "var(--wb-sc-buttonText, #ffffff)",
-            "borderRadius": "6px"
+            "width": "100%"
           },
           "config": {
             "iconSize": 20,
