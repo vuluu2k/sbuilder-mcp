@@ -679,8 +679,17 @@ took four pages blank in one run. Both `sb_add` and `sb_set` refuse it and name 
 ## Global Styles: looks, parts and saved components
 
 A **look** is a style preset in the site theme. `sb_theme create_presets` adds one, `presets`
-patches its own declarations, and `preset_parts` patches its parts in place (keys you do not
-name are kept). Never written: the editor's `seededStarters` ledger.
+patches its own declarations, `preset_parts` patches its parts in place (keys you do not
+name are kept), and `preset_ops` deletes, renames, drafts, moves, duplicates and saves a node's
+look as a new one (below). The `seededStarters` ledger is never edited by this server; it is sent back as read.
+
+**Every family is in every theme you read.** The platform adds each missing STARTER look to the
+theme on read (web_builder 2cfb280a9, `sitetheme` read-time composition) and records it in
+`seededStarters` — on the API, on publish and here — without writing anything. So a site the
+editor has not opened since a family shipped still lists that family's starters, a starter its
+author deleted stays deleted, and this server never seeds one itself. A write sends the read
+document back whole, composed starters included, which is what the editor's next save stores
+anyway.
 
 ```json
 { "create_presets": [{ "id": "tab-pill", "name": "Pill", "kind": "tab",
@@ -702,6 +711,9 @@ name are kept). Never written: the editor's `seededStarters` ledger.
 | carousel | arrow (hover), dot (active) | arrow: `background`, `color`, `--*`; dot: `background`, `--*` |
 | form | submit (hover), next (hover), back (hover) | all: `display` |
 | filter | option (hover, active), box (hover, active), track, range, handle | option: `color`, `border`, `--*`; box: `background`, `border`, `outline`, `--*`; track: `height`, `background`, `--*`; range: `background`; handle: `width`, `height`, `border`, `background` |
+| price | compare, percent | compare: `color`, `display`, `--*`; percent: `display` |
+| variants | option (hover, active), label | option: `opacity`, `display`, `cursor` |
+| quantity | button (hover) | button: `--*` |
 
 A family denies itself and every longhand (`border` denies `borderTopColor`). The platform
 SAVES an unknown part, a missing state or a denied key and paints nothing, so `sb_theme`
@@ -710,7 +722,29 @@ each part from its skin seed when the site is opened. **Seed:** only `tab` takes
 `config.tabPosition` (`top`, `bottom`, `left`, `right`). It is copied onto a tab once, when
 dropped.
 
-**Limits.** A menu look reaches 4 submenu levels. A countdown's config looks (box colour,
+**The families**, with the names Global Styles shows (vi / en). The first `sb_theme` read in a
+session lists every family as data (`families`: its elements, the style keys its controls
+write, its parts and its seed key).
+
+| kind | Global Styles | worn by | what the look holds |
+| --- | --- | --- | --- |
+| badge | Huy hiệu / Badges | `sale-badge`, `cart-count` | text, background, corners, border, shadow, margin |
+| card | Thẻ / Cards | `dataset-block` (the Product card) | background, corners, border, shadow, padding, margin |
+| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel` | background, corners, border, shadow, padding, margin |
+| price | Giá / Prices | `pricing-dataset`, `flash-sale-price` | text, box; parts `compare` (Giá gốc / Compare-at price), `percent` (Phần trăm giảm / Discount %, flash sale only) |
+| variants | Biến thể / Variant pickers | `product-variants` | box; parts `option` (the buttons / swatches, hover + active) and `label` |
+| quantity | Số lượng / Quantity selectors | `quantity-dataset` | box; part `button` (the +/− steppers, hover) |
+
+They are OPT-IN: a node follows one of these looks only once one is picked, so every existing
+node keeps its look. **Size is not a look**: no family holds width, height or min/max; they
+stay on the node. A look picked on an element that is not its family's seed owner (the cart
+count, the cart drawer, a dropdown panel, the flash-sale price) paints the look's values, not
+that element's own. The compare-at COLOUR stays each price's `config.compareColor`.
+
+**Limits.** A menu look reaches 4 submenu levels. Star ratings, the free-shipping and flash-sale
+progress bars and countdown boxes paint from their own config, so no look restyles them; nor
+are video, YouTube and Vimeo players or the hamburger menu's drawer a family (their keys would
+not paint). A countdown's config looks (box colour,
 corner, gap, digit size/colour) and a filter's accent, box size, radius and border are node
 config, not preset-able. `filter` is one kind for five shapes. Box parts do nothing on a tag or
 slider filter, option parts do nothing on a slider, and track/range/handle apply to a slider
@@ -727,6 +761,18 @@ the editor does, in the same save. These values would hide it, so they are clear
 - a menu's own `gap` (seeded 16px, 8px on mobile), on each layer where the preset itself
   holds a `gap`. A layer the preset says nothing about keeps the node's gap, so a menu preset
   created without a gap leaves the menu's 16px and 8px in place;
+- the same for every key a badge, card, overlay, price, variants or quantity element seeds on
+  itself (a badge's pill, a card's padding, a pop-up's corners, a stepper's border): the node's
+  seed-equal value leaves on each layer where the look holds that key, under ANY spelling of it
+  (`borderRadius` or the four corner longhands, `border` or its parts);
+- a variant picker's option and label skins and a quantity stepper's button skin, like a tab's;
+- on the price the picker drops (a `prices` container holding a price and a compare-at leaf,
+  in the price tiles and the Product card), the text the picker wrote on the leaves and the
+  container's `0px` — only for the keys the worn look holds. A look worn on the container
+  also takes that text off its two leaves (they inherit it); a leaf leaving its own look
+  under a container that wears one keeps its text off. A price outside that shape (one made
+  bare, on a grid, in a cart line) has nothing taken off. A look EDITED later to hold a new
+  text key reaches those prices once it is picked on them again;
 - values the retired Form look and Menu look cards wrote: a form's skin values, its choice,
   time-slot and payment controls, its buttons' style and hover, and a menu link skin's rest,
   hover and active values, and a menu's base `gap` while its link skin still wears that same
@@ -744,7 +790,9 @@ save puts the seeds back, so the node is not left undressed:
 - each button of the form gets every seed value its base layer lacks;
 - a tab, accordion or menu skin gets its seed back in each layer that lacks it (base, a
   breakpoint, hover, active), when the look it leaves had that part;
-- a menu gets its seed `gap` back on each layer where the look it leaves held one.
+- a menu gets its seed `gap` back on each layer where the look it leaves held one, and so does
+  every seeded key of the six newer families (a picker-made price gets its leaf text back);
+  the Product card gets its seed padding (24/20/16px), not the picker's `0px`.
 
 Only missing values are written: every seed key a button lacks on its base layer, an empty
 `""` pin included, and each skin or gap layer that holds nothing. A retired look's value does
@@ -768,11 +816,36 @@ carries **no** `stylePreset`. It follows the look set on the form document's roo
 `"none"` or an unset value on a placement means "follow the form". A preset set on a placement
 cannot clear seed values inside the form document.
 
-**Saved components** are section templates with `kind:"block"`. `sb_templates kind:"block"`
-lists them. `sb_store action:"template_save" template_kind:"block"` saves any node, not only a
-page section. `sb_template_use kind:"block" parent_id:<container>` inserts one as the
-container's last child. A block never leaves its site: share or instantiate answers
-`400 block_not_shareable`, and a PATCH naming `kind` answers `400 kind_immutable`.
+**`preset_ops`** — an array run IN ORDER (a later op sees an earlier one's result), dry run by
+default like every write here, all refused together if any one is wrong:
+
+| op | takes | does |
+| --- | --- | --- |
+| `delete` | `id` | Removes the look. Names the open page's nodes wearing it: they (and any elsewhere) fall back to their own values; `sb_set stylePreset ""` or another look on each puts back seeds they had handed over. Says so when the look is an element's default. |
+| `rename` | `id`, `name` | |
+| `draft` | `id`, `draft` (true/false) | A draft is hidden from pickers and still paints where worn. |
+| `move` | `id`, ONE of `before` / `after` (another look's id) | The order pickers list looks in. |
+| `duplicate` | `id`, `new_id`, `name` | A deep copy (base, responsive, hover, parts, seed), placed after the original. |
+| `from_node` | `node_id` (on the OPEN page), `id`, `name` | Saves that node's look as a new look of its family, as the editor's "Save as style" does: its own style keys the family offers (and their breakpoint layers), its base hover and, for a tab / accordion / menu / variant picker / stepper, its skin's values as the look's parts, all move OFF the node, which then wears the new look — so nothing on the page changes (except on a form placement, below). A form's look is its field skin: its skin values (base and breakpoint layers, `inherit` where a wider layer set one) become `--wb-field-*` vars, fallback-equal ones are nulled and its buttons' seeds come off, as in the editor; on a placement (`specials.formId`) the saved look is worn by the placement and overrides the form card's look, exactly as in the editor. Refused, naming why: an element with no family, and a node that already wears a look of its family the theme holds (the editor offers "Save as style" only on a node with no look) — `duplicate` that look instead. |
+
+An unknown id is refused; an id already taken is refused naming both. The theme is saved
+first and the node writes of a `from_node` after it, in the open page's save — two writes, not
+one: if the page save fails the new look exists and the node is unchanged, and the answer says
+so (re-run `sb_set stylePreset` or delete the look).
+
+**Saved components** are section templates with `kind:"block"`. `sb_templates` lists them
+under `components` (the platform's list with no `?kind` answers sections only, so they are asked
+for separately), and `sb_templates kind:"block"` lists only them.
+`sb_store action:"template_save" template_kind:"block"` saves any node, not only a page section,
+and `template_id` overwrites one (sections and components alike). `sb_template_use kind:"block"
+parent_id:<container>` inserts one as the container's last child. `sb_store
+action:"template_remove" template_id` deletes one (dry run by default): it finds the id in both
+lists, refuses another site's or the organization's template, and deletes a SECTION template
+only with `template_kind:"section"` — so a mistyped id never takes a section from the library.
+Pages that placed it keep their copy. `site_template_remove` withdraws the whole SITE from its
+organization's templates, never one component. A block never leaves its
+site: share or instantiate answers `400 block_not_shareable`, and a PATCH naming `kind` answers
+`400 kind_immutable`.
 
 ## `sb_move` / `sb_remove`
 
@@ -2900,7 +2973,10 @@ what a node paints, and nothing could write the layer underneath it.
 Call it with nothing to READ what the site actually has, keyed the way a preset resolves —
 by token id (`heading`, `primary`) and by text-style slug. A site that has never saved a theme
 answers with the STARTER and says so, because handing back the starter's `#111827` for a site
-whose heading token is rose is a confident wrong colour.
+whose heading token is rose is a confident wrong colour. `presets` lists every look grouped by
+family (`kind`), each as `id`, `name`, `draft` when hidden and `parts` it holds. The first read
+in a session adds `families` (see Global Styles above) and the shapes `create_presets`,
+`preset_parts` and `preset_ops` take — the description no longer carries them.
 
 `colors` and `text_styles` PATCH the saved document: **what you do not name is kept**. That is
 not politeness, it is the only safe way to spell a patch on this endpoint. The write is a

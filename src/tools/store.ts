@@ -677,16 +677,14 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
         'the platform\'s own seed when overlay_id is omitted, and re-reads the page afterwards ' +
         'as the editor must. action:"cart" creates the site\'s cart drawer from the editor\'s ' +
         'seed when it has none — without it every open_cart control opens nothing. action:"app" installs one of the platform\'s built-in apps ' +
-        '(app_key) and creates the pages it needs that installing it does not — today only ' +
-        '"courses" has any, from the platform\'s own scaffold; every other key installs with ' +
-        'nothing further to build. action:"global_attach" puts an EXISTING shared section ' +
+        '(app_key) and creates the pages it needs that installing it does not. action:"global_attach" puts an EXISTING shared section ' +
         '(global_id) on the open page and action:"global_detach" takes it off, writing the ' +
         'reference the platform reads and placing it in the band ROOT\'s child order demands — ' +
         'the answer for a page that is missing the site\'s header, where action:"chrome" would ' +
         'wrongly build a second one. action:"global_promote" turns a section on the open page ' +
         '(node_id) into a NEW shared section (global_kind header|footer|custom, default custom) and ' +
         'leaves the page referencing it; action:"template_save" saves one as a section template ' +
-        '(name; template_share sends one to the org\'s review). site_template offers the whole site as its org\'s ' +
+        '(name; template_share sends one to the org\'s review; template_remove deletes one). site_template offers the whole site as its org\'s ' +
         'template (org_id attaches first; site_template_remove withdraws). ' +
         'action:"tracking": status + advice; text installs a snippet; provider+enabled|config ' +
         '(extras, "" clears)|test. Dry run returns the plan.',
@@ -706,6 +704,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           'template_save',
           'site_template',
           'site_template_remove',
+          'template_remove',
           'template_share',
           'tracking',
         ]),
@@ -737,7 +736,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           .optional()
           .describe('action:"menu" — the menu node; "global_promote"/"template_save" — the section; "form" — a node of the open page to place it in'),
         global_kind: z.enum(['header', 'footer', 'custom']).optional(),
-        template_id: z.string().optional().describe('action:"template_save" — overwrite this template\'s content'),
+        template_id: z.string().optional().describe('template_save overwrites its content; template_remove deletes it'),
         template_kind: z
           .enum(['section', 'block'])
           .optional()
@@ -868,6 +867,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
         );
       }
       if (action === 'site_template_remove') return text(await unmarkSiteTemplate(ctx, siteId, dry_run !== false));
+      if (action === 'template_remove') return text(await removeTemplate(ctx, siteId, template_id, template_kind, dry_run !== false));
       if (action === 'template_share') return text(await shareTemplate(ctx, siteId, template_id, dry_run !== false));
       if (action === 'site_template') {
         return text(
@@ -1117,3 +1117,45 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
     },
   );
 }
+
+/**
+ * Delete one of this site's section templates — a saved COMPONENT (kind=block) by default. The
+ * platform's list with no ?kind answers sections only, so both lists are read. A SECTION
+ * template is deleted only when the caller says `template_kind:"section"` — the site's section
+ * library is not a component, and a mistyped id must not take one. Another site's or the
+ * organization's template is refused. Pages that placed it keep their copy.
+ */
+export async function removeTemplate(
+  ctx: ToolContext,
+  siteId: string,
+  templateId: string | undefined,
+  kind: 'section' | 'block' | undefined,
+  dryRun: boolean,
+): Promise<Record<string, unknown>> {
+  if (!templateId) throw new Error('sbuilder: action:"template_remove" needs template_id — sb_templates lists them.');
+  const base = `/api/sites/${encodeURIComponent(siteId)}/section-templates`;
+  type Row = { id?: string; name?: string; source?: string };
+  const rows = async (q: string) =>
+    ((await request({ base: ctx.base, method: 'GET', path: base + q, token: siteToken(ctx), fetchImpl: ctx.fetchImpl })) as { sectionTemplates?: Row[] })
+      .sectionTemplates ?? [];
+  const block = (await rows('?kind=block')).find((x) => x.id === templateId);
+  const row = block ?? (await rows('')).find((x) => x.id === templateId);
+  const found = block ? 'block' : 'section';
+  if (!row) throw new Error(`sbuilder: this site has no template "${templateId}" — sb_templates lists them. Nothing was deleted.`);
+  if (row.source && row.source !== 'site') {
+    throw new Error(`sbuilder: template "${templateId}" is not this site's own (source: ${row.source}). Nothing was deleted.`);
+  }
+  if (found === 'section' && kind !== 'section') {
+    throw new Error(
+      `sbuilder: "${row.name ?? templateId}" is a SECTION template, not a saved component — pass template_kind:"section" to delete it. Nothing was deleted.`,
+    );
+  }
+  if (found === 'block' && kind === 'section') {
+    throw new Error(`sbuilder: "${row.name ?? templateId}" is a saved component, not a section template. Nothing was deleted.`);
+  }
+  const template = { id: templateId, name: row.name ?? '', kind: found };
+  if (dryRun) return { dry_run: true, would_delete: template, next: 'Pages that placed it keep their copy. Re-call with dry_run:false.' };
+  await request({ base: ctx.base, method: 'DELETE', path: `${base}/${encodeURIComponent(templateId)}`, token: siteToken(ctx), fetchImpl: ctx.fetchImpl });
+  return { removed: template, next: 'Pages that placed it keep their own copy; it is gone from sb_templates.' };
+}
+

@@ -4,10 +4,15 @@ import { text } from '../mcp/response.js';
 import { ApiError, request } from '../transport/http.js';
 import { siteToken } from './credentialpick.js';
 import { siteFor, type ToolContext } from './context.js';
-import { hostSeedFor, presetPartProblems, presetSeedProblem, STARTER_THEME } from '../domains/site/theme.js';
-import { PRESET_HOST_SEEDS, PRESET_KINDS } from '../catalog/theme.generated.js';
+import { hostSeedFor, presetFromNode, presetPartProblems, presetSeedProblem, STARTER_THEME, type PresetNode } from '../domains/site/theme.js';
+import { ELEMENT_PRESETS, ELEMENT_PRESET_KINDS, PRESET_FAMILIES, PRESET_HOST_SEEDS, PRESET_KINDS } from '../catalog/theme.generated.js';
 import { clearThemeCache } from '../domains/site/theme-fetch.js';
+import { setMany, type SetEdit } from '../domains/site/builder.js';
 import type { StarterTheme, StylePreset } from '../catalog/theme-types.js';
+import type { PageSession } from './page.js';
+
+/** The open page per server (set by registerPageTools): preset_ops from_node and delete read it. */
+export const pageSessions = new WeakMap<ToolContext, PageSession>();
 
 /**
  * THE SITE'S OWN LOOK — the one design decision that reaches every page.
@@ -242,6 +247,151 @@ function patchLayers(
   }
 }
 
+/** Said once per session with the family table: the shapes the write params take. */
+const FAMILIES_NOTE =
+  'families: per kind, the elements that wear it, the style keys its controls write, its parts ' +
+  '(states, denied key families, keys) and its seed key. create_presets [{id,name,kind,base,responsive,' +
+  'states:{hover},parts,seed}]; preset_parts {id:{part:{base,responsive,states:{hover|active}}}} — ' +
+  'an unknown part, state or denied key is refused. preset_ops [{op:"delete",id} | {op:"rename",id,name} | ' +
+  '{op:"draft",id,draft} | {op:"move",id,before|after} | {op:"duplicate",id,new_id,name} | ' +
+  '{op:"from_node",node_id,id,name}] run in order; from_node saves a node of the OPEN page as a look of ' +
+  'its family (its style, hover and satellite skin move into the look; the node then wears it). The ' +
+  'server adds missing starter looks to every theme it reads, so every family is here. Wear a new look ' +
+  '(sb_set stylePreset) only after it saved.';
+const KEBAB = /^[a-z0-9][a-z0-9-]*$/;
+/** Each preset_ops op and the keys it takes (besides `op`). */
+const OPS: Record<string, string[]> = {
+  delete: ['id'],
+  rename: ['id', 'name'],
+  draft: ['id', 'draft'],
+  move: ['id', 'before', 'after'],
+  duplicate: ['id', 'new_id', 'name'],
+  from_node: ['node_id', 'id', 'name'],
+};
+
+/**
+ * preset_ops, applied IN ORDER to `theme.presets` (a later op sees an earlier one's result).
+ * Every problem is collected and the caller refuses the whole call; `edits` are the node
+ * writes a from_node makes on the open page, applied only after the theme is saved.
+ */
+function applyPresetOps(
+  ops: Array<Record<string, unknown>>,
+  theme: StarterTheme,
+  session: PageSession | undefined,
+  siteId: string,
+  changes: Change[],
+  problems: string[],
+  notes: string[],
+): SetEdit[] {
+  const list = theme.presets;
+  const edits: SetEdit[] = [];
+  let doc: ReturnType<PageSession['current']> | undefined;
+  try {
+    if (session && session.site() === siteId) doc = session.current();
+  } catch {
+    // No page open: from_node refuses, delete says it could not look.
+  }
+  const find = (id: unknown) => (typeof id === 'string' ? list.find((p) => p.id === id) : undefined);
+  const label = (p: StylePreset) => `${p.kind} "${p.name}"`;
+  const freeId = (at: string, id: unknown, of: string): id is string => {
+    if (typeof id !== 'string' || !KEBAB.test(id)) problems.push(`${at}: ${of} needs a kebab-case id`);
+    else if (find(id)) problems.push(`${at}: preset "${id}" already exists (${label(find(id)!)}) — ${of} needs a new id`);
+    else return true;
+    return false;
+  };
+  const named = (at: string, name: unknown): name is string => {
+    if (typeof name === 'string' && name.trim()) return true;
+    problems.push(`${at}: needs a name`);
+    return false;
+  };
+  ops.forEach((o, i) => {
+    const at = `preset_ops[${i}]`;
+    const op = typeof o.op === 'string' ? o.op : '';
+    if (!OPS[op]) return void problems.push(`${at}.op must be one of ${Object.keys(OPS).join(', ')}`);
+    const extra = Object.keys(o).filter((k) => k !== 'op' && !OPS[op].includes(k));
+    if (extra.length) return void problems.push(`${at}: ${op} takes ${OPS[op].join(', ')} — not ${extra.join(', ')}`);
+    if (op === 'from_node') {
+      if (!doc) return void problems.push(`${at}: from_node reads the OPEN page — sb_page_open the page holding ${String(o.node_id)} on this site first`);
+      const node = typeof o.node_id === 'string' ? (doc.doc.nodes[o.node_id] as unknown as PresetNode | undefined) : undefined;
+      if (!node) return void problems.push(`${at}: the open page has no node "${String(o.node_id)}"`);
+      // The editor offers "Save as style" only on a node wearing NO look of its family that the
+      // theme holds (PresetRow `v-if="!current"`): saving a worn node would lift only its
+      // overrides and swap the look it wears for that near-empty one.
+      const wornId = node.specials?.stylePreset;
+      const worn = typeof wornId === 'string' ? list.find((p) => p.id === wornId && p.kind === ELEMENT_PRESET_KINDS[node.data.type]) : undefined;
+      if (worn) {
+        return void problems.push(
+          `${at}: ${node.id} already wears "${worn.id}" (${label(worn)}) — from_node saves a node with no look of its own; ` +
+            `to start from that look use {op:"duplicate",id:"${worn.id}",new_id,name}`,
+        );
+      }
+      if (!freeId(at, o.id, `from_node of ${node.id}`) || !named(at, o.name)) return;
+      const got = presetFromNode(node, (id) => doc!.doc.nodes[id] as unknown as PresetNode | undefined, o.id, o.name.trim());
+      if ('refused' in got) return void problems.push(`${at}: ${got.refused}`);
+      list.push(got.preset);
+      changes.push({ what: `presets.${o.id}`, from: `(the look of ${node.id})`, to: label(got.preset) });
+      for (const w of got.writes) {
+        const slot = w.bp === 'desktop' && !w.slot;
+        edits.push({
+          id: w.id,
+          namespace: w.ns,
+          keys: w.value !== undefined ? { [w.key]: w.value } : {},
+          ...(w.value === undefined ? { unset: [w.key] } : {}),
+          ...(slot ? { base: true } : { breakpoint: w.bp }),
+          ...(w.state ? { state: w.state } : {}),
+        });
+      }
+      return;
+    }
+    const p = find(o.id);
+    if (!p) return void problems.push(`${at}: no preset "${String(o.id)}" on this site`);
+    if (op === 'delete') {
+      list.splice(list.indexOf(p), 1);
+      changes.push({ what: `presets.${p.id}`, from: label(p), to: '(deleted)' });
+      const wearers = doc
+        ? Object.values(doc.doc.nodes).filter((n) => (n as { specials?: Record<string, unknown> }).specials?.stylePreset === p.id).map((n) => n.id)
+        : null;
+      notes.push(
+        `${p.id}: ` +
+          (wearers === null
+            ? 'no page of this site is open, so who wears it was not checked'
+            : wearers.length
+              ? `worn on the open page by ${wearers.join(', ')}`
+              : 'nothing on the open page wears it') +
+          ' — a node wearing it, on any page, falls back to its own values (sb_set stylePreset "" or another look puts back seeds it handed over)' +
+          (Object.values(ELEMENT_PRESETS).includes(p.id)
+            ? `; every new ${Object.entries(ELEMENT_PRESETS).filter(([, v]) => v === p.id).map(([t]) => t).join(', ')} wears it by default and draws unstyled without it`
+            : ''),
+      );
+    } else if (op === 'rename') {
+      if (!named(at, o.name) || p.name === o.name.trim()) return;
+      changes.push({ what: `presets.${p.id}.name`, from: p.name, to: o.name.trim() });
+      p.name = o.name.trim();
+    } else if (op === 'draft') {
+      if (typeof o.draft !== 'boolean') return void problems.push(`${at}: draft is true or false`);
+      if (!!p.draft === o.draft) return;
+      changes.push({ what: `presets.${p.id}.draft`, from: String(!!p.draft), to: String(o.draft) });
+      if (o.draft) p.draft = true;
+      else delete p.draft;
+    } else if (op === 'move') {
+      const ref = o.before ?? o.after;
+      const target = find(ref);
+      if ((o.before === undefined) === (o.after === undefined) || !target || target === p) {
+        return void problems.push(`${at}: move takes ONE of before / after, naming another preset of this site`);
+      }
+      list.splice(list.indexOf(p), 1);
+      list.splice(list.indexOf(target) + (o.after !== undefined ? 1 : 0), 0, p);
+      changes.push({ what: `presets.${p.id}`, from: 'position', to: `${o.after !== undefined ? 'after' : 'before'} ${target.id}` });
+    } else if (op === 'duplicate') {
+      if (!freeId(at, o.new_id, `duplicate of "${p.id}"`) || !named(at, o.name)) return;
+      const copy: StylePreset = { ...structuredClone(p), id: o.new_id, name: o.name.trim() };
+      list.splice(list.indexOf(p) + 1, 0, copy);
+      changes.push({ what: `presets.${copy.id}`, from: `(copy of ${p.id})`, to: label(copy) });
+    }
+  });
+  return edits;
+}
+
 const px = (v: string | undefined): number | null => (v && /^\d+(\.\d+)?px$/.test(v) ? parseFloat(v) : null);
 
 export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
@@ -254,9 +404,8 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         'site actually has. `colors` and `text_styles` PATCH the saved document: what you do not ' +
         'name is kept, and so does `presets` (a preset\'s own literal outranks the text style). ' +
         'A mobile/tablet/laptop object writes that breakpoint. `locale` sets the site\'s language (settings.locale, what <html lang> is ' +
-        'served from) — site-wide, every other setting kept. create_presets [{id,name,kind,base,responsive,' +
-        'states,parts,seed}] / preset_parts {id:{part:{base,states}}}: bad parts refused, parts optional. ' +
-        'Wear a new look (sb_set stylePreset) only after it saved.',
+        'served from) — site-wide, every other setting kept. Looks: create_presets, preset_parts, ' +
+        'preset_ops (delete rename draft move duplicate from_node); the read gives their shapes.',
       inputSchema: {
         site_id: z.string().optional(),
         colors: z
@@ -271,19 +420,16 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
           .record(z.record(z.union([z.string(), z.record(z.string())])))
           .optional()
           .describe('Preset id -> declarations, e.g. { "heading-default": { "fontFamily": "Inter" } }'),
-        create_presets: z
-          .array(z.record(z.unknown()))
-          .optional(),
-        preset_parts: z
-          .record(z.record(z.unknown()))
-          .optional(),
+        create_presets: z.array(z.record(z.unknown())).optional(),
+        preset_parts: z.record(z.record(z.unknown())).optional(),
+        preset_ops: z.array(z.record(z.unknown())).optional(),
         locale: z.string().optional().describe('Site language tag, e.g. "vi" or "en"'),
         dry_run: z.boolean().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
-    async ({ site_id: given, colors, text_styles, presets, create_presets, preset_parts, locale, dry_run }) => {
-      const writesPresets = !!create_presets?.length || !!preset_parts;
+    async ({ site_id: given, colors, text_styles, presets, create_presets, preset_parts, preset_ops, locale, dry_run }) => {
+      const writesPresets = !!create_presets?.length || !!preset_parts || !!preset_ops?.length;
       const site_id = siteFor(ctx, given);
       const report = ({ from, to, unchanged }: LocaleChange) => ({ locale: { from, to, ...(unchanged ? { unchanged } : {}) } });
       if (locale && !colors && !text_styles && !presets && !writesPresets) {
@@ -312,7 +458,19 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
             (theme.textStyles ?? []).map((t) => [t.slug, t.base ?? {}]),
           ),
           schemes: (theme.schemes ?? []).map((s) => s.id),
-          presets: (theme.presets ?? []).length,
+          // Grouped by family: what a node can wear (sb_set stylePreset) and what each holds.
+          presets: (theme.presets ?? []).reduce<Record<string, Array<Record<string, unknown>>>>((by, p) => {
+            (by[p.kind] ??= []).push({
+              id: p.id,
+              name: p.name,
+              ...(p.draft ? { draft: true } : {}),
+              ...(p.parts && Object.keys(p.parts).length ? { parts: Object.keys(p.parts) } : {}),
+            });
+            return by;
+          }, {}),
+          ...(ctx.notices.once('theme_families', 'x')
+            ? { families: PRESET_FAMILIES, families_note: FAMILIES_NOTE }
+            : {}),
           note: ctx.notices.once(
             'theme_leverage',
             'A style preset compiles to a class rule BENEATH a node\'s own values, so every node ' +
@@ -394,8 +552,10 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
 
       // CREATE + PART PATCH. The platform saves an unknown part or a denied key
       // with a 200 and paints nothing (O17), so both are refused here, from the
-      // generated PRESET_PART_TABLE. `seededStarters` is the editor's ledger and
-      // is never written by this server.
+      // generated PRESET_PART_TABLE. The server composes missing STARTER looks into every
+      // theme it reads (web_builder 2cfb280a9 sitetheme compose) and records them in
+      // `seededStarters`, so a read here already holds every family; that ledger is the
+      // editor's and the server's: never edited by this server, sent back as read.
       const problems: string[] = [];
       const KNOWN = ['id', 'name', 'kind', 'base', 'responsive', 'states', 'parts', 'seed'];
       for (const c of (create_presets ?? []) as Array<Record<string, unknown>>) {
@@ -470,6 +630,21 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         }
       }
 
+      // PRESET OPS, after the creates and part patches so an op can name a look made above.
+      const opNotes: string[] = [];
+      const session = pageSessions.get(ctx);
+      const edits = preset_ops?.length ? applyPresetOps(preset_ops, theme, session, site_id, changes, problems, opNotes) : [];
+      if (problems.length) {
+        throw new Error(`sbuilder: refused, nothing was written — ${problems.join('; ')}.`);
+      }
+      // A from_node's node writes are built (and guarded) BEFORE the theme is sent, so a
+      // refusal there leaves the site exactly as it was; they land after the theme saves.
+      const nodePatches = edits.length ? setMany(session!.current(), edits).patches : null;
+      const ops = {
+        ...(opNotes.length ? { notes: opNotes } : {}),
+        ...(edits.length ? { node_writes: edits.length } : {}),
+      };
+
       // A FAMILY ON A TEXT STYLE REACHES NOTHING A PRESET PINS. A site theme saved
       // before web_builder v1.0.187 carries a literal `fontFamily: "Inter"` on
       // heading-default, text-default, text-dataset-default and button-default
@@ -515,7 +690,7 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
       const lang = plan ? report(plan) : {};
       if (!changes.length) {
         if (plan && dry_run === false) await plan.write();
-        return text({ unchanged: true, ...lang, ...findings, note: 'Every value named already holds that value.' });
+        return text({ unchanged: true, ...lang, ...findings, ...ops, note: 'Every value named already holds that value.' });
       }
       // The document goes back WHOLE, so this can only ever be true — asserted
       // anyway, because the one failure this endpoint cannot take back is a
@@ -530,6 +705,7 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
           would_change: changes,
           ...lang,
           ...findings,
+          ...ops,
           on: site_id,
           built_from: origin === 'site' ? "this site's saved theme" : 'the starter theme',
           note:
@@ -550,6 +726,13 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
       // resolution reads through it — the next call in this session would
       // report the colour this write just replaced as what a node paints.
       clearThemeCache();
+      if (nodePatches) {
+        try {
+          await session!.applyAndSave(nodePatches);
+        } catch (e) {
+          throw new Error(`sbuilder: the theme WAS saved (the new look exists); the node was not moved onto it: ${(e as Error).message.replace(/^sbuilder: /, '')}`);
+        }
+      }
       try {
         await plan?.write();
       } catch (e) {
@@ -559,6 +742,7 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         changed: changes,
         ...lang,
         ...findings,
+        ...ops,
         on: site_id,
         next:
           'Republish the pages that should show it — a theme is compiled into each page\'s ' +

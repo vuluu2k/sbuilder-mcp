@@ -75,7 +75,7 @@ const SESSION_FREE: ReadonlySet<string> = new Set([
   'sb_function',
   'sb_collection',
   'sb_form',
-  'sb_theme',
+  // NOT sb_theme: preset_ops from_node / delete read and write the open page.
   'sb_catalog_search',
   'sb_traits_for',
   'sb_templates',

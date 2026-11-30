@@ -246,6 +246,14 @@ describe('token budget — a diet without a scale comes back', () => {
     // against the generated PRESET_PART_TABLE), saved components via sb_templates /
     // sb_template_use kind + parent_id and sb_store template_kind, one sb_set sentence on what
     // stylePreset clears. Detail lives in docs/tools.md.
+    //
+    // Ceiling unchanged at 43,300, measured 43,192 (from 43,258): Global Styles wave 2 (web_builder
+    // 2cfb280a9) — sb_theme `preset_ops` (delete / rename / draft / move / duplicate / from_node,
+    // one free-form array validated in code) paid for by moving the create_presets / preset_parts
+    // shapes out of the description into the first read's `families_note` and docs/tools.md; and
+    // sb_store `template_remove` (a saved component's delete) paid for by moving the "app" action's
+    // courses-scaffold sentence to docs/tools.md. The family table, the grouped preset list and the
+    // saved-component list ride answers.
     // STOP: this ceiling is not raised again for a new capability — the next one pays for its
     // tokens by cutting elsewhere in tools/list first.
     expect(wire.length).toBeLessThan(43_300);

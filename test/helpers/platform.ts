@@ -53,10 +53,12 @@ export function fakePlatform(extra: (method: string, path: string, body: unknown
     pages,
     forms,
     writes,
-    async connect() {
-      const session = new Session('http://x', fetchImpl);
+    /** `wrap` sees every request first (order, delay) and hands it on to the fake. */
+    async connect(wrap: (f: typeof fetch) => typeof fetch = (f) => f) {
+      const fetched = wrap(fetchImpl);
+      const session = new Session('http://x', fetched);
       (session as unknown as { access: string }).access = 'jwt';
-      const { client, close } = await connectedClient({ fetchImpl, session });
+      const { client, close } = await connectedClient({ fetchImpl: fetched, session });
       const call = async (name: string, args: Record<string, unknown>) => {
         const res = (await client.callTool({ name, arguments: args })) as {
           isError?: boolean;

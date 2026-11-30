@@ -60,4 +60,6 @@ export interface StarterTheme {
   lightSchemeId?: string;
   darkSchemeId?: string;
   presets: StylePreset[];
+  /** The starter ids this theme has been offered (the editor's and the server's ledger). */
+  seededStarters?: string[];
 }

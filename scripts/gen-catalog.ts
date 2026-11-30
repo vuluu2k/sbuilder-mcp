@@ -5076,7 +5076,14 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     PRESET_AWARE_SKIN: Record<string, Array<{ key: string; unit: string; fallback?: string }>>;
     FORM_BUTTON_SEEDS: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }>;
     FORM_FIELD_SKIN_TYPES: ReadonlySet<string>;
-    seededHostKeys: (host: { data: { type: string } }) => Array<{ key: string; seeds: Record<string, string> }>;
+    PRESET_SATELLITE_SKIN: Record<string, readonly string[]>;
+    PART_STRUCTURAL_KEYS: readonly string[];
+    PRESET_SKIN_OFFERS: Record<string, ReadonlyArray<{ cssVar: string }>>;
+    satelliteSkinWrites: (host: RawNode, from: unknown, to: unknown, get: (id: string) => RawNode | undefined) => unknown[];
+    applySkinWritesInPlace: (writes: unknown[], get: (id: string) => RawNode | undefined) => void;
+    writePartValue: (preset: unknown, part: string, key: string, value: string, bp: string, state: string) => void;
+    createPresetFromNode: (...args: unknown[]) => { id: string };
+    seededHostKeys: (host: { data: { type: string } }) => Array<{ key: string; seeds: Record<string, string>; alias?: string }>;
   };
   const schemaIdx = (await import(resolve(repo, 'schema/src/index.ts'))) as {
     FORM_BUTTON_PART_TYPES: Record<string, string>;
@@ -5191,6 +5198,21 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
       ),
     ]),
   );
+  type SatMeta = { presetKind?: string; satellite?: Array<{ type: string; configKey: string }> };
+  const claimersOf = (kind: string) =>
+    Object.entries(registry.ELEMENTS as Record<string, SatMeta>)
+      .filter(([t, m]) => m.presetKind === kind || t === kind)
+      .map(([t]) => t);
+  const satelliteKey = (kind: string, satellite: string): string => {
+    const key = claimersOf(kind)
+      .flatMap((t) => (registry.ELEMENTS[t] as SatMeta).satellite ?? [])
+      .find((x) => x.type === satellite)?.configKey;
+    if (!key) {
+      console.error(`PART_SKIN ${kind}: no claiming element wires a ${satellite} satellite — re-read schema PART_SKIN`);
+      process.exit(1);
+    }
+    return key;
+  };
   const partSkin = Object.fromEntries(
     Object.entries(partSkinMod.PART_SKIN).map(([kind, parts]) => [
       kind,
@@ -5200,11 +5222,10 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
           {
             satellite: spec.satellite,
             // The host config key holding the skin node's id (meta.satellite) — a
-            // skin is a SATELLITE node, not a child, so this is how it is found.
-            configKey: (
-              (registry.ELEMENTS[kind] as { satellite?: Array<{ type: string; configKey: string }> } | undefined)
-                ?.satellite ?? []
-            ).find((x) => x.type === spec.satellite)?.configKey,
+            // skin is a SATELLITE node, not a child, so this is how it is found. Read
+            // off the CLAIMING element (meta.presetKind): a family's kind need not be
+            // its element's type (`variants` → product-variants).
+            configKey: satelliteKey(kind, spec.satellite),
             keys: [...spec.keys],
             seed: partSkinMod.satelliteSeedPart(kind, part),
           },
@@ -5244,6 +5265,82 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     const k = (meta as { presetKind?: unknown }).presetKind;
     if (typeof k === 'string' && k) elementPresetKinds[type] = k;
   }
+  // THE WAVE-2 HAND-OVER TABLES (editor theme/preset.ts seededHostKeys / holdsKey /
+  // hostSeedWrites read them from schema/src/theme.ts): which host keys a family offers,
+  // which spellings paint one thing, the values a picker ROW writes over meta.defaults
+  // (only on the picker's own shape), and the keys a same-type child inherits.
+  const handover = themeMod as unknown as {
+    PART_HOST_KEYS: Record<string, readonly string[]>;
+    HOST_KEY_GROUPS: Record<string, readonly string[]>;
+    ROW_SEEDS: Record<string, ReadonlyArray<Record<string, unknown>>>;
+    INHERITED_STYLE_KEYS: ReadonlySet<string>;
+  };
+  for (const name of ['PART_HOST_KEYS', 'HOST_KEY_GROUPS', 'ROW_SEEDS'] as const) {
+    if (!Object.keys(handover[name] ?? {}).length) {
+      console.error(`schema theme.ts ${name} came back empty — is WB_REPO older than web_builder 2cfb280a9?`);
+      process.exit(1);
+    }
+  }
+  if (!handover.INHERITED_STYLE_KEYS?.size) {
+    console.error('schema theme.ts INHERITED_STYLE_KEYS came back empty — is WB_REPO stale?');
+    process.exit(1);
+  }
+  // HOVER a save-as-look carries (editor createPresetFromNode → carryHover): 'flat' =
+  // config.stateHover (the button family), 'node' = base states.hover.style. An element
+  // that compiles states.hover itself keeps it (absent here).
+  const regHover = registry as unknown as { declaresHoverVariant: (t: string) => boolean };
+  const hoverCarry = Object.fromEntries(
+    Object.keys(elementPresetKinds)
+      .map((t) => {
+        const own = regHover.declaresHoverVariant(t);
+        const storage = (registry.ELEMENTS[t] as { states?: { storage?: string } }).states?.storage;
+        return [t, own ? (storage !== 'node' ? 'flat' : null) : 'node'] as const;
+      })
+      .filter(([, v]) => v),
+  );
+  // THE FAMILY TABLE sb_theme says once per session (B23): per kind, its claiming
+  // elements, the style keys its Global Styles controls write (editor PRESET_CONTROLS),
+  // its parts (states + deny + keys) and its drop-time seed key.
+  const controlsMod = (await import(resolve(repo, 'editor/src/theme/presetControls.ts'))) as {
+    PRESET_CONTROLS: Record<string, Array<{ part?: string; controls: Array<{ key: string; keys?: string[] }> }>>;
+  };
+  const presetFamilies = Object.fromEntries(
+    [...themeMod.PRESET_KINDS].map((kind) => {
+      const host = new Set<string>();
+      const partKeys: Record<string, Set<string>> = {};
+      for (const g of controlsMod.PRESET_CONTROLS[kind] ?? []) {
+        const into = g.part ? (partKeys[g.part] ??= new Set()) : host;
+        for (const c of g.controls) for (const k of c.keys ?? [c.key]) into.add(k);
+      }
+      const parts = presetPartTable[kind];
+      const seed = seedKeysMod.PRESET_SEED_KEYS[kind];
+      return [
+        kind,
+        {
+          elements: Object.entries(elementPresetKinds).filter(([, k]) => k === kind).map(([t]) => t),
+          keys: [...host],
+          ...(parts
+            ? {
+                parts: Object.fromEntries(
+                  Object.entries(parts).map(([part, spec]) => [part, { ...spec, keys: [...(partKeys[part] ?? [])] }]),
+                ),
+              }
+            : {}),
+          ...(seed ? { seed: `${seed.ns}.${seed.key}` } : {}),
+        },
+      ];
+    }),
+  );
+  const unclaimed = Object.entries(presetFamilies).filter(([k, f]) => !f.elements.length && k !== 'field');
+  if (Object.keys(controlsMod.PRESET_CONTROLS).length !== themeMod.PRESET_KINDS.length) {
+    console.error('editor PRESET_CONTROLS and schema PRESET_KINDS disagree — re-read presetControls.ts');
+    process.exit(1);
+  }
+  if (unclaimed.length > 3) {
+    console.error(`PRESET_FAMILIES: ${unclaimed.map(([k]) => k).join(', ')} claim no element — is meta.presetKind still the claim?`);
+    process.exit(1);
+  }
+
   // A default naming a preset the starter theme does not hold resolves to
   // nothing and renders unstyled — the exact failure THEME_VERSION 6 was bumped
   // for. Refuse rather than ship a table with a dangling reference in it.
@@ -5326,7 +5423,53 @@ export const RETIRED_LOOKS: {
 
 /** element type -> the host keys its preset family offers that its own meta seeds, with each
  *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. */
-export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string> }>> = ${JSON.stringify(hostSeedKeys, null, 2)};
+export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string>; alias?: string }>> = ${JSON.stringify(hostSeedKeys, null, 2)};
+
+/** preset kind -> the host keys its Global Styles groups offer (schema PART_HOST_KEYS); a
+ *  key here that the element seeds is handed over (editor seededHostKeys). */
+export const PART_HOST_KEYS: Record<string, string[]> = ${JSON.stringify(handover.PART_HOST_KEYS, null, 2)};
+
+/** key -> every spelling that paints the same thing (schema HOST_KEY_GROUPS): a preset holding
+ *  any of them holds the key (editor holdsKey). */
+export const HOST_KEY_GROUPS: Record<string, string[]> = ${JSON.stringify(handover.HOST_KEY_GROUPS)};
+
+/** element type -> values a picker ROW writes over meta.defaults (schema ROW_SEEDS). \`when\`
+ *  (base config equality) replaces the meta seed; without it the value is an alias, taken off
+ *  but never put back. \`parent\` / \`children\` name the picker shape it counts on. */
+export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; parent?: Record<string, string>; children?: boolean; style: Record<string, string> }>> = ${JSON.stringify(handover.ROW_SEEDS, null, 2)};
+
+/** CSS keys a child inherits (schema INHERITED_STYLE_KEYS): a look worn on a host whose direct
+ *  children are its own type reaches their text only through these. */
+export const INHERITED_STYLE_KEYS: string[] = ${JSON.stringify([...handover.INHERITED_STYLE_KEYS])};
+
+/** element type -> the skin knobs a save-as-look lifts into the look (editor PRESET_AWARE_SKIN
+ *  restricted to PRESET_SKIN_OFFERS — the form): config key, the var it becomes, its unit, the
+ *  static fallback and an enum's cells (schema fieldSkinDeclarations reads exactly these). */
+export const PRESET_SKIN_KNOBS: Record<string, Array<{ key: string; cssVar: string; unit: string; fallback: string; values?: Record<string, string> }>> = ${JSON.stringify(
+  Object.fromEntries(
+    Object.entries(editorPreset.PRESET_AWARE_SKIN).map(([type, knobs]) => {
+      const offered = new Set((editorPreset.PRESET_SKIN_OFFERS[type] ?? []).map((k) => k.cssVar));
+      return [
+        type,
+        (knobs as Array<{ key: string; cssVar?: string; unit: string; fallback?: string; values?: Record<string, string> }>)
+          .filter((k) => offered.has(k.cssVar!))
+          .map((k) => ({ key: k.key, cssVar: k.cssVar, unit: k.unit, fallback: k.fallback, ...(k.values ? { values: k.values } : {}) })),
+      ];
+    }),
+  ),
+)};
+
+/** Keys no part control writes whatever a part's deny says (editor PART_STRUCTURAL_KEYS). */
+export const PART_STRUCTURAL_KEYS: string[] = ${JSON.stringify([...editorPreset.PART_STRUCTURAL_KEYS])};
+
+/** element type -> where a save-as-look finds its hover (editor carryHover): 'flat' =
+ *  config.stateHover, 'node' = base states.hover.style. Absent: the element keeps its own. */
+export const HOVER_CARRY: Record<string, 'flat' | 'node'> = ${JSON.stringify(hoverCarry)};
+
+/** preset kind -> its claiming elements, the style keys its controls write, its parts and its
+ *  seed key (editor PRESET_CONTROLS + schema PRESET_PARTS / PRESET_SEED_KEYS). Said by
+ *  sb_theme once per session. */
+export const PRESET_FAMILIES: Record<string, { elements: string[]; keys: string[]; parts?: Record<string, { states: string[]; deny: string[]; keys: string[] }>; seed?: string }> = ${JSON.stringify(presetFamilies)};
 
 /** preset kind -> the host seed every preset of the kind carries (schema hostSeedLanes). */
 export const PRESET_HOST_SEEDS: Record<string, { base: Record<string, string>; responsive: Record<string, Record<string, string>> }> = ${JSON.stringify(presetHostSeeds, null, 2)};
@@ -5345,6 +5488,10 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
       lightSchemeId: dt.lightSchemeId,
       darkSchemeId: dt.darkSchemeId,
       presets: starterPresets,
+      // DEFAULT_THEME's ledger: a fresh theme has been offered every starter. Without it a
+      // starter-origin write stores no ledger, and the server's read-time composition treats
+      // the theme as legacy and re-adds every post-legacy starter the write deleted.
+      seededStarters: (dt as { seededStarters?: string[] }).seededStarters,
     },
     null,
     2,
@@ -5356,6 +5503,280 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
       `${dt.colors.length} colors, ${dt.textStyles.length} text styles, ` +
       `${(dt.schemes ?? []).length} schemes, ${Object.keys(elementPresets).length} elements wearing one`,
   );
+
+  // PRESET PARITY FIXTURES — the editor's OWN functions run on the editor's OWN trees, so
+  // sb_set stylePreset and sb_theme preset_ops from_node are checked against what the editor
+  // does, never against what the port does (test/preset-parity.test.ts reads this file).
+  //  - handover: editor satelliteSkinWrites on the picker trees (the price tile, the Product
+  //    card's price, every satellite row) and on a bare node of every other claimer, for
+  //    every starter of each wave-2 family plus a look holding every offered host key; each
+  //    case is a sequence of picks (wear, then leave), applied in place between steps;
+  //  - fromNode: editor createPresetFromNode on fixture nodes from the editor's own tests,
+  //    through a recording store, with the theme store's write rules for each callback.
+  {
+    const pickerMod = (await import(resolve(repo, 'editor/src/element/pickerPresets.ts'))) as {
+      getPickerPresets: (id: string, label: string) => Array<{ build: () => { rootId: string; nodes: Record<string, RawNode> } }>;
+    };
+    const factory = (await import(resolve(repo, 'editor/src/element/factory.ts'))) as { createElement: (t: string) => RawNode };
+    type Tree = { rootId: string; nodes: Record<string, RawNode> };
+    type Look = { id: string; kind: string; base: Record<string, string>; [k: string]: unknown };
+    const P = editorPreset;
+    const looks = new Map<string, Look>(dt.presets!.map((p) => [p.id, p as unknown as Look]));
+    const lookOf = (ref: string | Look | undefined) => (typeof ref === 'string' ? looks.get(ref) : ref);
+    const slim = (t: Tree): Tree => ({
+      rootId: t.rootId,
+      nodes: Object.fromEntries(
+        Object.entries(t.nodes).map(([id, n]) => {
+          const r = n as unknown as Record<string, unknown> & { data: Record<string, unknown> };
+          const keep: Record<string, unknown> = { id, data: { type: r.data.type, parent: r.data.parent ?? null, nodes: r.data.nodes ?? [] } };
+          for (const k of ['style', 'config', 'specials', 'states', 'responsive']) if (r[k] !== undefined) keep[k] = r[k];
+          return [id, keep as unknown as RawNode];
+        }),
+      ),
+    });
+    const bare = (type: string): Tree => {
+      const n = factory.createElement(type);
+      return { rootId: (n as unknown as { id: string }).id, nodes: { [(n as unknown as { id: string }).id]: n } };
+    };
+    const picker = (row: string, label = row): Tree => pickerMod.getPickerPresets(row, label)[0].build();
+    const shapes: Record<string, Tree> = {};
+    const WAVE2 = ['badge', 'card', 'overlay', 'price', 'variants', 'quantity'];
+    const claimers = Object.entries(elementPresetKinds).filter(([, k]) => WAVE2.includes(k)).map(([t]) => t);
+    for (const t of claimers) shapes[t] = P.PRESET_SATELLITE_SKIN[t] ? picker(t) : bare(t);
+    shapes['price-tile'] = picker('pricing-dataset');
+    {
+      const card = picker('product', 'dataset-block');
+      const prices = Object.values(card.nodes).find((n) => (n as unknown as { data: { type: string }; config?: { kind?: string } }).data.type === 'pricing-dataset' && (n as unknown as { config?: { kind?: string } }).config?.kind === 'prices') as unknown as { id: string; data: { nodes: string[] } };
+      if (!prices) {
+        console.error('the Product card no longer holds a prices container — re-read pickerPresets productCardTree');
+        process.exit(1);
+      }
+      shapes['price-product'] = { rootId: prices.id, nodes: Object.fromEntries([prices.id, ...prices.data.nodes].map((id) => [id, card.nodes[id]])) };
+      // The card itself (its flush 0px is an alias row seed); its children are other families.
+      const root = card.nodes[card.rootId];
+      shapes['card-product'] = { rootId: card.rootId, nodes: { [card.rootId]: root } };
+    }
+    // OUTSIDE the picker shape (editor preset-part-families-wave2 BARE): a lone price leaf
+    // carrying the very text a picker leaf carries, under something that is not a 'prices'
+    // container; and a flush 'prices' container with no leaves. No row seed is theirs.
+    {
+      const leaf = bare('pricing-dataset');
+      const n = leaf.nodes[leaf.rootId] as unknown as { data: { parent: string | null }; config: Record<string, unknown>; style: Record<string, unknown> };
+      n.config.kind = 'price';
+      n.data.parent = 'not-a-prices-container';
+      Object.assign(n.style, { color: '#000000', fontSize: '16px', lineHeight: '140%' });
+      shapes['price-lone-leaf'] = leaf;
+      const flush = bare('pricing-dataset');
+      (flush.nodes[flush.rootId] as unknown as { style: Record<string, unknown> }).style.padding = '0px';
+      shapes['price-childless'] = flush;
+    }
+    for (const [name, t] of Object.entries(shapes)) shapes[name] = slim(t);
+    const byKind = (k: string) => [...looks.values()].filter((p) => p.kind === k);
+    const every = (kind: string): Look => {
+      const base: Record<string, string> = {};
+      for (const k of handover.PART_HOST_KEYS[kind] ?? []) base[k] = /color|Color/.test(k) ? '#123456' : k === 'boxShadow' ? '0 1px 2px #123456' : k === 'border' ? '1px solid #123456' : /Radius|padding|margin|Width|Size|Spacing/.test(k) ? '7px' : 'inherit';
+      return { id: `${kind}-every`, name: 'Every', kind, base };
+    };
+    type Step = { wearer: string; from?: string | Look; to?: string | Look };
+    const cases: Array<{ name: string; shape: string; steps: Array<Step & { writes: unknown[] }> }> = [];
+    const run = (name: string, shape: string, steps: Step[]) => {
+      const tree: Tree = JSON.parse(JSON.stringify(shapes[shape]));
+      const get = (id: string) => tree.nodes[id];
+      const out = steps.map((st) => {
+        const node = get(st.wearer)!;
+        const writes = P.satelliteSkinWrites(node, lookOf(st.from), lookOf(st.to), get);
+        P.applySkinWritesInPlace(writes, get);
+        const sp = ((node as unknown as { specials?: Record<string, unknown> }).specials ??= {});
+        const to = lookOf(st.to);
+        if (to) sp.stylePreset = to.id;
+        else delete sp.stylePreset;
+        // A starter is named by id; any other look (a synthetic or an edited one) rides inline.
+        const ref = (l: string | Look | undefined) => (typeof l === 'object' && looks.get(l.id) === l ? l.id : l);
+        return { wearer: st.wearer, ...(st.from ? { from: ref(st.from) } : {}), ...(st.to ? { to: ref(st.to) } : {}), writes };
+      });
+      cases.push({ name, shape, steps: out });
+    };
+    const roleOf = (shape: string, kind: string) =>
+      Object.values(shapes[shape].nodes).find((n) => (n as unknown as { config?: { kind?: string } }).config?.kind === kind)!.id as unknown as string;
+    for (const [shape, tree] of Object.entries(shapes)) {
+      const kind = elementPresetKinds[(tree.nodes[tree.rootId] as unknown as { data: { type: string } }).data.type];
+      const wearers = shape === 'price-tile' || shape === 'price-product' ? [tree.rootId, roleOf(shape, 'price'), roleOf(shape, 'compare_price')] : [tree.rootId];
+      for (const look of [...byKind(kind), every(kind)]) {
+        for (const w of wearers) run(`${shape} ${w === tree.rootId ? 'root' : (tree.nodes[w] as unknown as { config: { kind: string } }).config.kind} ${look.id}`, shape, [{ wearer: w, to: look }, { wearer: w, from: look }]);
+      }
+    }
+    // AM6: a look's later typography edit reaches a picker-made price once it is picked again.
+    {
+      const bold = looks.get('price-bold')!;
+      const edited = { ...bold, base: { ...bold.base, fontSize: '20px' } };
+      run('AM6 price-tile container: price-bold, edited, picked again', 'price-tile', [
+        { wearer: shapes['price-tile'].rootId, to: bold },
+        { wearer: shapes['price-tile'].rootId, from: edited, to: edited },
+      ]);
+      // The dressed-leaf guard: a leaf leaving its OWN look under a container wearing one.
+      const large = looks.get('price-large')!;
+      const leaf = roleOf('price-tile', 'price');
+      run('dressed kid: a leaf wears price-large, then the container wears and leaves price-large', 'price-tile', [
+        { wearer: leaf, to: large },
+        { wearer: shapes['price-tile'].rootId, to: large },
+        { wearer: shapes['price-tile'].rootId, from: large },
+      ]);
+      run('dressed leaf: container + leaf wear price-large, the leaf leaves, then the container', 'price-tile', [
+        { wearer: shapes['price-tile'].rootId, to: large },
+        { wearer: leaf, to: large },
+        { wearer: leaf, from: large },
+        { wearer: shapes['price-tile'].rootId, from: large },
+      ]);
+    }
+    if (cases.length < 60 || !cases.some((c) => c.steps.some((s) => (s.writes as unknown[]).length))) {
+      console.error(`preset parity: only ${cases.length} hand-over cases, or none writes anything — re-read the editor hand-over`);
+      process.exit(1);
+    }
+
+    // createPresetFromNode, through a recording store that mutates the tree it hands out.
+    const fromNode: Array<{ name: string; kind: string; node: string; tree: Tree; preset: unknown; writes: unknown[] }> = [];
+    const extract = (name: string, kind: string, tree: Tree, nodeId: string, tweak: (t: Tree) => void) => {
+      tweak(tree);
+      const t = slim(tree);
+      const before = JSON.parse(JSON.stringify(t)) as Tree;
+      const writes: unknown[] = [];
+      type Holder = { style?: Record<string, unknown>; config?: Record<string, unknown>; specials?: Record<string, unknown>; states?: Record<string, { style?: Record<string, unknown> }> };
+      const slot = (id: string, bp: string | undefined): Holder => {
+        const n = t.nodes[id] as unknown as Holder & { responsive?: Record<string, Holder> };
+        return !bp || bp === 'desktop' ? n : ((n.responsive ??= {})[bp] ??= {});
+      };
+      const store = {
+        getNode: (id: string) => t.nodes[id],
+        setNodeValue(id: string, ns: 'style' | 'config' | 'specials', key: string, value: unknown, bp?: string) {
+          writes.push({ id, ns, key, bp: bp ?? 'desktop', ...(value !== undefined ? { value } : {}) });
+          const h = (slot(id, bp)[ns] ??= {});
+          if (value === undefined) delete h[key];
+          else h[key] = value;
+        },
+        setStateValue(id: string, state: string, ns: 'style', key: string, value: unknown, bp?: string) {
+          writes.push({ id, ns, key, bp: bp ?? 'desktop', state, ...(value !== undefined ? { value } : {}) });
+          const h = ((slot(id, bp).states ??= {})[state] ??= {});
+          const st = (h[ns] ??= {});
+          if (value === undefined) delete st[key];
+          else st[key] = value;
+        },
+      };
+      let made: Record<string, unknown> | undefined;
+      // The theme store's rules (features/theme/store.ts addPreset / updatePresetStyle /
+      // updatePresetHover / setPresetPart), the callbacks PresetRow.vue passes.
+      const seedLanes = schemaIdx.hostSeedLanes;
+      P.createPresetFromNode(
+        store,
+        t.nodes[nodeId],
+        kind,
+        (k: string, n: string | undefined, base: Record<string, string>) => (made = { id: 'mine', name: n ?? 'Mine', kind: k, base: { ...base } }) as { id: string },
+        (_id: string, key: string, value: string, bp: string) => {
+          const m = made as { kind: string; base: Record<string, string>; responsive?: Record<string, Record<string, string>> };
+          const target = bp === 'desktop' ? m.base : ((m.responsive ??= {})[bp] ??= {});
+          const seed = bp === 'desktop' ? seedLanes(m.kind).base[key] : seedLanes(m.kind).responsive[bp]?.[key];
+          if (value === '' && seed !== undefined) target[key] = seed;
+          else if (value === '') delete target[key];
+          else target[key] = value;
+        },
+        'Mine',
+        (_id: string, key: string, value: string) => {
+          const m = made as { states?: { hover?: Record<string, string> } };
+          const hover = { ...m.states?.hover };
+          if (value === '') delete hover[key];
+          else hover[key] = value;
+          if (Object.keys(hover).length) m.states = { ...m.states, hover };
+          else delete m.states;
+        },
+        (_id: string, part: string, key: string, value: string, state: string, bp: string) => P.writePartValue(made, part, key, value, bp, state),
+      );
+      fromNode.push({ name, kind, node: nodeId, tree: before, preset: made, writes });
+    };
+    const skinOf = (t: Tree, type: string) => Object.values(t.nodes).find((n) => (n as unknown as { data: { type: string } }).data.type === type) as unknown as Record<string, Record<string, unknown>> & { responsive?: Record<string, Record<string, Record<string, unknown>>> };
+    const own = (n: RawNode) => n as unknown as Record<string, Record<string, unknown>> & { responsive?: Record<string, Record<string, Record<string, unknown>>>; states?: Record<string, Record<string, Record<string, unknown>>> };
+    {
+      const t = bare('button');
+      extract('button: mobile padding + flat hover (style-preset.test.ts)', 'button', t, t.rootId, (x) => {
+        const n = own(x.nodes[x.rootId]);
+        ((n.responsive ??= {}).mobile ??= {}).style = { padding: '9px 21px' };
+        (n.config ??= {}).stateHover = { backgroundColor: '#333333' };
+      });
+    }
+    {
+      const t = bare('heading');
+      extract('heading: base + mobile states.hover (style-preset.test.ts)', 'heading', t, t.rootId, (x) => {
+        const n = own(x.nodes[x.rootId]);
+        n.states = { hover: { style: { color: '#ff0000' } } };
+        ((n.responsive ??= {}).mobile ??= {}).states = { hover: { style: { color: '#00ff00' } } };
+      });
+    }
+    {
+      const t = picker('tab');
+      extract('tab: the skin colour moves into parts (preset-satellite-apply.test.ts)', 'tab', t, t.rootId, (x) => {
+        skinOf(x, 'tab-item').style.color = '#123456';
+      });
+    }
+    for (const [row, kind, sat] of [['product-variants', 'variants', 'product-variant-option'], ['quantity-dataset', 'quantity', 'quantity-button']] as const) {
+      const t = picker(row);
+      extract(`${row}: the skins move into the ${kind} parts (preset-satellite-apply.test.ts)`, kind, t, t.rootId, (x) => {
+        skinOf(x, sat).style.borderRadius = '7px';
+      });
+    }
+    {
+      const t = bare('sale-badge');
+      extract('sale-badge: its seeded pill + a mobile size become a badge look', 'badge', t, t.rootId, (x) => {
+        const n = own(x.nodes[x.rootId]);
+        n.style.color = '#ff0000';
+        ((n.responsive ??= {}).mobile ??= {}).style = { fontSize: '10px', width: '40px' };
+      });
+    }
+    // The FORM: its look is its field skin (config knobs → --wb-field-* vars), lifted lane by
+    // lane through the emitter, its fallback-equal values nulled, its buttons' seeds cleared.
+    {
+      const knobs = (editorPreset.PRESET_AWARE_SKIN.form as Array<{ key: string; unit: string; fallback: string }>).filter((k) =>
+        new Set(editorPreset.PRESET_SKIN_OFFERS.form.map((o) => o.cssVar)).has((k as unknown as { cssVar: string }).cssVar),
+      );
+      const px = knobs.filter((k) => k.unit === 'px' && /^\d+px$/.test(k.fallback));
+      const colour = knobs.find((k) => k.unit === '')!;
+      if (px.length < 2 || !colour) {
+        console.error('preset parity: the form look offers fewer than two px knobs and a colour — re-read PRESET_SKIN_OFFERS');
+        process.exit(1);
+      }
+      const formTree = (worn?: string): Tree => {
+        const f = factory.createElement('form') as unknown as { id: string; data: { nodes: string[] }; config: Record<string, unknown>; specials: Record<string, unknown>; responsive?: Record<string, { config?: Record<string, unknown> }> };
+        const sub = factory.createElement('form-submit') as unknown as { id: string; data: { parent: string } };
+        sub.data.parent = f.id;
+        f.data.nodes = [sub.id];
+        const fb = (k: { fallback: string }) => Number(k.fallback.replace('px', ''));
+        // A fallback-equal base with a narrower override (a PIN), a fallback-equal lone value,
+        // an author value, a colour, and a tablet lane.
+        f.config[px[0].key] = fb(px[0]);
+        f.config[px[1].key] = fb(px[1]) + 3;
+        f.config[colour.key] = '#123456';
+        f.responsive = { ...(f.responsive ?? {}), mobile: { config: { [px[0].key]: fb(px[0]) + 5 } }, tablet: { config: { [px[1].key]: fb(px[1]) } } };
+        if (px[2]) f.config[px[2].key] = fb(px[2]);
+        if (worn) f.specials.stylePreset = worn;
+        return { rootId: f.id, nodes: { [f.id]: f as unknown as RawNode, [sub.id]: sub as unknown as RawNode } };
+      };
+      const bareForm = formTree();
+      extract('form: the field skin lanes, fallback pins and button seeds (form-preset-skin-contract.test.ts)', 'form', bareForm, bareForm.rootId, () => {});
+      // The keep path the editor CAN reach: a form whose look id the theme does not hold (PresetRow
+      // shows Save as style only when no HELD look of the family is worn; sb_theme refuses that).
+      const wornForm = formTree('form-gone');
+      extract('form wearing a look the theme does not hold: fallback-equal values are its look (kept)', 'form', wornForm, wornForm.rootId, () => {});
+    }
+    // Stable ids: createElement mints random ones, and a fixture that moves every run is drift.
+    let json = JSON.stringify({ handover: { shapes, cases }, fromNode }, null, 1);
+    // Every minted id (`<prefix>_<8 hex>`, a node's or a reference to one outside the slice)
+    // is renamed in order of first appearance.
+    const ids = new Map<string, string>();
+    json = json.replace(/"([a-z]+_[0-9a-f]{8})"/g, (_m, id: string) => `"${ids.get(id) ?? (ids.set(id, `n${ids.size + 1}`), ids.get(id))}"`);
+    if (/[a-z]+_[0-9a-f]{8}/.test(json)) {
+      console.error('preset parity: a minted id survived inside a longer string — the fixture would drift every run');
+      process.exit(1);
+    }
+    emit(resolve(process.cwd(), 'test/preset-parity.generated.json'), json + '\n');
+    console.error(`${VERB} preset-parity.generated.json: ${cases.length} hand-over cases on ${Object.keys(shapes).length} shapes, ${fromNode.length} save-as-look cases`);
+  }
 
   // THE ICON VOCABULARY, so an importer can LOOK A NAME UP rather than guess one.
   //

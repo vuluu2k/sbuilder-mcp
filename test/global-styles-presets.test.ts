@@ -11,6 +11,7 @@ import {
   type PresetNode,
 } from '../src/domains/site/theme.js';
 import {
+  ELEMENT_PRESET_KINDS,
   FORM_BUTTON_PARTS,
   PART_SKIN,
   PRESET_FALLBACK_KNOBS,
@@ -20,7 +21,7 @@ import {
   RETIRED_LOOKS,
 } from '../src/catalog/theme.generated.js';
 import type { StarterTheme } from '../src/catalog/theme-types.js';
-import { ELEMENTS } from '../src/catalog/elements.generated.js';
+import { ELEMENTS, SATELLITE_RULES } from '../src/catalog/elements.generated.js';
 import { STARTER_THEME } from '../src/catalog/theme.generated.js';
 
 /**
@@ -42,11 +43,14 @@ const getter = (...ns: PresetNode[]) => {
 describe('generated preset tables', () => {
   it('carry every part kind, the tab seed, the satellite config keys and the form tables', () => {
     expect(Object.keys(PRESET_PART_TABLE).sort()).toEqual(
-      ['accordion', 'carousel', 'content-list', 'countdown', 'filter', 'form', 'list', 'menu', 'tab'].sort(),
+      ['accordion', 'carousel', 'content-list', 'countdown', 'filter', 'form', 'list', 'menu', 'price', 'quantity', 'tab', 'variants'].sort(),
     );
     expect(PRESET_PART_TABLE.menu.sub.deny).toContain('z-index');
     expect(PRESET_SEED_KEYS.tab).toMatchObject({ ns: 'config', key: 'tabPosition' });
     expect(PART_SKIN.tab.button).toMatchObject({ satellite: 'tab-item', configKey: 'tabItemId' });
+    // A family whose kind is not its element's type finds the key on its CLAIMER.
+    expect(PART_SKIN.variants.option.configKey, 'variants → product-variants').toBe('variantOptionId');
+    expect(PART_SKIN.quantity.button.configKey, 'quantity → quantity-dataset').toBe('quantityButtonId');
     expect(Object.keys(PART_SKIN.tab.button.seed.base).length, 'tab-item seed is empty').toBeGreaterThan(0);
     expect(FORM_BUTTON_PARTS.types.submit).toBe('form-submit');
     expect(PRESET_FALLBACK_KNOBS.form.length).toBeGreaterThan(5);
@@ -497,8 +501,11 @@ describe('PART_SKIN seeds equal the satellite element defaults', () => {
         expect(drop(spec.seed.states as never)).toEqual(
           drop(Object.fromEntries(['hover', 'active'].map((st) => [st, pick(d.states?.[st]?.style, spec.keys)]))),
         );
-        const sat = (ELEMENTS[kind] as unknown as { satellite?: Array<{ type: string; configKey: string }> }).satellite;
-        if (sat) expect(sat.find((x) => x.type === spec.satellite)?.configKey).toBe(spec.configKey);
+        // The claimer's own satellite wiring (SATELLITE_RULES, read off meta.satellite): a
+        // family's kind need not be its element's type (`variants` → product-variants).
+        const claimer = Object.entries(ELEMENT_PRESET_KINDS).find(([, k]) => k === kind)![0];
+        const sat = SATELLITE_RULES[claimer];
+        expect(sat?.find((x) => x.type === spec.satellite)?.configKey, `${claimer} wires ${spec.satellite}`).toBe(spec.configKey);
       });
     }
   }

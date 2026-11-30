@@ -28,7 +28,7 @@ const host = (menu: PresetNode, from: Look | undefined, to: Look | undefined, ..
 
 describe('generated host seed tables', () => {
   it('the menu seeds gap on base and mobile, and every menu starter carries both lanes', () => {
-    expect(HOST_SEED_KEYS).toEqual({ menu: [{ key: 'gap', seeds: { desktop: '16px', mobile: '8px' } }] });
+    expect(HOST_SEED_KEYS.menu).toEqual([{ key: 'gap', seeds: { desktop: '16px', mobile: '8px' } }]);
     expect(PRESET_HOST_SEEDS.menu).toEqual({ base: { gap: SEED.desktop }, responsive: { mobile: { gap: SEED.mobile } } });
     const starters = STARTER_THEME.presets.filter((p) => p.kind === 'menu');
     expect(starters.length).toBeGreaterThan(1);

@@ -673,7 +673,15 @@ mọi trang mang nó. Không phải giả định: một lần chạy đã làm 
 
 Một **kiểu dáng** (look) là một style preset trong theme của site. `sb_theme create_presets`
 tạo mới, `presets` sửa khai báo của chính preset, `preset_parts` sửa các phần tại chỗ (khóa
-không nêu thì giữ nguyên). Không bao giờ ghi sổ `seededStarters` của editor.
+không nêu thì giữ nguyên), còn `preset_ops` xoá, đổi tên, ẩn nháp, đổi thứ tự, nhân bản và lưu
+kiểu của một node thành kiểu dáng mới (xem bên dưới). Sổ `seededStarters` không bao giờ bị server này sửa; nó được gửi lại đúng như đã đọc.
+
+**Theme đọc về luôn có đủ mọi họ.** Nền tảng thêm mọi kiểu dáng KHỞI ĐẦU còn thiếu vào theme
+lúc đọc (web_builder 2cfb280a9, ghép lúc đọc của `sitetheme`) và ghi chúng vào `seededStarters`
+— trên API, khi xuất bản và ở đây — mà không ghi gì xuống. Nên một site mà editor chưa mở lại
+từ khi một họ ra đời vẫn liệt kê các kiểu khởi đầu của họ đó, kiểu khởi đầu tác giả đã xoá vẫn
+bị xoá, và server này không bao giờ tự gieo kiểu nào. Một lần ghi gửi lại nguyên tài liệu đã
+đọc, kể cả các kiểu khởi đầu được ghép, đúng như lần lưu kế tiếp của editor sẽ lưu.
 
 ```json
 { "create_presets": [{ "id": "tab-pill", "name": "Pill", "kind": "tab",
@@ -695,6 +703,9 @@ không nêu thì giữ nguyên). Không bao giờ ghi sổ `seededStarters` củ
 | carousel | arrow (hover), dot (active) | arrow: `background`, `color`, `--*`; dot: `background`, `--*` |
 | form | submit (hover), next (hover), back (hover) | tất cả: `display` |
 | filter | option (hover, active), box (hover, active), track, range, handle | option: `color`, `border`, `--*`; box: `background`, `border`, `outline`, `--*`; track: `height`, `background`, `--*`; range: `background`; handle: `width`, `height`, `border`, `background` |
+| price | compare, percent | compare: `color`, `display`, `--*`; percent: `display` |
+| variants | option (hover, active), label | option: `opacity`, `display`, `cursor` |
+| quantity | button (hover) | button: `--*` |
 
 Một họ chặn chính nó và mọi khóa con (`border` chặn `borderTopColor`). Nền tảng vẫn LƯU một
 phần lạ, một trạng thái không có hoặc một khóa bị chặn mà không tô gì, nên `sb_theme` từ chối
@@ -702,7 +713,29 @@ cả ba trước khi ghi. Tạo một kind có phần mà không kèm `parts` v�
 phần từ seed của skin khi mở site. **Seed:** chỉ `tab` có, `config.tabPosition` (`top`,
 `bottom`, `left`, `right`). Seed được chép lên tab một lần, lúc thả.
 
-**Giới hạn.** Kiểu dáng menu tới 4 cấp menu con. Các kiểu cấu hình của countdown (màu ô, bo
+**Các họ**, với tên mà Global Styles hiển thị (vi / en). Lần đọc `sb_theme` đầu tiên trong phiên
+liệt kê mọi họ dưới dạng dữ liệu (`families`: phần tử mặc nó, các khóa style mà điều khiển của
+nó ghi, các phần và khóa seed).
+
+| kind | Global Styles | phần tử mặc | kiểu dáng giữ gì |
+| --- | --- | --- | --- |
+| badge | Huy hiệu / Badges | `sale-badge`, `cart-count` | chữ, nền, bo góc, viền, đổ bóng, lề ngoài |
+| card | Thẻ / Cards | `dataset-block` (thẻ Sản phẩm) | nền, bo góc, viền, đổ bóng, lề trong, lề ngoài |
+| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel` | nền, bo góc, viền, đổ bóng, lề trong, lề ngoài |
+| price | Giá / Prices | `pricing-dataset`, `flash-sale-price` | chữ, khung; phần `compare` (Giá gốc / Compare-at price), `percent` (Phần trăm giảm / Discount %, chỉ giá flash sale) |
+| variants | Biến thể / Variant pickers | `product-variants` | khung; phần `option` (nút / ô màu, hover + active) và `label` |
+| quantity | Số lượng / Quantity selectors | `quantity-dataset` | khung; phần `button` (nút +/−, hover) |
+
+Các họ này là TỰ CHỌN: một node chỉ theo kiểu dáng sau khi được chọn, nên mọi node đang có giữ
+nguyên vẻ ngoài. **Kích thước không phải kiểu dáng**: không họ nào giữ width, height hay min/max;
+chúng ở lại trên node. Kiểu dáng chọn cho phần tử không phải chủ seed của họ (số lượng giỏ, ngăn
+giỏ hàng, khung dropdown, giá flash sale) tô giá trị của kiểu dáng chứ không phải của phần tử đó.
+MÀU giá gốc vẫn là `config.compareColor` của từng giá.
+
+**Giới hạn.** Kiểu dáng menu tới 4 cấp menu con. Sao đánh giá, thanh tiến độ miễn phí vận chuyển
+và flash sale cùng các ô đếm ngược tô từ config riêng nên không kiểu dáng nào đổi được chúng;
+trình phát video, YouTube, Vimeo và ngăn kéo của menu hamburger cũng không thành họ (khóa của
+chúng sẽ không tô). Các kiểu cấu hình của countdown (màu ô, bo
 góc, khoảng cách, cỡ/màu chữ số) và accent, cỡ ô, bo góc, viền của filter là config của node,
 không đặt bằng preset được. `filter` là một kind cho năm dạng. Phần box không có tác dụng trên
 filter dạng tag hoặc slider, phần option không có tác dụng trên slider, còn track/range/handle
@@ -719,6 +752,17 @@ trong cùng một lần lưu. Các giá trị sau sẽ che kiểu dáng nên đ�
 - `gap` riêng của menu (seed 16px, 8px trên mobile), ở từng lớp mà chính preset có `gap`. Lớp
   nào preset không nói gì thì giữ gap của node, nên một preset menu tạo ra không kèm gap vẫn để
   nguyên 16px và 8px của menu;
+- tương tự cho mọi khóa mà phần tử badge, card, overlay, price, variants hoặc quantity tự seed
+  (dáng viên thuốc của badge, lề trong của thẻ, bo góc của pop-up, viền của bộ tăng giảm): giá
+  trị bằng seed rời node ở từng lớp mà kiểu dáng giữ khóa đó, dưới BẤT KỲ cách viết nào
+  (`borderRadius` hay bốn khóa góc, `border` hay các phần của nó);
+- skin option và label của bộ chọn biến thể, skin nút của bộ tăng giảm số lượng, như skin tab;
+- trên giá mà picker thả (khối `prices` chứa một lá giá và một lá giá gốc, trong các ô giá và
+  thẻ Sản phẩm), chữ picker ghi trên các lá và `0px` của khối — chỉ với khóa kiểu dáng đang giữ.
+  Kiểu dáng mặc trên khối cũng gỡ chữ đó khỏi hai lá (chúng thừa hưởng); lá bỏ kiểu riêng khi
+  khối vẫn mặc kiểu thì không lấy lại chữ. Giá ngoài dạng đó (tạo trần, trên lưới, trong dòng giỏ)
+  không bị gỡ gì. Kiểu dáng SỬA về sau để giữ thêm một khóa chữ sẽ tới các giá đó khi được chọn
+  lại trên chúng;
 - giá trị do thẻ Form look và Menu look cũ (đã bỏ) ghi lên node: giá trị skin của form, các ô
   chọn, khung giờ và thẻ thanh toán của form, style và hover của các nút, cùng giá trị thường,
   hover và active của skin liên kết menu, cùng `gap` lớp base của menu khi skin liên kết vẫn
@@ -736,7 +780,9 @@ lưu đó đặt lại các seed để node không bị trơ trụi:
 - mỗi nút của form nhận lại mọi giá trị seed mà lớp base của nó đang thiếu;
 - skin của tab, accordion hoặc menu nhận lại seed ở từng lớp đang thiếu (base, breakpoint,
   hover, active), khi kiểu dáng vừa bỏ có phần đó;
-- menu nhận lại `gap` seed ở từng lớp mà kiểu dáng vừa bỏ có giữ gap.
+- menu nhận lại `gap` seed ở từng lớp mà kiểu dáng vừa bỏ có giữ gap, và mọi khóa đã seed của
+  sáu họ mới cũng vậy (giá do picker tạo nhận lại chữ của lá); thẻ Sản phẩm nhận lại lề trong
+  seed (24/20/16px), không phải `0px` của picker.
 
 Chỉ giá trị còn thiếu mới được ghi: mọi khóa seed mà nút đang thiếu ở lớp base, kể cả chốt
 rỗng `""`, và từng lớp skin hoặc gap chưa có gì. Giá trị của kiểu cũ không quay lại, và giá trị
@@ -758,11 +804,34 @@ của editor. Xoá một trong hai qua `presets` (`gap:""`) sẽ ghi lại seed 
 trống trên bản đặt nghĩa là "theo form". Preset đặt trên bản đặt không xoá được seed bên trong
 tài liệu form.
 
-**Thành phần đã lưu** là section template có `kind:"block"`. `sb_templates kind:"block"` liệt
-kê chúng. `sb_store action:"template_save" template_kind:"block"` lưu bất kỳ node nào, không chỉ
-section của trang. `sb_template_use kind:"block" parent_id:<container>` chèn một thành phần làm
-con cuối của container. Block không rời khỏi site của nó: chia sẻ hoặc instantiate trả về
-`400 block_not_shareable`, và PATCH có `kind` trả về `400 kind_immutable`.
+**`preset_ops`** — một mảng chạy THEO THỨ TỰ (thao tác sau thấy kết quả của thao tác trước),
+mặc định chạy thử như mọi lần ghi ở đây, và bị từ chối cả cụm nếu có một thao tác sai:
+
+| op | nhận | làm gì |
+| --- | --- | --- |
+| `delete` | `id` | Xoá kiểu dáng. Nêu các node trên trang đang mở đang mặc nó: chúng (và mọi node ở trang khác) quay về giá trị riêng; `sb_set stylePreset ""` hoặc kiểu khác trên từng node đặt lại các seed chúng đã nhường. Nói rõ khi đó là kiểu mặc định của một phần tử. |
+| `rename` | `id`, `name` | |
+| `draft` | `id`, `draft` (true/false) | Bản nháp bị ẩn khỏi picker nhưng vẫn tô ở nơi đang mặc. |
+| `move` | `id`, MỘT trong `before` / `after` (id kiểu dáng khác) | Thứ tự picker liệt kê. |
+| `duplicate` | `id`, `new_id`, `name` | Bản sao sâu (base, responsive, hover, parts, seed), đặt ngay sau bản gốc. |
+| `from_node` | `node_id` (trên trang ĐANG MỞ), `id`, `name` | Lưu kiểu của node đó thành kiểu dáng mới của họ nó, như "Lưu thành kiểu" của editor: các khóa style riêng mà họ cung cấp (cùng các lớp breakpoint), hover base và, với tab / accordion / menu / bộ chọn biến thể / bộ tăng giảm, giá trị skin thành các phần của kiểu dáng — tất cả rời KHỎI node, rồi node mặc kiểu mới, nên trang không đổi gì (trừ bản đặt form, xem dưới). Kiểu của form là skin trường: các giá trị skin (lớp base và breakpoint, `inherit` khi lớp rộng hơn đã đặt) thành biến `--wb-field-*`, giá trị bằng fallback được đặt null và seed của các nút được gỡ, như editor; trên một bản đặt (`specials.formId`) kiểu đã lưu do bản đặt mặc và đè lên kiểu của thẻ form, đúng như editor. Bị từ chối, có nêu lý do: phần tử không có họ, và node đang mặc một kiểu dáng của họ nó mà theme có (editor chỉ hiện "Lưu thành kiểu" khi node chưa mặc kiểu nào) — hãy `duplicate` kiểu đó. |
+
+Id lạ bị từ chối; id đã có bị từ chối và nêu cả hai. Theme được lưu trước, các lần ghi lên node
+của `from_node` lưu sau, trong lần lưu của trang đang mở — hai lần ghi chứ không phải một: nếu lưu
+trang thất bại thì kiểu dáng mới đã có và node không đổi, câu trả lời nói rõ (chạy lại `sb_set
+stylePreset` hoặc xoá kiểu dáng đó).
+
+**Thành phần đã lưu** là section template có `kind:"block"`. `sb_templates` liệt kê chúng ở
+`components` (danh sách của nền tảng khi không có `?kind` chỉ trả section, nên phải hỏi riêng),
+còn `sb_templates kind:"block"` chỉ liệt kê chúng. `sb_store action:"template_save"
+template_kind:"block"` lưu bất kỳ node nào, không chỉ section của trang, và `template_id` ghi đè
+một mẫu (section lẫn thành phần). `sb_template_use kind:"block" parent_id:<container>` chèn một
+thành phần làm con cuối của container. `sb_store action:"template_remove" template_id` xoá một
+thành phần (mặc định chạy thử): tìm id ở cả hai danh sách, từ chối mẫu của site khác hoặc của tổ
+chức, và chỉ xoá một section template khi có `template_kind:"section"` — nên gõ nhầm id không
+bao giờ xoá mất một section trong thư viện. Trang đã đặt nó giữ bản sao của mình.
+`site_template_remove` rút cả SITE khỏi mẫu của tổ chức, không bao giờ xoá một thành phần. Block không rời khỏi site của nó: chia sẻ hoặc
+instantiate trả về `400 block_not_shareable`, và PATCH có `kind` trả về `400 kind_immutable`.
 
 ## `sb_move` / `sb_remove`
 
@@ -2833,7 +2902,10 @@ còn tầng bên dưới nó thì không gì ghi được.
 Gọi không tham số để ĐỌC những gì site thực sự có, khoá theo đúng cách preset phân giải — theo id
 token (`heading`, `primary`) và theo slug text style. Site chưa từng lưu theme sẽ trả về theme
 KHỞI ĐẦU và nói rõ điều đó, vì đưa `#111827` của starter cho một site có token heading màu hồng
-là một màu sai đầy tự tin.
+là một màu sai đầy tự tin. `presets` liệt kê mọi kiểu dáng theo họ (`kind`), mỗi kiểu gồm `id`,
+`name`, `draft` khi bị ẩn và các `parts` nó giữ. Lần đọc đầu tiên trong phiên thêm `families`
+(xem Global Styles ở trên) và dạng mà `create_presets`, `preset_parts`, `preset_ops` nhận — mô tả
+công cụ không còn mang chúng.
 
 `colors` và `text_styles` **VÁ** vào tài liệu đã lưu: **thứ bạn không nêu tên thì được giữ
 nguyên**. Đó không phải phép lịch sự mà là cách an toàn duy nhất để diễn đạt một phép vá trên

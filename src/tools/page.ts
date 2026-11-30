@@ -45,7 +45,7 @@ import { PAGE_TYPES } from '../catalog/storepages.generated.js';
 import { skinLevelNote } from '../domains/site/fieldskin.js';
 import { siteTheme } from '../domains/site/theme-fetch.js';
 import type { StarterTheme } from '../catalog/theme-types.js';
-import { ensureSiteTheme } from './theme.js';
+import { ensureSiteTheme, pageSessions } from './theme.js';
 import { request, redact, watchPageWrites, onPageSourceWrite, onGlobalWrite, onFormDocumentWrite } from '../transport/http.js';
 import { SPEC_GLOBAL_ID, SPEC_GLOBAL_REV, SPEC_OVERLAY_ID, SPEC_OVERLAY_REV, subtreeIds, ancestors, childrenOf, type NodeLike } from '../core/tree.js';
 import { siteToken } from './credentialpick.js';
@@ -1448,6 +1448,8 @@ export function mintedRootNote(root: string): string {
 
 export function registerPageTools(server: McpServer, ctx: ToolContext): PageSession {
   const session = new PageSession(ctx);
+  // sb_theme preset_ops (from_node, delete) read the open page through it.
+  pageSessions.set(ctx, session);
 
   server.registerTool(
     'sb_page_open',
@@ -2599,24 +2601,30 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       annotations: { readOnlyHint: true },
     },
     async ({ site_id: given, kind }) => {
-      const listed = projectList(
-        await request({
-          base: ctx.base,
-          method: 'GET',
-          path: `/api/sites/${encodeURIComponent(siteFor(ctx, given))}/section-templates${kind ? `?kind=${kind}` : ''}`,
-          token: siteToken(ctx),
-          fetchImpl: ctx.fetchImpl,
-        }),
-        'sectionTemplates',
-        TEMPLATE_FIELDS,
-      ) as Record<string, unknown>;
+      const list = async (k?: string) =>
+        projectList(
+          await request({
+            base: ctx.base,
+            method: 'GET',
+            path: `/api/sites/${encodeURIComponent(siteFor(ctx, given))}/section-templates${k ? `?kind=${k}` : ''}`,
+            token: siteToken(ctx),
+            fetchImpl: ctx.fetchImpl,
+          }),
+          'sectionTemplates',
+          TEMPLATE_FIELDS,
+        ) as Record<string, unknown>;
+      const listed = await list(kind);
       // THE SITE'S OWN FIRST, ALWAYS. A template a merchant designed is this
       // site's answer; these are defaults for a page that has none. Measured on
       // a live site, the platform's library held TWO — which is why an agent
       // asked for "a hero" was inventing one from flex-blocks every time.
       if (kind === 'block') return text(listed);
+      // The list with no ?kind answers SECTIONS only (web_builder sectiontemplates rest), so
+      // saved components are asked for separately — or they are invisible here.
+      const blocks = kind ? null : ((await list('block')).sectionTemplates as unknown[] | undefined);
       return text({
         ...listed,
+        ...(blocks?.length ? { components: blocks, components_use: 'sb_template_use kind:"block" + parent_id' } : {}),
         built_in: LAYOUT_PATTERNS.map((p) => ({ id: p.id, name: p.name, use: p.use })),
       });
     },

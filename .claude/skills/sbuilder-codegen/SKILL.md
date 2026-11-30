@@ -1084,6 +1084,14 @@ above today's measurement gets raised again without anybody looking.
   `test/inline-representable-cases.generated.json`, so `rich_dropped` is held to the same verdicts
   with no checkout; it exits 1 if the file stops reading as `{cases:[{name,html,ok}]}`.
 
+- **`test/preset-parity.generated.json` is the EDITOR's own output, not the port's** (Global Styles
+  wave 2, web_builder 2cfb280a9): codegen runs `editor/src/theme/preset.ts` `satelliteSkinWrites`
+  (on the picker's real trees — price tile, Product card, every satellite row, out-of-shape prices)
+  and `createPresetFromNode` (button, heading, tab, variants, quantity, sale-badge, form) and
+  `test/preset-parity.test.ts` demands the same writes from `src/domains/site/theme.ts`. A red
+  there after a regen means the editor's hand-over moved: port the change, never edit the file.
+  Minted ids are renamed `n1…` in first-appearance order so the file does not drift per run.
+
 - **`FIELD_SKIN_BY_CONTROL` and `ICON_CONTROLS` are read off `widgets.ts`** (TTG gaps #24/#25,
   2026-10-29). Each skin panel is a `FieldSkinRows` widget over ONE named knob table
   (`knobs: PAY_CARD_SKIN_KNOBS`), resolved through the same `grp()` the field-skin reader uses;

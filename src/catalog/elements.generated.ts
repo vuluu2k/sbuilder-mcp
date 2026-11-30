@@ -13543,6 +13543,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "the panel is anchored under a menu entry — that is menu-panel"
     ],
     "contentTips": [
+      "set specials.stylePreset to an `overlay` family preset (overlay-elevated, overlay-outline, overlay-square) for the panel background, border, shadow and padding; the edge and width stay per drawer",
       "give it a close control: an icon node carrying the close_cart action, so a visitor is not left to guess at the scrim or Escape",
       "a heading, the line items, a subtotal row and a checkout button is the conventional stack, top to bottom",
       "the edge it opens from is this panel’s own Position control, and it is per-breakpoint: right on desktop, bottom on a phone is a common pairing",
@@ -13739,6 +13740,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "The content should be read in the page flow, where a shopper can scroll back to it"
     ],
     "contentTips": [
+      "Set specials.stylePreset to an `overlay` family preset (overlay-elevated, overlay-outline, overlay-square) for the panel background, corners, border, shadow and padding",
       "Give it a way out: a close control inside the panel, since the scrim and Escape are not obvious to everyone",
       "Keep it short — a pop-up is read standing up, over something the shopper was already doing",
       "For a small NON-MODAL card (the \"added to cart\" notice under a header bag) set config.dimPage false — no scrim, focus stays where the shopper is, a press outside closes it — and config.autoClose to the seconds it stays (0 = until dismissed); place it with config.placement \"top-right\" and config.offsetTop"
@@ -14181,6 +14183,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "showing a past order’s item count; an order is a record, not the live cart"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `badge` family preset (badge-pill, badge-outline, badge-soft) to restyle the pill; a cart count with no preset keeps its own look",
       "the placeholder is what the badge reads before the shopper’s cart is known, so write it as a real empty-cart count",
       "leave “hide when empty” on unless the header’s layout must never shift when the first item lands",
       "to put it on a cart icon, turn the badge on from the icon’s own inspector rather than placing this element and positioning it by hand"
@@ -16929,6 +16932,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Selecting between options/variants — use a select or tab instead"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `quantity` family preset (quantity-pill, quantity-minimal, quantity-square) for the stepper box and its +/− buttons",
       "Use config.defaultNum for the initial visible quantity (defaults to 1)",
       "Use specials.button: true for minus/input/plus steppers, or false for input-only",
       "Do not add children — the input and optional buttons are rendered internally",
@@ -17871,6 +17875,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Quantity selection — use the quantity element instead"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `variants` family preset (variants-pill, variants-solid, variants-soft) to restyle the option buttons and labels; colour pills keep their own config",
       "Seed config.attributes with { name, values } objects — one per product attribute",
       "Use specials.displayType: \"select\" for a dropdown, \"image_label\" for image+label buttons, or \"image\" for image swatches",
       "Use specials.displayType \"color\" for fashion-style colour pills (~30×17px, rounded, ringed when selected). The colours come from ONE site-level map, Settings → Variant colours (site settings `variantColors`: { \"<value>\": \"#hex\" }, matched trimmed and case-insensitively) — never put hex codes on the node. A value the map has no colour for renders as a label chip, so an unmapped value is still pickable",
@@ -31048,6 +31053,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Product title or description — use the matching product element"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `price` family preset (price-bold, price-large, price-sale) for the price text, box and compare-at value; the compare-at colour stays config.compareColor",
       "Set config.kind to \"prices\" to show one or both values, or \"price\" / \"compare_price\" for a single value",
       "When kind is \"prices\", use config.displayPriceId (\"price\" | \"compare_price\" | \"both\") to pick which values show",
       "Seed config.priceValue and config.compareValue with the formatted strings (\"$0.00\")",
@@ -31547,6 +31553,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "The badge should show on every product regardless of a real discount or tag — that is authored text, not this element"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `badge` family preset (badge-pill, badge-outline, badge-soft, badge-label) to restyle the pill; a badge with no preset keeps its own look",
       "Leave specials.mode as \"percent\" for a computed \"−N%\"; set it to \"text\" for a generic word like \"Sale\" instead",
       "The percentage and the visibility both come from the bound product — nothing to seed here beyond the mode/text choice",
       "For a NEW / BEST SELLER pill set specials.mode \"tag\", specials.tag to the product tag to match (e.g. \"new\", \"ban-chay\") and specials.text to the word shown (e.g. \"NEW\", \"BÁN CHẠY\"); one badge per tag — stack two badges for two pills",
@@ -32138,6 +32145,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "A static discount flag — use the sale badge"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `price` family preset (price-bold, price-large, price-sale) for the price text, the compare-at value and the −X% slot",
       "Place it inside a product card or on a product page so it binds the product",
       "Turn specials.showPercent off to hide the \"−X%\" next to the sale price",
       "The sale price itself comes from Manage → Flash sale, never from this element"
@@ -39308,6 +39316,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Plain visual grouping that never reads product/collection data"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `card` family preset (card-outline, card-elevated, card-soft) for the card background, border, corner, shadow and padding; children keep their own looks",
       "Place it on a product or collection page so its children inherit that page binding automatically; on any OTHER page, pin a standalone product via the Product trait group (and optionally a default variant) so the children preview that product",
       "Fill it with dataset children (media-dataset, text-dataset, pricing-dataset, product-variants, quantity, buttons); style each field on its own node",
       "Use direction + gap for the internal flex layout and content-width to cap and center the card",
@@ -40792,6 +40801,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "For content that must interrupt the page — use a pop-up instead"
     ],
     "contentTips": [
+      "Set specials.stylePreset to an `overlay` family preset (overlay-elevated, overlay-outline, overlay-square) for the panel surface",
       "Vertical lists of short rows read best; keep it under one screen tall",
       "It anchors below the trigger — align it left/center/right from the dropdown’s own panel"
     ],

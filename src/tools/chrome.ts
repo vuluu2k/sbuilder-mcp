@@ -1096,10 +1096,14 @@ export async function saveTemplate(
     }),
   };
   if (opts.templateId) {
-    const list = (await request({ base: ctx.base, method: 'GET', path: base, token: siteToken(ctx), fetchImpl: ctx.fetchImpl })) as {
-      sectionTemplates?: Array<{ id?: string; name?: string; rev?: number; source?: string }>;
-    };
-    const t = (list.sectionTemplates ?? []).find((x) => x.id === opts.templateId);
+    // The list with no ?kind answers SECTIONS only, so a saved component (kind=block) is
+    // looked up in its own list — or overwriting one says it does not exist.
+    const rows = async (q: string) =>
+      ((await request({ base: ctx.base, method: 'GET', path: base + q, token: siteToken(ctx), fetchImpl: ctx.fetchImpl })) as {
+        sectionTemplates?: Array<{ id?: string; name?: string; rev?: number; source?: string }>;
+      }).sectionTemplates ?? [];
+    const t =
+      (await rows('')).find((x) => x.id === opts.templateId) ?? (await rows('?kind=block')).find((x) => x.id === opts.templateId);
     if (!t) throw new Error(`sbuilder: this site has no section template "${opts.templateId}" — sb_templates lists them.`);
     if (t.source && t.source !== 'site') {
       throw new Error(`sbuilder: template "${opts.templateId}" is a ${t.source} template, not this site's own — save a new one instead.`);
