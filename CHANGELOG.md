@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.121.0] - 2026-11-30
+
+### Added
+- `sb_theme` gains the `create_presets` and `preset_parts` actions, which refuse an unknown part, a state the part lacks, a denied key family or a bad seed before anything is written.
+- The bundled platform catalog is regenerated from web_builder, adding nine new preset kinds together with their part, deny and seed tables.
+- The template tools save and reuse components through `kind: block`.
+
+### Changed
+- `sb_set` with `stylePreset` now adds the editor's own clearing writes (form fallback pins, form button seeds, tab, accordion and menu skins) to the same save, only when the site's stored theme holds the preset, and reports them in `preset_apply`.
+- The retired form and menu look groups are removed from the catalog.
+
 ## [0.120.0] - 2026-11-29
 
 ### Added

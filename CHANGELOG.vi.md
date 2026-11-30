@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.121.0] - 2026-11-30
+
+### Added
+- `sb_theme` có thêm các action `create_presets` và `preset_parts`, từ chối part không tồn tại, state mà part không có, nhóm key bị cấm hoặc seed sai trước khi ghi bất cứ thứ gì.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder, bổ sung chín loại preset mới cùng các bảng part, deny và seed của chúng.
+- Các tool template lưu và dùng lại component thông qua `kind: block`.
+
+### Changed
+- `sb_set` với `stylePreset` giờ thêm các thao tác xóa của chính editor (ghim fallback của form, seed của nút form, skin của tab, accordion và menu) vào cùng lần lưu, chỉ khi theme đã lưu của site có preset đó, và báo lại trong `preset_apply`.
+- Các nhóm look của form và menu đã ngừng dùng được loại khỏi catalog.
+
 ## [0.120.0] - 2026-11-29
 
 ### Added
