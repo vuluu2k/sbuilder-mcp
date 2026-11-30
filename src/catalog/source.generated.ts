@@ -9,7 +9,7 @@ export const PLATFORM_SOURCE: {
   /** True when `--dirty` read a working tree, so half-finished work can be described here. */
   dirty: boolean;
 } = {
-  "commit": "2cfb280a95b7d802cd6e948d0d2128c7de9f727f",
-  "committedAt": "2026-11-30T21:51:12+07:00",
+  "commit": "894e5363c6ef12537e525c46788836a661658278",
+  "committedAt": "2026-12-01T03:55:26+07:00",
   "dirty": false
 };

@@ -47,7 +47,7 @@ function setup(initial: StarterTheme | null = THEME()) {
   d.apply(
     addSubtree(d, 'ROOT', {
       type: 'flex-section',
-      children: [{ type: 'sale-badge', specials: { stylePreset: 'badge-pill' } }, { type: 'sale-badge' }, { type: 'rating-stars' }],
+      children: [{ type: 'sale-badge', specials: { stylePreset: 'badge-pill' } }, { type: 'sale-badge' }, { type: 'qr-code' }],
     } as never).patches,
   );
   const badges = Object.values(d.doc.nodes).filter((n) => n.data.type === 'sale-badge').map((n) => n.id);
@@ -74,7 +74,7 @@ describe('preset_ops — each op does what it says', () => {
     expect(r.out.isError, r.out.text).toBe(false);
     expect(r.ids(), 'gone from the saved theme').not.toContain('badge-pill');
     expect(String((r.out.json.notes as string[])[0]), 'names the wearer').toContain(r.badges[0]);
-    expect(String((r.out.json.notes as string[])[0])).toMatch(/falls back to its own values/);
+    expect(String((r.out.json.notes as string[])[0])).toMatch(/on another page keeps the id and paints its own values/);
   });
 
   it('delete of an element default says new elements draw unstyled', async () => {
@@ -150,7 +150,7 @@ describe('preset_ops — each op refuses, with its own message, and nothing is s
     ['from_node: no page open', [{ op: 'from_node', node_id: 'x', id: 'mine', name: 'M' }], /from_node reads the OPEN page/, { open: false }],
     ['from_node: the id is taken, naming both', [{ op: 'from_node', node_id: '@1', id: 'badge-soft', name: 'M' }], /preset "badge-soft" already exists \(badge "badge-soft"\) — from_node of .* needs a new id/],
     ['from_node: a node already wearing a held look of its family', [{ op: 'from_node', node_id: '@0', id: 'badge-mine', name: 'M' }], /already wears "badge-pill" \(badge "badge-pill"\) — from_node saves a node with no look of its own; to start from that look use \{op:"duplicate",id:"badge-pill",new_id,name\}/],
-    ['from_node: a node with no family', [{ op: 'from_node', node_id: '@stars', id: 'mine', name: 'M' }], /is a rating-stars, which takes no look family/],
+    ['from_node: a node with no family', [{ op: 'from_node', node_id: '@qr', id: 'mine', name: 'M' }], /is a qr-code, which takes no look family/],
     ['an unknown op', [{ op: 'explode', id: 'badge-pill' }], /preset_ops\[0\]\.op must be one of delete, rename, draft, move, duplicate, from_node/],
     ['a key the op does not take', [{ op: 'rename', id: 'badge-pill', name: 'X', kind: 'tab' }], /rename takes id, name — not kind/],
   ];
@@ -161,7 +161,7 @@ describe('preset_ops — each op refuses, with its own message, and nothing is s
         JSON.stringify(ops)
           .replace('"@0"', JSON.stringify(s.badges[0]))
           .replace('"@1"', JSON.stringify(s.badges[1]))
-          .replace('"@stars"', JSON.stringify(Object.values(s.page().nodes).find((n) => n.data.type === 'rating-stars')!.id)),
+          .replace('"@qr"', JSON.stringify(Object.values(s.page().nodes).find((n) => n.data.type === 'qr-code')!.id)),
       );
       const { call, close } = await s.p.connect();
       if (opts?.open !== false) await call('sb_page_open', { site_id: 's1', page_id: 'p1' });
@@ -205,7 +205,7 @@ describe('the read (B24)', () => {
 
   it('the family table carries every wave-2 family with its elements, keys and parts', () => {
     expect(PRESET_FAMILIES.badge.elements.sort()).toEqual(['cart-count', 'sale-badge']);
-    expect(PRESET_FAMILIES.overlay.elements.sort()).toEqual(['cart-drawer', 'dropdown-panel', 'popup']);
+    expect(PRESET_FAMILIES.overlay.elements.sort()).toEqual(['cart-drawer', 'dropdown-panel', 'menu-drawer', 'popup']);
     expect(PRESET_FAMILIES.price.parts?.compare.deny).toContain('color');
     expect(PRESET_FAMILIES.variants.parts?.option.states).toEqual(['hover', 'active']);
     expect(PRESET_FAMILIES.quantity.parts?.button.keys).toContain('backgroundColor');

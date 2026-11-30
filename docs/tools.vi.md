@@ -721,10 +721,18 @@ nó ghi, các phần và khóa seed).
 | --- | --- | --- | --- |
 | badge | Huy hiệu / Badges | `sale-badge`, `cart-count` | chữ, nền, bo góc, viền, đổ bóng, lề ngoài |
 | card | Thẻ / Cards | `dataset-block` (thẻ Sản phẩm) | nền, bo góc, viền, đổ bóng, lề trong, lề ngoài |
-| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel` | nền, bo góc, viền, đổ bóng, lề trong, lề ngoài |
+| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel`, `menu-drawer` (ngăn kéo của menu hamburger) | nền, bo góc, viền, đổ bóng, lề trong, lề ngoài |
 | price | Giá / Prices | `pricing-dataset`, `flash-sale-price` | chữ, khung; phần `compare` (Giá gốc / Compare-at price), `percent` (Phần trăm giảm / Discount %, chỉ giá flash sale) |
 | variants | Biến thể / Variant pickers | `product-variants` | khung; phần `option` (nút / ô màu, hover + active) và `label` |
 | quantity | Số lượng / Quantity selectors | `quantity-dataset` | khung; phần `button` (nút +/−, hover) |
+| rating | Sao đánh giá / Star ratings | `rating-stars` | Màu sao / Star colour, Màu nền / Empty star; bo góc, viền, đổ bóng, lề trong, lề ngoài |
+| progress | Thanh tiến trình / Progress bars | `free-ship-bar`, `flash-sale-progress` | Màu nền / Track color, Màu lấp đầy / Fill color (cả hai thanh), Bo góc thanh / Bar corner (chỉ thanh miễn phí vận chuyển); nền, bo góc, viền, đổ bóng, lề trong, lề ngoài, phông chữ |
+| player | Trình phát video / Video players | `video`, `youtube`, `vimeo` | bo góc, viền, đổ bóng, lề ngoài |
+
+Đếm ngược / Countdowns có thêm Màu ô / Box color, Bo góc ô / Box corner và Màu số / Digit color,
+còn Bộ lọc / Filters có Màu chọn / Selected (màu nhấn của cả năm dạng filter). Kiểu khởi đầu
+`filter-accent` tô bằng màu chính (primary) của bảng màu, không phải một vai trò của scheme, nên
+dấu tích trắng vẫn thấy được trong section Tối.
 
 Các họ này là TỰ CHỌN: một node chỉ theo kiểu dáng sau khi được chọn, nên mọi node đang có giữ
 nguyên vẻ ngoài. **Kích thước không phải kiểu dáng**: không họ nào giữ width, height hay min/max;
@@ -732,12 +740,17 @@ chúng ở lại trên node. Kiểu dáng chọn cho phần tử không phải c
 giỏ hàng, khung dropdown, giá flash sale) tô giá trị của kiểu dáng chứ không phải của phần tử đó.
 MÀU giá gốc vẫn là `config.compareColor` của từng giá.
 
-**Giới hạn.** Kiểu dáng menu tới 4 cấp menu con. Sao đánh giá, thanh tiến độ miễn phí vận chuyển
-và flash sale cùng các ô đếm ngược tô từ config riêng nên không kiểu dáng nào đổi được chúng;
-trình phát video, YouTube, Vimeo và ngăn kéo của menu hamburger cũng không thành họ (khóa của
-chúng sẽ không tô). Các kiểu cấu hình của countdown (màu ô, bo
-góc, khoảng cách, cỡ/màu chữ số) và accent, cỡ ô, bo góc, viền của filter là config của node,
-không đặt bằng preset được. `filter` là một kind cho năm dạng. Phần box không có tác dụng trên
+**Kiểu dáng trên config.** Màu sao, nền / phần lấp đầy / bo góc của thanh, ô đếm ngược và màu
+nhấn của filter là CONFIG của node. Kiểu dáng giữ biến host mà trình render đọc khi khóa config
+đó vắng (`CONFIG_LOOK_VARS` trong catalog: `starColor` → `--wb-star-color`, `barRadius` →
+`--wb-fsb-radius` theo px…). Mặc kiểu dáng gỡ giá trị config bằng seed của node, bỏ kiểu đặt
+lại seed, còn giá trị riêng của tác giả được giữ và thắng. Một kiểu thanh tiến trình mặc cho cả
+hai thanh, nên mỗi màu được ghi theo cả hai cách viết (`--wb-fsb-track` và `--fsp-track`);
+`from_node` trên thanh nào cũng vậy.
+
+**Giới hạn.** Kiểu dáng menu tới 4 cấp menu con. Cỡ ô, bo góc, viền của filter và khoảng cách,
+cỡ chữ số của countdown vẫn là config của node (kích thước không phải kiểu dáng). `filter` là
+một kind cho năm dạng. Phần box không có tác dụng trên
 filter dạng tag hoặc slider, phần option không có tác dụng trên slider, còn track/range/handle
 chỉ dùng cho slider. Màu mũi tên và chấm của carousel là biến của host, nên một carousel trần
 lồng trong carousel đã tạo kiểu sẽ thừa hưởng chúng.
@@ -756,13 +769,16 @@ trong cùng một lần lưu. Các giá trị sau sẽ che kiểu dáng nên đ�
   (dáng viên thuốc của badge, lề trong của thẻ, bo góc của pop-up, viền của bộ tăng giảm): giá
   trị bằng seed rời node ở từng lớp mà kiểu dáng giữ khóa đó, dưới BẤT KỲ cách viết nào
   (`borderRadius` hay bốn khóa góc, `border` hay các phần của nó);
+- màu (và bo góc) config bằng seed của sao đánh giá, thanh tiến trình, đếm ngược hoặc filter, ở
+  từng lớp mà kiểu dáng giữ biến của nó. Khi một lớp hẹp hơn giữ giá trị riêng của tác giả, lớp
+  base thành chốt `null` (không bao giờ là `""`);
 - skin option và label của bộ chọn biến thể, skin nút của bộ tăng giảm số lượng, như skin tab;
 - trên giá mà picker thả (khối `prices` chứa một lá giá và một lá giá gốc, trong các ô giá và
   thẻ Sản phẩm), chữ picker ghi trên các lá và `0px` của khối — chỉ với khóa kiểu dáng đang giữ.
   Kiểu dáng mặc trên khối cũng gỡ chữ đó khỏi hai lá (chúng thừa hưởng); lá bỏ kiểu riêng khi
   khối vẫn mặc kiểu thì không lấy lại chữ. Giá ngoài dạng đó (tạo trần, trên lưới, trong dòng giỏ)
-  không bị gỡ gì. Kiểu dáng SỬA về sau để giữ thêm một khóa chữ sẽ tới các giá đó khi được chọn
-  lại trên chúng;
+  không bị gỡ gì. Kiểu dáng sửa về sau qua `sb_theme` tới được các giá trên trang đang mở (xem
+  bên dưới);
 - giá trị do thẻ Form look và Menu look cũ (đã bỏ) ghi lên node: giá trị skin của form, các ô
   chọn, khung giờ và thẻ thanh toán của form, style và hover của các nút, cùng giá trị thường,
   hover và active của skin liên kết menu, cùng `gap` lớp base của menu khi skin liên kết vẫn
@@ -781,8 +797,10 @@ lưu đó đặt lại các seed để node không bị trơ trụi:
 - skin của tab, accordion hoặc menu nhận lại seed ở từng lớp đang thiếu (base, breakpoint,
   hover, active), khi kiểu dáng vừa bỏ có phần đó;
 - menu nhận lại `gap` seed ở từng lớp mà kiểu dáng vừa bỏ có giữ gap, và mọi khóa đã seed của
-  sáu họ mới cũng vậy (giá do picker tạo nhận lại chữ của lá); thẻ Sản phẩm nhận lại lề trong
-  seed (24/20/16px), không phải `0px` của picker.
+  các họ mới cũng vậy, kể cả màu config (giá do picker tạo nhận lại chữ của lá). Thẻ Sản phẩm do
+  picker thả nhận lại `0px`, chỉ ở desktop. Thẻ ngoài dạng đó nhận lại lề trong seed
+  (24/20/16px): thẻ tự dựng không có giá, hoặc thẻ Sản phẩm đã bị xoá trạng thái rỗng, ảnh, cột
+  hay giá.
 
 Chỉ giá trị còn thiếu mới được ghi: mọi khóa seed mà nút đang thiếu ở lớp base, kể cả chốt
 rỗng `""`, và từng lớp skin hoặc gap chưa có gì. Giá trị của kiểu cũ không quay lại, và giá trị
@@ -798,6 +816,26 @@ theme đã lưu thuộc họ khác (kiểu `tab` trên form) bị từ chối v�
 **Kiểu dáng menu mang theo gap.** `sb_theme create_presets` cấp cho preset `menu` mới cả hai
 lớp gap (`base.gap` 16px và `responsive.mobile.gap` 8px) khi lời gọi không nêu, giống nút Thêm
 của editor. Xoá một trong hai qua `presets` (`gap:""`) sẽ ghi lại seed đó thay vì giá trị rỗng.
+Mọi khóa khác đặt `""` trong `presets` hoặc `preset_parts` sẽ rời kiểu dáng, như trong Global Styles.
+
+**Sửa kiểu dáng tới được trang đang mở.** Một lần vá `presets` / `preset_parts` hoặc
+`preset_ops` delete chạy lại việc nhường seed trên mọi node của trang ĐANG MỞ đang mặc kiểu đó.
+Các lần ghi nằm trong cùng lời gọi, sau khi theme được lưu; chạy thử thì liệt kê chúng. Chỉ khóa
+có trạng thái "được giữ" thay đổi mới được ghi. Khóa kiểu dáng vừa có thêm gỡ các giá trị bằng
+seed. Khóa vừa mất, hoặc kiểu dáng bị xoá, đặt lại seed. Giá trị tác giả gõ lại đúng bằng seed
+không bị gỡ lần nữa khi sửa một khóa khác, và skin của phần không bị đụng tới. `handed_over`
+nêu các node đã đổi theo từng kiểu dáng. Node mặc kiểu nằm trong một app block được bỏ qua và
+liệt kê ở `not_handed_over`, vì phần bên trong block theo app của nó; lần sửa theme vẫn được
+lưu. Nếu lưu trang thất bại sau khi theme đã lưu, lỗi nêu các node chưa được nhường seed: mặc
+lại kiểu đó trên từng node bằng `sb_set stylePreset`, việc này nhường lại mọi thứ. Với kiểu đã
+xoá, lỗi nêu các giá trị seed: chọn một kiểu khác cùng họ, hoặc ghi lại các giá trị đó bằng `sb_set`. Node mặc kiểu đó ở trang khác nhận thay đổi khi kiểu
+được chọn lại ở đó, hoặc được sửa khi trang đó đang mở.
+
+**Trang đã xuất bản chỉ mang các kiểu dáng nó mặc.** Storefront biên dịch rule preset cho các
+class `wb-sp-…` trong HTML được phục vụ cộng với mọi `stylePreset` mà tài liệu trang nêu. Nó dùng
+lại toàn bộ stylesheet khi có mã server không đọc được (code component, `<script src>`, custom
+code nhắc tới `wb-sp-`). Nên một class `wb-sp-…` do script của bạn thêm lúc chạy chỉ có rule khi
+một trong các điều đó đúng.
 
 **Form thừa hưởng kiểu dáng.** Một BẢN ĐẶT form trên trang (node `form` có `formId`) thường
 **không** có `stylePreset`. Nó theo kiểu dáng đặt trên gốc tài liệu form, và `"none"` hoặc để
@@ -809,12 +847,12 @@ mặc định chạy thử như mọi lần ghi ở đây, và bị từ chối 
 
 | op | nhận | làm gì |
 | --- | --- | --- |
-| `delete` | `id` | Xoá kiểu dáng. Nêu các node trên trang đang mở đang mặc nó: chúng (và mọi node ở trang khác) quay về giá trị riêng; `sb_set stylePreset ""` hoặc kiểu khác trên từng node đặt lại các seed chúng đã nhường. Nói rõ khi đó là kiểu mặc định của một phần tử. |
+| `delete` | `id` | Xoá kiểu dáng. Nêu các node trên trang đang mở đang mặc nó; seed chúng đã nhường được đặt lại trong cùng lời gọi (`handed_over`). Node mặc nó ở trang khác giữ id và tô giá trị riêng (`sb_set stylePreset ""` ở đó đặt lại seed). Nói rõ khi đó là kiểu mặc định của một phần tử. |
 | `rename` | `id`, `name` | |
 | `draft` | `id`, `draft` (true/false) | Bản nháp bị ẩn khỏi picker nhưng vẫn tô ở nơi đang mặc. |
 | `move` | `id`, MỘT trong `before` / `after` (id kiểu dáng khác) | Thứ tự picker liệt kê. |
 | `duplicate` | `id`, `new_id`, `name` | Bản sao sâu (base, responsive, hover, parts, seed), đặt ngay sau bản gốc. |
-| `from_node` | `node_id` (trên trang ĐANG MỞ), `id`, `name` | Lưu kiểu của node đó thành kiểu dáng mới của họ nó, như "Lưu thành kiểu" của editor: các khóa style riêng mà họ cung cấp (cùng các lớp breakpoint), hover base và, với tab / accordion / menu / bộ chọn biến thể / bộ tăng giảm, giá trị skin thành các phần của kiểu dáng — tất cả rời KHỎI node, rồi node mặc kiểu mới, nên trang không đổi gì (trừ bản đặt form, xem dưới). Kiểu của form là skin trường: các giá trị skin (lớp base và breakpoint, `inherit` khi lớp rộng hơn đã đặt) thành biến `--wb-field-*`, giá trị bằng fallback được đặt null và seed của các nút được gỡ, như editor; trên một bản đặt (`specials.formId`) kiểu đã lưu do bản đặt mặc và đè lên kiểu của thẻ form, đúng như editor. Bị từ chối, có nêu lý do: phần tử không có họ, và node đang mặc một kiểu dáng của họ nó mà theme có (editor chỉ hiện "Lưu thành kiểu" khi node chưa mặc kiểu nào) — hãy `duplicate` kiểu đó. |
+| `from_node` | `node_id` (trên trang ĐANG MỞ), `id`, `name` | Lưu kiểu của node đó thành kiểu dáng mới của họ nó, như "Lưu thành kiểu" của editor: các khóa style riêng mà họ cung cấp (cùng các lớp breakpoint), hover base, màu config của sao đánh giá / thanh tiến trình / đếm ngược / filter (thành biến của kiểu dáng, của thanh thì theo cả hai cách viết) và, với tab / accordion / menu / bộ chọn biến thể / bộ tăng giảm, giá trị skin thành các phần của kiểu dáng — tất cả rời KHỎI node, rồi node mặc kiểu mới, nên trang không đổi gì (trừ bản đặt form, xem dưới). Kiểu của form là skin trường: các giá trị skin (lớp base và breakpoint, `inherit` khi lớp rộng hơn đã đặt) thành biến `--wb-field-*`, giá trị bằng fallback được đặt null và seed của các nút được gỡ, như editor; trên một bản đặt (`specials.formId`) kiểu đã lưu do bản đặt mặc và đè lên kiểu của thẻ form, đúng như editor. Bị từ chối, có nêu lý do: phần tử không có họ, và node đang mặc một kiểu dáng của họ nó mà theme có (editor chỉ hiện "Lưu thành kiểu" khi node chưa mặc kiểu nào) — hãy `duplicate` kiểu đó. |
 
 Id lạ bị từ chối; id đã có bị từ chối và nêu cả hai. Theme được lưu trước, các lần ghi lên node
 của `from_node` lưu sau, trong lần lưu của trang đang mở — hai lần ghi chứ không phải một: nếu lưu

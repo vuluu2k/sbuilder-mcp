@@ -2453,7 +2453,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "name the filter after the question a shopper is asking (\"Brand\", \"Size\"), not after the database field",
       "leave the source on All filter values so a new category appears without re-editing the page, and exclude the few you do not want",
       "a filter with no matching products renders nothing at all, so an empty-looking page usually means the catalog has no values for that source yet",
-      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight, filter-accent) — one family for all five filters; filter-accent sets the selected colour, and an accentColor set on the node still wins"
     ],
     "semantics": [
       "filter",
@@ -2669,7 +2669,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "give every value a colour: an unmapped value still renders, as an empty ringed swatch, and a shopper cannot tell what it stands for",
       "keep the swatch large enough to be a comfortable tap target on a phone — the size is per-breakpoint, so it can grow there",
       "point it at the attribute axis that actually holds colours, not at the whole attribute source",
-      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight, filter-accent) — one family for all five filters; filter-accent sets the selected colour, and an accentColor set on the node still wins"
     ],
     "semantics": [
       "filter",
@@ -2886,7 +2886,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "offer a value that means \"any\", or a shopper who picks one can never get back to the full list from this control",
       "keep the label a question with one answer (\"Availability\"), which is what the round box already promises",
       "order the values the way a shopper would scan them, not the way the catalog returns them",
-      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight, filter-accent) — one family for all five filters; filter-accent sets the selected colour, and an accentColor set on the node still wins"
     ],
     "semantics": [
       "filter",
@@ -3100,7 +3100,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "keep labels to a word or two so the row wraps predictably at every breakpoint",
       "the columns control is what fits chips per line; lower it on mobile rather than shrinking the text",
       "a chip with no products is hidden on the storefront, so a sparse-looking row usually means the catalog, not the filter",
-      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight, filter-accent) — one family for all five filters; filter-accent sets the selected colour, and an accentColor set on the node still wins"
     ],
     "semantics": [
       "filter",
@@ -3296,7 +3296,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "set the bounds to the real cheapest and dearest products; a max far above the catalog leaves most of the track dead",
       "the two labels are your own words — write them in the currency a shopper reads, since the element never formats money itself",
       "a shopper can also arrive with a range in the URL, so the handles show what the page is already filtered to",
-      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight) — one family for all five filters"
+      "Set specials.stylePreset to a `filter` family preset (filter-compact, filter-highlight, filter-accent) — one family for all five filters; filter-accent sets the selected colour, and an accentColor set on the node still wins"
     ],
     "semantics": [
       "filter",
@@ -3438,7 +3438,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "For an audio track — use soundcloud instead"
     ],
     "contentTips": [
-      "Supply a direct file URL (mp4/webm) and a poster image for the pre-play frame"
+      "Supply a direct file URL (mp4/webm) and a poster image for the pre-play frame",
+      "Set specials.stylePreset to a `player` family preset (player-rounded, player-framed, player-elevated, player-cinema) for the corner, border and shadow; its own Shape traits still win"
     ],
     "semantics": [
       "video",
@@ -3577,7 +3578,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "For a self-hosted file — use video instead"
     ],
     "contentTips": [
-      "Paste a full YouTube watch/share URL; the id is parsed automatically"
+      "Paste a full YouTube watch/share URL; the id is parsed automatically",
+      "Set specials.stylePreset to a `player` family preset (player-rounded, player-framed, player-elevated, player-cinema) for the corner, border and shadow; its own Shape traits still win"
     ],
     "semantics": [
       "video",
@@ -3918,7 +3920,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "For a self-hosted file — use video instead"
     ],
     "contentTips": [
-      "Paste a full vimeo.com URL; the id is parsed automatically"
+      "Paste a full vimeo.com URL; the id is parsed automatically",
+      "Set specials.stylePreset to a `player` family preset (player-rounded, player-framed, player-elevated, player-cinema) for the corner, border and shadow; its own Shape traits still win"
     ],
     "semantics": [
       "video",
@@ -14535,6 +14538,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "The exact remaining amount needs to show anywhere the cart total is not known client-side (a server-rendered email, for instance)"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `progress` family preset (progress-soft, progress-heading, progress-square) — one family for this bar and the flash-sale bar; its own trackColor / fillColor still win",
       "Keep the `{amount}` token in remainingText — the island substitutes it with the formatted gap to the threshold; removing it drops the number from the sentence",
       "Write reachedText as a small celebration, not a repeat of remainingText with the amount removed",
       "Set specials.thresholdCents in MINOR UNITS (50000 = 500.00 of the site currency, not 50000.00) — the same unit every other price field in this editor uses"
@@ -15387,7 +15391,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "expiredText is the line shown once the countdown reaches zero — word it as the sale being over, not as an error",
       "sourceFlashSale: true counts to the end of the flash sale running right now (falling back to endsAt when none runs) — use it on a flash-sale block instead of typing an end time",
       "sourceCode only matters when the SAME code is also published on a voucher-list — leave it empty for a countdown with no discount behind it",
-      "Set specials.stylePreset to a `countdown` family preset (countdown-elevated, countdown-compact) to shape boxes and labels"
+      "Set specials.stylePreset to a `countdown` family preset (countdown-elevated, countdown-compact, countdown-light) to shape boxes and labels; countdown-light recolours the boxes and digits, and a boxColor / digitColor set on the node still win"
     ],
     "semantics": [
       "store",
@@ -15524,7 +15528,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "contentTips": [
       "give it a close control: an icon node carrying the close_menu action, so visitors are not left to guess at Escape or the scrim",
       "the edge it opens from and its width belong to the owning icon menu, not to this panel",
-      "stack content with flex-blocks; the drawer itself is a plain column"
+      "stack content with flex-blocks; the drawer itself is a plain column",
+      "Set specials.stylePreset to an `overlay` family preset (overlay-elevated, overlay-outline, overlay-square) for the panel background, padding, corners, border and shadow; its own values still win and its width stays its own"
     ],
     "semantics": [
       "navigation",
@@ -32480,6 +32485,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "A plain always-visible stock count — use whatever element already shows inventory"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `progress` family preset (progress-soft, progress-heading) — the family the free-shipping bar wears too; its own trackColor / fillColor still win",
       "Place it inside a product card or on a product page so it binds the product",
       "Edit the three sentences under Messages; {sold} in the first is filled in live",
       "Turn Show countdown off to drop the small timer to the sale's end",
@@ -37578,6 +37584,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "To show a score a shopper cannot verify: this element paints only what the reviews table says"
     ],
     "contentTips": [
+      "Set specials.stylePreset to a `rating` family preset (rating-ink, rating-soft, rating-chip) to colour the stars from Global Styles; a starColor of its own still wins",
       "Pair it with a separate rating-count text so a shopper can tell 5.0 from one review apart from 4.8 from four hundred",
       "Leave the authored fallback empty; a number typed here publishes a score nobody gave",
       "The fill is fractional, so 4.8 really does draw four fifths of the last star — no need to round in the data"

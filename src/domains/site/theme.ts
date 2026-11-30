@@ -1,4 +1,5 @@
 import {
+  CONFIG_LOOK_VARS,
   ELEMENT_PRESETS,
   ELEMENT_PRESET_KINDS,
   FORM_BUTTON_PARTS,
@@ -753,44 +754,68 @@ function wearsRetiredHostValue(
   );
 }
 
+/** One key seededHostKeys hands over: a STYLE key, or a CONFIG key (`ns`) held when a look holds `cssVar`. */
+export interface SeededHostKey {
+  key: string;
+  seeds: Partial<Record<Bp, string | number>>;
+  alias?: string;
+  ns?: 'config';
+  cssVar?: string;
+}
+
 /**
  * seededHostKeys (editor theme/preset.ts): the host keys `host`'s family offers that it is
- * seeded with, per lane — its meta's, or a picker ROW's (ROW_SEEDS). A row with `when` (the
- * node's base config) replaces the meta seed of its keys; one without is an `alias`, taken off
- * like the seed but never put back. A row naming a picker SHAPE (`parent` / `children`) counts
+ * seeded with, per lane — its meta's, or a picker ROW's (ROW_SEEDS). A row whose `when` (base
+ * config equality) or `has` (config keys present, non-empty) the node meets REPLACES the meta
+ * seed of its keys; one with neither is an `alias`, taken off like the seed but never put back.
+ * A row naming a picker SHAPE (`parent` / `children` / `childTypes` / `grandchildTypes`) counts
  * only on a node in that shape, read through `get` — REQUIRED: without it no node is in one,
- * and a price tile's leaf text would silently stay on the node (AM6).
+ * and a price tile's leaf text (or the Product card's flush 0px) would silently not move.
+ * Then the CONFIG lane: a CONFIG_LOOK_VARS key the family offers as a var, seeded by the
+ * type's own meta config, per lane, in config units (barRadius 999).
  */
-export function seededHostKeys(
-  host: PresetNode,
-  get: (id: string) => PresetNode | undefined,
-): Array<{ key: string; seeds: Partial<Record<Bp, string>>; alias?: string }> {
+export function seededHostKeys(host: PresetNode, get: (id: string) => PresetNode | undefined): SeededHostKey[] {
   const kind = ELEMENT_PRESET_KINDS[host.data.type];
   if (!kind || !Object.hasOwn(PART_HOST_KEYS, kind)) return [];
-  const d = ELEMENTS[host.data.type]?.defaults as
-    | { style?: Record<string, unknown>; responsive?: Record<string, { style?: Record<string, unknown> } | undefined> }
-    | undefined;
+  type Slot = { style?: Record<string, unknown>; config?: Record<string, unknown> };
+  const d = ELEMENTS[host.data.type]?.defaults as (Slot & { responsive?: Record<string, Slot | undefined> }) | undefined;
   const meets = (n: PresetNode | undefined, want: Record<string, string>) =>
     !!n && n.data.type === host.data.type && Object.entries(want).every(([k, v]) => n.config?.[k] === v);
   const parent = host.data.parent ? get(host.data.parent) : undefined;
+  const kids = (host.data.nodes ?? []).map((id) => get(id));
+  const kidTypes = new Set(kids.map((k) => k?.data.type));
+  const grandkidTypes = new Set(kids.flatMap((k) => (k?.data.nodes ?? []).map((id) => get(id)?.data.type)));
   const rows = (ROW_SEEDS[host.data.type] ?? []).filter(
     (r) =>
       (!r.when || meets(host, r.when)) &&
+      (!r.has || r.has.every((k) => host.config?.[k] != null && host.config[k] !== '')) &&
+      (!r.childTypes || r.childTypes.every((t) => kidTypes.has(t))) &&
+      (!r.grandchildTypes || r.grandchildTypes.every((t) => grandkidTypes.has(t))) &&
       (!r.parent || meets(parent, r.parent)) &&
       (!r.children || (host.data.nodes ?? []).some((id) => meets(get(id), {}))),
   );
-  const out: Array<{ key: string; seeds: Partial<Record<Bp, string>>; alias?: string }> = [];
+  const replaces = (r: (typeof rows)[number]) => !!(r.when || r.has);
+  const out: SeededHostKey[] = [];
   for (const key of PART_HOST_KEYS[kind]) {
     const seeds: Partial<Record<Bp, string>> = {};
-    const row = rows.find((r) => r.when && Object.hasOwn(r.style, key));
+    const row = rows.find((r) => replaces(r) && Object.hasOwn(r.style, key));
     if (row) seeds.desktop = row.style[key];
     else
       for (const bp of BPS) {
         const v = (bp === 'desktop' ? d?.style : d?.responsive?.[bp]?.style)?.[key];
         if (typeof v === 'string' && v !== '') seeds[bp] = v;
       }
-    const alias = rows.find((r) => !r.when && Object.hasOwn(r.style, key))?.style[key];
+    const alias = rows.find((r) => !replaces(r) && Object.hasOwn(r.style, key))?.style[key];
     if (Object.keys(seeds).length || alias !== undefined) out.push({ key, seeds, ...(alias !== undefined ? { alias } : {}) });
+  }
+  for (const [key, look] of Object.entries(CONFIG_LOOK_VARS[host.data.type] ?? {})) {
+    if (!PART_HOST_KEYS[kind].includes(look.var)) continue;
+    const seeds: Partial<Record<Bp, string | number>> = {};
+    for (const bp of BPS) {
+      const v = (bp === 'desktop' ? d?.config : d?.responsive?.[bp]?.config)?.[key];
+      if ((typeof v === 'string' && v !== '') || typeof v === 'number') seeds[bp] = v;
+    }
+    if (Object.keys(seeds).length) out.push({ key, seeds, ns: 'config', cssVar: look.var });
   }
   return out;
 }
@@ -818,7 +843,7 @@ const INHERITED = new Set(INHERITED_STYLE_KEYS);
  * its own look under a same-type parent that wears one gets no inherited seed back (the
  * parent's look dresses it again — the dressed-leaf guard).
  */
-function hostSeedWrites(host: PresetNode, from: Wearer, to: Wearer, get: (id: string) => PresetNode | undefined): StripWrite[] {
+function hostSeedWrites(host: PresetNode, from: Wearer, to: Wearer, get: (id: string) => PresetNode | undefined, edit: boolean): StripWrite[] {
   const kind = ELEMENT_PRESET_KINDS[host.data.type];
   const kids = (host.data.nodes ?? [])
     .map((id) => get(id))
@@ -827,12 +852,15 @@ function hostSeedWrites(host: PresetNode, from: Wearer, to: Wearer, get: (id: st
   const dressedAbove = !!parent && parent.data.type === host.data.type && !!ownPreset(parent);
   const inherited = (k: string) => INHERITED.has(k);
   return [
-    ...nodeSeedWrites(host, kind, from, to, get, () => true, (k) => !(dressedAbove && inherited(k))),
-    ...kids.flatMap((c) => nodeSeedWrites(c, kind, from, to, get, inherited, inherited)),
+    ...nodeSeedWrites(host, kind, from, to, get, () => true, (k) => !(dressedAbove && inherited(k)), edit),
+    ...kids.flatMap((c) => nodeSeedWrites(c, kind, from, to, get, inherited, inherited, edit)),
   ];
 }
 
-/** hostSeedWrites for ONE node: the seeded keys `keys` accepts, put back only where `restore` does. */
+/** hostSeedWrites for ONE node: the seeded keys `keys` accepts, put back only where `restore` does.
+ *  A CONFIG key is held when the look holds its var, read and written in config, and its base
+ *  pin is NULL (a '' would reach an emitter as a value). On an `edit` only a (key, lane) whose
+ *  HELD status changed is written (satelliteSkinWrites says why). */
 function nodeSeedWrites(
   host: PresetNode,
   kind: string | undefined,
@@ -841,30 +869,34 @@ function nodeSeedWrites(
   get: (id: string) => PresetNode | undefined,
   keys: (key: string) => boolean,
   restore: (key: string) => boolean,
+  edit: boolean,
 ): StripWrite[] {
   const out: StripWrite[] = [];
-  for (const { key, seeds, alias } of seededHostKeys(host, get)) {
+  for (const { key, seeds, alias, ns, cssVar } of seededHostKeys(host, get)) {
     if (!keys(key)) continue;
+    const held = cssVar ?? key;
+    const namespace = ns ?? 'style';
     const off = new Map<Bp, StripWrite['rule']>();
     for (const bp of BPS) {
       const seed = seeds[bp];
-      const own = slotOf(host, 'style', bp)?.[key];
-      if (holdsKey(to, kind, bp, key)) {
+      const own = slotOf(host, namespace, bp)?.[key];
+      if (edit && holdsKey(to, kind, bp, held) === holdsKey(from, kind, bp, held)) continue;
+      if (holdsKey(to, kind, bp, held)) {
         const aliased = bp === 'desktop' && alias !== undefined && own === alias;
         if ((seed !== undefined && own === seed) || aliased) off.set(bp, 'host_seed');
-        else if (bp === 'desktop' && wearsRetiredHostValue(host, kind!, key, own, get)) off.set(bp, 'retired_look');
-      } else if (restore(key) && holdsKey(from, kind, bp, key) && seed !== undefined && (own === undefined || own === '')) {
-        out.push({ id: host.id, namespace: 'style', bp, key, value: seed, rule: 'seed_restore' });
+        else if (!ns && bp === 'desktop' && wearsRetiredHostValue(host, kind!, key, own, get)) off.set(bp, 'retired_look');
+      } else if (restore(key) && holdsKey(from, kind, bp, held) && seed !== undefined && (own === undefined || own === '' || own === null)) {
+        out.push({ id: host.id, namespace, bp, key, value: seed, rule: 'seed_restore' });
       }
     }
     for (const [bp, rule] of off) {
       const narrowKept =
         bp === 'desktop' &&
         BPS.slice(1).some((b) => {
-          const v = slotOf(host, 'style', b)?.[key];
-          return typeof v === 'string' && v !== '' && !off.has(b);
+          const v = slotOf(host, namespace, b)?.[key];
+          return ((typeof v === 'string' && v !== '') || typeof v === 'number') && !off.has(b);
         });
-      out.push({ id: host.id, namespace: 'style', bp, key, rule, ...(narrowKept ? { value: '' } : {}) });
+      out.push({ id: host.id, namespace, bp, key, rule, ...(narrowKept ? { value: ns ? null : '' } : {}) });
     }
   }
   return out;
@@ -891,13 +923,21 @@ function skinSeed(type: string, state: SkinState | undefined, bp: Bp): Lane {
  *  - was wearing, no longer → the seed goes back on in each lane that lacks it, under the
  *    same wider-author rule.
  * `kept` (clearing only) names the author values that still outrank the part.
- * The host's own seeded keys (the menu's gap) follow through hostSeedWrites.
+ * The host's own seeded keys (the menu's gap, a star colour's config) follow through hostSeedWrites.
+ *
+ * `edit` — a Global Styles EDIT (or delete: `to` absent) of the look the host already wears
+ * (editor theme store handOverWearers; sb_theme presets / preset_parts / preset_ops delete).
+ * Only a (key, lane) whose HELD status the edit changed is written: a key the look GAINED takes
+ * seed-equal values off, one it LOST puts the seed back, and a key held before and after is left
+ * alone, so an author value typed equal to the seed survives an edit of another key. Part skins
+ * are never written on an edit (a host wears a part because of its family, which no edit moves).
  */
 export function satelliteSkinWrites(
   host: PresetNode,
   from: Wearer,
   to: Wearer,
   get: (id: string) => PresetNode | undefined,
+  edit = false,
 ): { writes: StripWrite[]; kept: Array<{ id: string; keys: string[] }> } {
   const writes: StripWrite[] = [];
   const kept: Array<{ id: string; keys: string[] }> = [];
@@ -909,6 +949,7 @@ export function satelliteSkinWrites(
     const wears = (pr: Wearer) => !!pr && !!PART_SKIN[pr.kind]?.[part];
     const clearing = wears(to);
     if (!clearing && !wears(from)) continue;
+    if (edit && clearing === wears(from)) continue;
     const retired = RETIRED_LOOKS.skin[type];
     const authorKeys = new Set<string>();
     for (const key of new Set([...spec.keys, ...Object.values(retired ?? {}).flatMap((t) => Object.keys(t))])) {
@@ -954,7 +995,7 @@ export function satelliteSkinWrites(
     }
     if (authorKeys.size) kept.push({ id: n.id, keys: [...authorKeys] });
   }
-  writes.push(...hostSeedWrites(host, from, to, get));
+  writes.push(...hostSeedWrites(host, from, to, get, edit));
   return { writes, kept };
 }
 
@@ -1156,6 +1197,45 @@ function skinLanesOf(node: PresetNode, knobs: readonly SkinKnob[], keep: boolean
 
 const kebabOf = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
+/** schema configLookCss: a config look value as the CSS its var holds (`999` → `999px`), or undefined. */
+function configLookCss(value: unknown, unit?: string): string | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return `${value}${unit ?? ''}`;
+  if (typeof value !== 'string' || value === '') return undefined;
+  return unit && /^-?\d*\.?\d+$/.test(value) ? `${value}${unit}` : value;
+}
+
+/**
+ * editor configLookLanes: the node's CONFIG looks (CONFIG_LOOK_VARS — a star colour, a bar's
+ * fill, a countdown's box) as preset lanes: per raw lane, the var each held key paints through
+ * and the config keys that produced one; null pins stay. A family whose claimers spell one key
+ * through different vars (progress: `--wb-fsb-track` / `--fsp-track`) gets every spelling it
+ * offers, so a look saved from one bar dresses the other. An MCP-written node's
+ * responsive.desktop slot is its base lane too (`slot`), as for style.
+ */
+function configLookLanes(node: PresetNode, offered: ReadonlySet<string> | undefined) {
+  const admits = (v: string | undefined): v is string => !!v && (!offered || offered.has(v));
+  const spellings = (key: string) => new Set(Object.values(CONFIG_LOOK_VARS).map((m) => m[key]?.var).filter(admits));
+  const looks = Object.entries(CONFIG_LOOK_VARS[node.data.type] ?? {})
+    .filter(([, v]) => admits(v.var))
+    .map(([key, v]) => [key, v.unit, spellings(key)] as const);
+  const out: Partial<Record<Bp, { vars: Record<string, string>; keys: Array<{ key: string; slot?: true }> }>> = {};
+  const lanes: Array<[Bp, Lane, true?]> = [
+    ['desktop', node.config],
+    ['desktop', node.responsive?.desktop?.config, true],
+    ...BPS.slice(1).map((bp): [Bp, Lane] => [bp, node.responsive?.[bp]?.config]),
+  ];
+  for (const [bp, own, slot] of lanes) {
+    for (const [key, unit, vars] of looks) {
+      const css = configLookCss(own?.[key], unit);
+      if (css === undefined) continue;
+      const lane = (out[bp] ??= { vars: {}, keys: [] });
+      for (const v of vars) lane.vars[v] = css;
+      lane.keys.push({ key, ...(slot ? { slot } : {}) });
+    }
+  }
+  return out;
+}
+
 /**
  * createPresetFromNode (editor theme/preset.ts), as data: the preset a node's look becomes and
  * the node writes that make the move render-neutral. The node's own style keys the family
@@ -1188,10 +1268,15 @@ export function presetFromNode(
   const moves = (k: string) => !offered || offered.has(k);
   const keep = knobs.length > 0 && ownPreset(node) !== undefined;
   const skinLanes = knobs.length ? skinLanesOf(keep ? withoutFallbackPins(node, knobs) : node, knobs, keep) : {};
+  // A CONFIG look moves into the var(s) the family offers, every lane the node holds, and off it.
+  const configLanes = configLookLanes(node, offered);
   const writes: NodeWrite[] = [];
   const base: Record<string, string> = {};
   for (const [k, v] of Object.entries(node.style ?? {})) if (moves(k)) base[k] = v as string;
-  const preset: StylePreset = { id, name, kind, base: { ...base, ...(skinLanes.desktop ?? {}) } };
+  const preset: StylePreset = { id, name, kind, base: { ...base, ...(skinLanes.desktop ?? {}), ...(configLanes.desktop?.vars ?? {}) } };
+  for (const [bp, lane] of Object.entries(configLanes) as Array<[Bp, NonNullable<(typeof configLanes)[Bp]>]>) {
+    for (const k of lane.keys) writes.push({ id: node.id, ns: 'config', key: k.key, bp, ...(k.slot ? { slot: true as const } : {}) });
+  }
   for (const k of Object.keys(base)) writes.push({ id: node.id, ns: 'style', key: k, bp: 'desktop' });
   for (const k of skinPairs(node.config, knobs, keep).keys) writes.push({ id: node.id, ns: 'config', key: k, bp: 'desktop' });
   // The theme store's updatePresetStyle: '' resets a host-seeded key to its seed, else deletes.
@@ -1202,6 +1287,9 @@ export function presetFromNode(
     else if (value === '') delete target[key];
     else target[key] = value;
   };
+  for (const [bp, lane] of Object.entries(configLanes) as Array<[Bp, { vars: Record<string, string> }]>) {
+    if (bp !== 'desktop') for (const [k, v] of Object.entries(lane.vars)) setLane(k, v, bp);
+  }
   for (const [bp, vars] of Object.entries(skinLanes) as Array<[Bp, Record<string, string>]>) {
     if (bp !== 'desktop') for (const [k, v] of Object.entries(vars)) setLane(k, v, bp);
   }

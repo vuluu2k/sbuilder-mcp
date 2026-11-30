@@ -730,10 +730,18 @@ write, its parts and its seed key).
 | --- | --- | --- | --- |
 | badge | Huy hiệu / Badges | `sale-badge`, `cart-count` | text, background, corners, border, shadow, margin |
 | card | Thẻ / Cards | `dataset-block` (the Product card) | background, corners, border, shadow, padding, margin |
-| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel` | background, corners, border, shadow, padding, margin |
+| overlay | Khung nổi / Overlays | `popup`, `cart-drawer`, `dropdown-panel`, `menu-drawer` (the hamburger menu's drawer) | background, corners, border, shadow, padding, margin |
 | price | Giá / Prices | `pricing-dataset`, `flash-sale-price` | text, box; parts `compare` (Giá gốc / Compare-at price), `percent` (Phần trăm giảm / Discount %, flash sale only) |
 | variants | Biến thể / Variant pickers | `product-variants` | box; parts `option` (the buttons / swatches, hover + active) and `label` |
 | quantity | Số lượng / Quantity selectors | `quantity-dataset` | box; part `button` (the +/− steppers, hover) |
+| rating | Sao đánh giá / Star ratings | `rating-stars` | Màu sao / Star colour, Màu nền / Empty star; corners, border, shadow, padding, margin |
+| progress | Thanh tiến trình / Progress bars | `free-ship-bar`, `flash-sale-progress` | Màu nền / Track color, Màu lấp đầy / Fill color (both bars), Bo góc thanh / Bar corner (free-shipping bar only); background, corners, border, shadow, padding, margin, font |
+| player | Trình phát video / Video players | `video`, `youtube`, `vimeo` | corners, border, shadow, margin |
+
+Đếm ngược / Countdowns also offer Màu ô / Box color, Bo góc ô / Box corner and Màu số / Digit
+color, and Bộ lọc / Filters offer Màu chọn / Selected (the accent of all five filter shapes). The
+`filter-accent` starter paints with the palette's primary, not a scheme role, so the white tick
+stays visible in a Dark section.
 
 They are OPT-IN: a node follows one of these looks only once one is picked, so every existing
 node keeps its look. **Size is not a look**: no family holds width, height or min/max; they
@@ -741,12 +749,16 @@ stay on the node. A look picked on an element that is not its family's seed owne
 count, the cart drawer, a dropdown panel, the flash-sale price) paints the look's values, not
 that element's own. The compare-at COLOUR stays each price's `config.compareColor`.
 
-**Limits.** A menu look reaches 4 submenu levels. Star ratings, the free-shipping and flash-sale
-progress bars and countdown boxes paint from their own config, so no look restyles them; nor
-are video, YouTube and Vimeo players or the hamburger menu's drawer a family (their keys would
-not paint). A countdown's config looks (box colour,
-corner, gap, digit size/colour) and a filter's accent, box size, radius and border are node
-config, not preset-able. `filter` is one kind for five shapes. Box parts do nothing on a tag or
+**Config looks.** A star colour, a bar's track / fill / corner, a countdown's boxes and a
+filter's accent are the node's CONFIG. The look holds the host variable the renderer reads when
+that config key is absent (`CONFIG_LOOK_VARS` in the catalog: `starColor` →
+`--wb-star-color`, `barRadius` → `--wb-fsb-radius` in px…). Wearing it takes the node's
+seed-equal config value off, leaving puts the seed back, and an author's own value stays and
+wins. One progress look dresses both bars, so a colour is written in both spellings
+(`--wb-fsb-track` and `--fsp-track`); `from_node` on either bar does the same.
+
+**Limits.** A menu look reaches 4 submenu levels. A filter's box size, radius and border and a
+countdown's gap and digit size stay node config (size is not a look). `filter` is one kind for five shapes. Box parts do nothing on a tag or
 slider filter, option parts do nothing on a slider, and track/range/handle apply to a slider
 only. Carousel arrow and dot colours are host variables, so a bare carousel nested in a styled
 one inherits them.
@@ -765,14 +777,17 @@ the editor does, in the same save. These values would hide it, so they are clear
   itself (a badge's pill, a card's padding, a pop-up's corners, a stepper's border): the node's
   seed-equal value leaves on each layer where the look holds that key, under ANY spelling of it
   (`borderRadius` or the four corner longhands, `border` or its parts);
+- a star rating's, a progress bar's, a countdown's or a filter's seed-equal config colour (and
+  corner) on each layer where the look holds its variable. When a narrower layer keeps the
+  author's own value, the base becomes a `null` pin (never `""`);
 - a variant picker's option and label skins and a quantity stepper's button skin, like a tab's;
 - on the price the picker drops (a `prices` container holding a price and a compare-at leaf,
   in the price tiles and the Product card), the text the picker wrote on the leaves and the
   container's `0px` — only for the keys the worn look holds. A look worn on the container
   also takes that text off its two leaves (they inherit it); a leaf leaving its own look
   under a container that wears one keeps its text off. A price outside that shape (one made
-  bare, on a grid, in a cart line) has nothing taken off. A look EDITED later to hold a new
-  text key reaches those prices once it is picked on them again;
+  bare, on a grid, in a cart line) has nothing taken off. A look edited later through
+  `sb_theme` reaches the open page's prices (below);
 - values the retired Form look and Menu look cards wrote: a form's skin values, its choice,
   time-slot and payment controls, its buttons' style and hover, and a menu link skin's rest,
   hover and active values, and a menu's base `gap` while its link skin still wears that same
@@ -791,8 +806,10 @@ save puts the seeds back, so the node is not left undressed:
 - a tab, accordion or menu skin gets its seed back in each layer that lacks it (base, a
   breakpoint, hover, active), when the look it leaves had that part;
 - a menu gets its seed `gap` back on each layer where the look it leaves held one, and so does
-  every seeded key of the six newer families (a picker-made price gets its leaf text back);
-  the Product card gets its seed padding (24/20/16px), not the picker's `0px`.
+  every seeded key of the newer families, config colours included (a picker-made price gets
+  its leaf text back). The Product card the picker drops gets its `0px` back, on desktop only.
+  A card outside that shape gets the seed padding (24/20/16px): a hand-built card with no price,
+  or a Product card whose empty state, gallery, column or price was removed.
 
 Only missing values are written: every seed key a button lacks on its base layer, an empty
 `""` pin included, and each skin or gap layer that holds nothing. A retired look's value does
@@ -809,7 +826,28 @@ written.
 **A menu look carries the gap.** `sb_theme create_presets` gives a new `menu` preset both gap
 layers (`base.gap` 16px and `responsive.mobile.gap` 8px) when the call leaves them out, as the
 editor's Add does. Clearing either one through `presets` (`gap:""`) writes that seed back
-instead of an empty value.
+instead of an empty value. Any other key set to `""` in `presets` or `preset_parts` leaves the look,
+as in Global Styles.
+
+**An edit reaches the open page.** A `presets` / `preset_parts` patch or a `preset_ops` delete
+re-runs the hand-over on every node of the OPEN page that wears the look. The writes land in the
+same call, after the theme saves; a dry run lists them. Only keys whose held status changed are
+written. A key the look gains takes seed-equal values off. A key it loses, or a deleted look,
+puts the seed back. An author value typed equal to the seed is not stripped again by an edit of
+another key, and part skins are not touched. `handed_over` names the changed nodes per look.
+A wearer inside an app block is skipped and listed under `not_handed_over`, because a block's
+interior follows its app; the theme edit still lands. If the page save fails after the theme
+saved, the error names the wearers that were not handed over: wear the look again on each with
+`sb_set stylePreset`, which hands everything over again. For a deleted look the error names the
+seed values instead: pick another look of the family, or write those values back with `sb_set`.
+Wearers on other pages take the change when the look is picked again there, or edited with that
+page open.
+
+**A published page ships only the looks it wears.** The storefront compiles the preset rules for
+the `wb-sp-…` classes in the served HTML plus every `stylePreset` the page document names. It
+falls back to the full sheet when code it cannot read runs (a code component, a `<script src>`,
+custom code naming `wb-sp-`). So a `wb-sp-…` class your own script adds at runtime gets its
+rule only when one of those holds.
 
 **Form look inheritance.** A form PLACEMENT on a page (a `form` node with `formId`) normally
 carries **no** `stylePreset`. It follows the look set on the form document's root, and
@@ -821,12 +859,12 @@ default like every write here, all refused together if any one is wrong:
 
 | op | takes | does |
 | --- | --- | --- |
-| `delete` | `id` | Removes the look. Names the open page's nodes wearing it: they (and any elsewhere) fall back to their own values; `sb_set stylePreset ""` or another look on each puts back seeds they had handed over. Says so when the look is an element's default. |
+| `delete` | `id` | Removes the look. Names the open page's nodes wearing it; their handed-over seeds go back in the same call (`handed_over`). A wearer on another page keeps the id and paints its own values (`sb_set stylePreset ""` there puts its seeds back). Says so when the look is an element's default. |
 | `rename` | `id`, `name` | |
 | `draft` | `id`, `draft` (true/false) | A draft is hidden from pickers and still paints where worn. |
 | `move` | `id`, ONE of `before` / `after` (another look's id) | The order pickers list looks in. |
 | `duplicate` | `id`, `new_id`, `name` | A deep copy (base, responsive, hover, parts, seed), placed after the original. |
-| `from_node` | `node_id` (on the OPEN page), `id`, `name` | Saves that node's look as a new look of its family, as the editor's "Save as style" does: its own style keys the family offers (and their breakpoint layers), its base hover and, for a tab / accordion / menu / variant picker / stepper, its skin's values as the look's parts, all move OFF the node, which then wears the new look — so nothing on the page changes (except on a form placement, below). A form's look is its field skin: its skin values (base and breakpoint layers, `inherit` where a wider layer set one) become `--wb-field-*` vars, fallback-equal ones are nulled and its buttons' seeds come off, as in the editor; on a placement (`specials.formId`) the saved look is worn by the placement and overrides the form card's look, exactly as in the editor. Refused, naming why: an element with no family, and a node that already wears a look of its family the theme holds (the editor offers "Save as style" only on a node with no look) — `duplicate` that look instead. |
+| `from_node` | `node_id` (on the OPEN page), `id`, `name` | Saves that node's look as a new look of its family, as the editor's "Save as style" does: its own style keys the family offers (and their breakpoint layers), its base hover, a star rating's / progress bar's / countdown's / filter's config colours (into the look's variables, a bar's in both spellings) and, for a tab / accordion / menu / variant picker / stepper, its skin's values as the look's parts, all move OFF the node, which then wears the new look — so nothing on the page changes (except on a form placement, below). A form's look is its field skin: its skin values (base and breakpoint layers, `inherit` where a wider layer set one) become `--wb-field-*` vars, fallback-equal ones are nulled and its buttons' seeds come off, as in the editor; on a placement (`specials.formId`) the saved look is worn by the placement and overrides the form card's look, exactly as in the editor. Refused, naming why: an element with no family, and a node that already wears a look of its family the theme holds (the editor offers "Save as style" only on a node with no look) — `duplicate` that look instead. |
 
 An unknown id is refused; an id already taken is refused naming both. The theme is saved
 first and the node writes of a `from_node` after it, in the open page's save — two writes, not

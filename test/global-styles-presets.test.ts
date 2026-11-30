@@ -245,12 +245,14 @@ describe('sb_theme create_presets / preset_parts', () => {
     expect(made('tab-x').responsive).toBeUndefined();
   });
 
-  it('clearing a host-seeded lane of a preset writes the seed, never ""; any other key still takes ""', async () => {
+  // Any other key LEAVES the look, as the editor's updatePresetStyle deletes it (wave 3): a key
+  // the look no longer holds is what gives its wearers their seed back (sb_theme's re-run).
+  it('clearing a host-seeded lane of a preset writes the seed, never ""; any other key leaves the look', async () => {
     const seed = PRESET_HOST_SEEDS.menu;
     saved.presets[1] = { id: 'menu-x', name: 'M', kind: 'menu', base: { gap: '30px', minWidth: '9px' }, responsive: { mobile: { gap: '2px' } } } as never;
     const { put } = await call({ presets: { 'menu-x': { gap: '', minWidth: '', mobile: { gap: '' } } } });
     const p = put!.theme!.presets.find((x) => x.id === 'menu-x') as unknown as { base: Record<string, string>; responsive: Record<string, Record<string, string>> };
-    expect(p.base).toEqual({ gap: seed.base.gap, minWidth: '' });
+    expect(p.base).toEqual({ gap: seed.base.gap });
     expect(p.responsive.mobile).toEqual(seed.responsive.mobile);
     saved.presets.length = 1;
   });

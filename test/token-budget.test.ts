@@ -254,6 +254,9 @@ describe('token budget — a diet without a scale comes back', () => {
     // sb_store `template_remove` (a saved component's delete) paid for by moving the "app" action's
     // courses-scaffold sentence to docs/tools.md. The family table, the grouped preset list and the
     // saved-component list ride answers.
+    // Ceiling unchanged at 43,300, measured 43,192 (unchanged): Global Styles wave 3 (web_builder
+    // 23003d930) — the config lane, the card-shape row gate, the look-edit re-run on the open
+    // page and `handed_over` ride existing params and answers; no description grew.
     // STOP: this ceiling is not raised again for a new capability — the next one pays for its
     // tokens by cutting elsewhere in tools/list first.
     expect(wire.length).toBeLessThan(43_300);

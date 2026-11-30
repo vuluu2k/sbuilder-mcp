@@ -4,7 +4,7 @@ import type { StarterTheme } from './theme-types.js';
 
 export const THEME_SOURCE = {
   "themeVersion": 6,
-  "presets": 124,
+  "presets": 138,
   "colors": 5,
   "textStyles": 9,
   "schemes": 2,
@@ -35,7 +35,10 @@ export const PRESET_KINDS: string[] = [
   "overlay",
   "price",
   "variants",
-  "quantity"
+  "quantity",
+  "rating",
+  "progress",
+  "player"
 ];
 
 /**
@@ -74,6 +77,9 @@ export const ELEMENT_PRESET_KINDS: Record<string, string> = {
   "filter-radio": "filter",
   "filter-tag": "filter",
   "filter-slider": "filter",
+  "video": "player",
+  "youtube": "player",
+  "vimeo": "player",
   "form": "form",
   "list": "list",
   "tab": "tab",
@@ -82,14 +88,18 @@ export const ELEMENT_PRESET_KINDS: Record<string, string> = {
   "cart-drawer": "overlay",
   "popup": "overlay",
   "cart-count": "badge",
+  "free-ship-bar": "progress",
   "countdown": "countdown",
+  "menu-drawer": "overlay",
   "quantity-dataset": "quantity",
   "quantity-input": "field",
   "product-variants": "variants",
   "pricing-dataset": "price",
   "sale-badge": "badge",
   "flash-sale-price": "price",
+  "flash-sale-progress": "progress",
   "text-dataset": "bodyText",
+  "rating-stars": "rating",
   "carousel": "carousel",
   "content-list": "content-list",
   "dataset-block": "card",
@@ -1310,8 +1320,60 @@ export const RETIRED_LOOKS: {
 };
 
 /** element type -> the host keys its preset family offers that its own meta seeds, with each
- *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. */
-export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string>; alias?: string }>> = {
+ *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. A
+ *  `ns: 'config'` entry is a CONFIG_LOOK_VARS key: held when the look holds `cssVar`, its
+ *  seed in config units (barRadius 999). */
+export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string | number>; alias?: string; ns?: 'config'; cssVar?: string }>> = {
+  "filter-checkbox": [
+    {
+      "key": "accentColor",
+      "seeds": {
+        "desktop": "#171717"
+      },
+      "ns": "config",
+      "cssVar": "--wb-filter-accent"
+    }
+  ],
+  "filter-color": [
+    {
+      "key": "accentColor",
+      "seeds": {
+        "desktop": "#171717"
+      },
+      "ns": "config",
+      "cssVar": "--wb-filter-accent"
+    }
+  ],
+  "filter-radio": [
+    {
+      "key": "accentColor",
+      "seeds": {
+        "desktop": "#171717"
+      },
+      "ns": "config",
+      "cssVar": "--wb-filter-accent"
+    }
+  ],
+  "filter-tag": [
+    {
+      "key": "accentColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-link, #171717)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-filter-accent"
+    }
+  ],
+  "filter-slider": [
+    {
+      "key": "accentColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-buttonBg, #171717)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-filter-accent"
+    }
+  ],
   "menu": [
     {
       "key": "gap",
@@ -1411,6 +1473,72 @@ export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<s
       }
     }
   ],
+  "free-ship-bar": [
+    {
+      "key": "trackColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-border, #e5e5e5)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-fsb-track"
+    },
+    {
+      "key": "fillColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-buttonBg, #171717)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-fsb-fill"
+    },
+    {
+      "key": "barRadius",
+      "seeds": {
+        "desktop": 999
+      },
+      "ns": "config",
+      "cssVar": "--wb-fsb-radius"
+    }
+  ],
+  "countdown": [
+    {
+      "key": "boxColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-buttonBg, #171717)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-cd-box"
+    },
+    {
+      "key": "boxRadius",
+      "seeds": {
+        "desktop": 8
+      },
+      "ns": "config",
+      "cssVar": "--wb-cd-radius"
+    },
+    {
+      "key": "digitColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-buttonText, #ffffff)"
+      },
+      "ns": "config",
+      "cssVar": "--wb-cd-digit"
+    }
+  ],
+  "menu-drawer": [
+    {
+      "key": "padding",
+      "seeds": {
+        "desktop": "20px 24px"
+      }
+    },
+    {
+      "key": "backgroundColor",
+      "seeds": {
+        "desktop": "#ffffff"
+      }
+    }
+  ],
   "quantity-dataset": [
     {
       "key": "borderWidth",
@@ -1475,6 +1603,42 @@ export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<s
       }
     }
   ],
+  "flash-sale-progress": [
+    {
+      "key": "trackColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-border, #e5e5e5)"
+      },
+      "ns": "config",
+      "cssVar": "--fsp-track"
+    },
+    {
+      "key": "fillColor",
+      "seeds": {
+        "desktop": "var(--wb-sc-buttonBg, #171717)"
+      },
+      "ns": "config",
+      "cssVar": "--fsp-fill"
+    }
+  ],
+  "rating-stars": [
+    {
+      "key": "starColor",
+      "seeds": {
+        "desktop": "#f5a524"
+      },
+      "ns": "config",
+      "cssVar": "--wb-star-color"
+    },
+    {
+      "key": "starEmptyColor",
+      "seeds": {
+        "desktop": "#d4d4d4"
+      },
+      "ns": "config",
+      "cssVar": "--wb-star-empty"
+    }
+  ],
   "dataset-block": [
     {
       "key": "padding",
@@ -1524,6 +1688,77 @@ export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<s
       }
     }
   ]
+};
+
+/** element type -> config key -> the host var its renderers read when the key is ABSENT, and
+ *  what a config number means as CSS (schema CONFIG_LOOK_VARS). A look holding the var paints
+ *  it; the node's own value (#<id>) still wins, so a seed-equal one is handed over. */
+export const CONFIG_LOOK_VARS: Record<string, Record<string, { var: string; unit?: string }>> = {
+  "rating-stars": {
+    "starColor": {
+      "var": "--wb-star-color"
+    },
+    "starEmptyColor": {
+      "var": "--wb-star-empty"
+    }
+  },
+  "flash-sale-progress": {
+    "trackColor": {
+      "var": "--fsp-track"
+    },
+    "fillColor": {
+      "var": "--fsp-fill"
+    }
+  },
+  "free-ship-bar": {
+    "trackColor": {
+      "var": "--wb-fsb-track"
+    },
+    "fillColor": {
+      "var": "--wb-fsb-fill"
+    },
+    "barRadius": {
+      "var": "--wb-fsb-radius",
+      "unit": "px"
+    }
+  },
+  "countdown": {
+    "boxColor": {
+      "var": "--wb-cd-box"
+    },
+    "boxRadius": {
+      "var": "--wb-cd-radius",
+      "unit": "px"
+    },
+    "digitColor": {
+      "var": "--wb-cd-digit"
+    }
+  },
+  "filter-checkbox": {
+    "accentColor": {
+      "var": "--wb-filter-accent"
+    }
+  },
+  "filter-radio": {
+    "accentColor": {
+      "var": "--wb-filter-accent"
+    }
+  },
+  "filter-tag": {
+    "accentColor": {
+      "var": "--wb-filter-accent"
+    }
+  },
+  "filter-color": {
+    "accentColor": {
+      "var": "--wb-filter-accent"
+    }
+  },
+  "filter-slider": {
+    "accentColor": {
+      "var": "--wb-filter-accent"
+    }
+  }
 };
 
 /** preset kind -> the host keys its Global Styles groups offer (schema PART_HOST_KEYS); a
@@ -1671,6 +1906,9 @@ export const PART_HOST_KEYS: Record<string, string[]> = {
     "boxShadow"
   ],
   "countdown": [
+    "--wb-cd-box",
+    "--wb-cd-radius",
+    "--wb-cd-digit",
     "padding",
     "margin",
     "minWidth",
@@ -1730,6 +1968,7 @@ export const PART_HOST_KEYS: Record<string, string[]> = {
     "boxShadow"
   ],
   "filter": [
+    "--wb-filter-accent",
     "color",
     "fontStyle",
     "textDecoration",
@@ -1927,6 +2166,73 @@ export const PART_HOST_KEYS: Record<string, string[]> = {
     "borderBottomRightRadius",
     "borderBottomLeftRadius",
     "boxShadow"
+  ],
+  "rating": [
+    "--wb-star-color",
+    "--wb-star-empty",
+    "padding",
+    "margin",
+    "border",
+    "borderWidth",
+    "borderStyle",
+    "borderColor",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "borderRadius",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "borderBottomRightRadius",
+    "borderBottomLeftRadius",
+    "boxShadow"
+  ],
+  "progress": [
+    "--wb-fsb-track",
+    "--wb-fsb-fill",
+    "--wb-fsb-radius",
+    "--fsp-track",
+    "--fsp-fill",
+    "padding",
+    "margin",
+    "fontFamily",
+    "backgroundColor",
+    "backgroundImage",
+    "backgroundSize",
+    "backgroundPosition",
+    "backgroundRepeat",
+    "backgroundAttachment",
+    "border",
+    "borderWidth",
+    "borderStyle",
+    "borderColor",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "borderRadius",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "borderBottomRightRadius",
+    "borderBottomLeftRadius",
+    "boxShadow"
+  ],
+  "player": [
+    "margin",
+    "border",
+    "borderWidth",
+    "borderStyle",
+    "borderColor",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "borderRadius",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "borderBottomRightRadius",
+    "borderBottomLeftRadius",
+    "boxShadow"
   ]
 };
 
@@ -1935,9 +2241,10 @@ export const PART_HOST_KEYS: Record<string, string[]> = {
 export const HOST_KEY_GROUPS: Record<string, string[]> = {"borderRadius":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius"],"borderTopLeftRadius":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius"],"borderTopRightRadius":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius"],"borderBottomRightRadius":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius"],"borderBottomLeftRadius":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius"],"border":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderWidth":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderStyle":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderColor":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderTopWidth":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderRightWidth":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderBottomWidth":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"],"borderLeftWidth":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth"]};
 
 /** element type -> values a picker ROW writes over meta.defaults (schema ROW_SEEDS). `when`
- *  (base config equality) replaces the meta seed; without it the value is an alias, taken off
- *  but never put back. `parent` / `children` name the picker shape it counts on. */
-export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; parent?: Record<string, string>; children?: boolean; style: Record<string, string> }>> = {
+ *  (base config equality) or `has` (config keys present, non-empty) replaces the meta seed;
+ *  with neither the value is an alias, taken off but never put back. `parent` / `children` /
+ *  `childTypes` / `grandchildTypes` name the picker shape it counts on. */
+export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; has?: string[]; childTypes?: string[]; grandchildTypes?: string[]; parent?: Record<string, string>; children?: boolean; style: Record<string, string> }>> = {
   "pricing-dataset": [
     {
       "when": {
@@ -1981,6 +2288,21 @@ export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; pa
   ],
   "dataset-block": [
     {
+      "has": [
+        "emptyStateId"
+      ],
+      "childTypes": [
+        "media-dataset",
+        "flex-block"
+      ],
+      "grandchildTypes": [
+        "pricing-dataset"
+      ],
+      "style": {
+        "padding": "0px"
+      }
+    },
+    {
       "style": {
         "padding": "0px"
       }
@@ -2002,12 +2324,12 @@ export const PART_STRUCTURAL_KEYS: string[] = ["display","position","top","right
 
 /** element type -> where a save-as-look finds its hover (editor carryHover): 'flat' =
  *  config.stateHover, 'node' = base states.hover.style. Absent: the element keeps its own. */
-export const HOVER_CARRY: Record<string, 'flat' | 'node'> = {"flex-section":"node","flex-block":"node","heading":"node","text":"node","button":"flat","image":"node","icon":"node","divider":"node","search-input":"node","filter-slider":"node","form":"node","list":"node","tab":"node","accordion":"node","menu":"node","cart-drawer":"node","popup":"node","cart-count":"node","countdown":"node","quantity-dataset":"node","quantity-input":"node","product-variants":"node","pricing-dataset":"node","sale-badge":"node","flash-sale-price":"node","carousel":"node","content-list":"node","dataset-block":"node","dropdown-panel":"node"};
+export const HOVER_CARRY: Record<string, 'flat' | 'node'> = {"flex-section":"node","flex-block":"node","heading":"node","text":"node","button":"flat","image":"node","icon":"node","divider":"node","search-input":"node","filter-slider":"node","video":"node","youtube":"node","vimeo":"node","form":"node","list":"node","tab":"node","accordion":"node","menu":"node","cart-drawer":"node","popup":"node","cart-count":"node","free-ship-bar":"node","countdown":"node","menu-drawer":"node","quantity-dataset":"node","quantity-input":"node","product-variants":"node","pricing-dataset":"node","sale-badge":"node","flash-sale-price":"node","flash-sale-progress":"node","rating-stars":"node","carousel":"node","content-list":"node","dataset-block":"node","dropdown-panel":"node"};
 
 /** preset kind -> its claiming elements, the style keys its controls write, its parts and its
  *  seed key (editor PRESET_CONTROLS + schema PRESET_PARTS / PRESET_SEED_KEYS). Said by
  *  sb_theme once per session. */
-export const PRESET_FAMILIES: Record<string, { elements: string[]; keys: string[]; parts?: Record<string, { states: string[]; deny: string[]; keys: string[] }>; seed?: string }> = {"section":{"elements":["flex-section"],"keys":["minWidth","maxWidth","minHeight","maxHeight","--wb-content-max","gap","padding","margin","overflowX","overflowY","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"container":{"elements":["flex-block"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","padding","margin","overflowX","overflowY","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"heading":{"elements":["heading"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"bodyText":{"elements":["text","text-dataset"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"button":{"elements":["button"],"keys":["minWidth","maxWidth","minHeight","maxHeight","padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"icon":{"elements":["icon"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"media":{"elements":["image"],"keys":["minWidth","maxWidth","minHeight","maxHeight","aspectRatio","objectFit","objectPosition","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"divider":{"elements":["divider"],"keys":["--wb-divider-icon","gap","--wb-divider-thickness","--wb-divider-style","--wb-divider-color","padding","margin"]},"field":{"elements":["search-input","quantity-input"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"form":{"elements":["form"],"keys":["--wb-field-stack-gap","--wb-field-req-c","--wb-field-hint-o","--wb-field-label-c","--wb-field-label-size","--wb-field-label-weight","--wb-field-hint-c","--wb-field-hint-size","--wb-field-bg","--wb-field-border-c","--wb-field-border-w","--wb-field-radius","--wb-field-pad-y","--wb-field-pad-x","--wb-field-text-c","--wb-field-font-size","--wb-field-ph-c","--wb-field-focus-c","--wb-field-error-c","--wb-choice-border-w","--wb-choice-border-c","--wb-choice-accent","--wb-choice-radius","--wb-slot-border-c","--wb-slot-border-w","--wb-slot-radius","--wb-slot-accent","--wb-pay-card-border-c","--wb-pay-card-border-w","--wb-pay-card-radius","--wb-pay-card-accent"],"parts":{"submit":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]},"next":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]},"back":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"tab":{"elements":["tab"],"keys":["minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"button":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}},"seed":"config.tabPosition"},"accordion":{"elements":["accordion"],"keys":["minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"header":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"body":{"states":[],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"menu":{"elements":["menu"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"sub":{"states":[],"deny":["display","position","top","right","bottom","left","inset","z-index"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"list":{"elements":["list"],"keys":["minWidth","maxWidth","minHeight","maxHeight","fontStyle","textDecoration","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"icon":{"states":[],"deny":[],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"content-list":{"elements":["content-list"],"keys":["minWidth","maxWidth","minHeight","maxHeight","fontStyle","textDecoration","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover"],"deny":[],"keys":["fontStyle","textDecoration","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"arrow":{"states":["hover"],"deny":[],"keys":["color","backgroundColor","backgroundImage","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"dot":{"states":["active"],"deny":[],"keys":["backgroundColor","backgroundImage","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]}}},"countdown":{"elements":["countdown"],"keys":["padding","margin","minWidth","maxWidth","minHeight","maxHeight","fontFamily","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"box":{"states":[],"deny":[],"keys":["minWidth","padding","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxShadow"]},"digit":{"states":[],"deny":[],"keys":["fontFamily","fontWeight","lineHeight","letterSpacing"]},"label":{"states":[],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform"]}}},"carousel":{"elements":["carousel"],"keys":["--wb-cxl-arrow-bg","--wb-cxl-arrow","--wb-cxl-dot","--wb-cxl-dot-active","minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"arrow":{"states":["hover"],"deny":["background","color","--"],"keys":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"dot":{"states":["active"],"deny":["background","--"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]}}},"filter":{"elements":["filter-checkbox","filter-color","filter-radio","filter-tag","filter-slider"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"option":{"states":["hover","active"],"deny":["color","border","--"],"keys":["backgroundColor","backgroundImage","boxShadow"]},"box":{"states":["hover","active"],"deny":["background","border","outline","--"],"keys":["boxShadow"]},"track":{"states":[],"deny":["height","background","--"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"range":{"states":[],"deny":["background"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]},"handle":{"states":[],"deny":["width","height","border","background"],"keys":["boxShadow"]}}},"badge":{"elements":["cart-count","sale-badge"],"keys":["margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"card":{"elements":["dataset-block"],"keys":["padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"overlay":{"elements":["cart-drawer","popup","dropdown-panel"],"keys":["padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"price":{"elements":["pricing-dataset","flash-sale-price"],"keys":["padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"compare":{"states":[],"deny":["color","display","--"],"keys":["fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform"]},"percent":{"states":[],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"variants":{"elements":["product-variants"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"option":{"states":["hover","active"],"deny":["opacity","display","cursor"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"label":{"states":[],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"quantity":{"elements":["quantity-dataset"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"button":{"states":["hover"],"deny":["--"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]}}}};
+export const PRESET_FAMILIES: Record<string, { elements: string[]; keys: string[]; parts?: Record<string, { states: string[]; deny: string[]; keys: string[] }>; seed?: string }> = {"section":{"elements":["flex-section"],"keys":["minWidth","maxWidth","minHeight","maxHeight","--wb-content-max","gap","padding","margin","overflowX","overflowY","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"container":{"elements":["flex-block"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","padding","margin","overflowX","overflowY","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"heading":{"elements":["heading"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"bodyText":{"elements":["text","text-dataset"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"button":{"elements":["button"],"keys":["minWidth","maxWidth","minHeight","maxHeight","padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"icon":{"elements":["icon"],"keys":["minWidth","maxWidth","minHeight","maxHeight","color","padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"media":{"elements":["image"],"keys":["minWidth","maxWidth","minHeight","maxHeight","aspectRatio","objectFit","objectPosition","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"divider":{"elements":["divider"],"keys":["--wb-divider-icon","gap","--wb-divider-thickness","--wb-divider-style","--wb-divider-color","padding","margin"]},"field":{"elements":["search-input","quantity-input"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"form":{"elements":["form"],"keys":["--wb-field-stack-gap","--wb-field-req-c","--wb-field-hint-o","--wb-field-label-c","--wb-field-label-size","--wb-field-label-weight","--wb-field-hint-c","--wb-field-hint-size","--wb-field-bg","--wb-field-border-c","--wb-field-border-w","--wb-field-radius","--wb-field-pad-y","--wb-field-pad-x","--wb-field-text-c","--wb-field-font-size","--wb-field-ph-c","--wb-field-focus-c","--wb-field-error-c","--wb-choice-border-w","--wb-choice-border-c","--wb-choice-accent","--wb-choice-radius","--wb-slot-border-c","--wb-slot-border-w","--wb-slot-radius","--wb-slot-accent","--wb-pay-card-border-c","--wb-pay-card-border-w","--wb-pay-card-radius","--wb-pay-card-accent"],"parts":{"submit":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]},"next":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]},"back":{"states":["hover"],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"tab":{"elements":["tab"],"keys":["minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"button":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}},"seed":"config.tabPosition"},"accordion":{"elements":["accordion"],"keys":["minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"header":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"body":{"states":[],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"menu":{"elements":["menu"],"keys":["minWidth","maxWidth","minHeight","maxHeight","gap","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover","active"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"sub":{"states":[],"deny":["display","position","top","right","bottom","left","inset","z-index"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"list":{"elements":["list"],"keys":["minWidth","maxWidth","minHeight","maxHeight","fontStyle","textDecoration","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover"],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"icon":{"states":[],"deny":[],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"content-list":{"elements":["content-list"],"keys":["minWidth","maxWidth","minHeight","maxHeight","fontStyle","textDecoration","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"item":{"states":["hover"],"deny":[],"keys":["fontStyle","textDecoration","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"arrow":{"states":["hover"],"deny":[],"keys":["color","backgroundColor","backgroundImage","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"dot":{"states":["active"],"deny":[],"keys":["backgroundColor","backgroundImage","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]}}},"countdown":{"elements":["countdown"],"keys":["padding","margin","--wb-cd-box","--wb-cd-radius","--wb-cd-digit","minWidth","maxWidth","minHeight","maxHeight","fontFamily","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"box":{"states":[],"deny":[],"keys":["minWidth","padding","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxShadow"]},"digit":{"states":[],"deny":[],"keys":["fontFamily","fontWeight","lineHeight","letterSpacing"]},"label":{"states":[],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform"]}}},"carousel":{"elements":["carousel"],"keys":["--wb-cxl-arrow-bg","--wb-cxl-arrow","--wb-cxl-dot","--wb-cxl-dot-active","minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"arrow":{"states":["hover"],"deny":["background","color","--"],"keys":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"dot":{"states":["active"],"deny":["background","--"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]}}},"filter":{"elements":["filter-checkbox","filter-color","filter-radio","filter-tag","filter-slider"],"keys":["--wb-filter-accent","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","minWidth","maxWidth","minHeight","maxHeight","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"option":{"states":["hover","active"],"deny":["color","border","--"],"keys":["backgroundColor","backgroundImage","boxShadow"]},"box":{"states":["hover","active"],"deny":["background","border","outline","--"],"keys":["boxShadow"]},"track":{"states":[],"deny":["height","background","--"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"range":{"states":[],"deny":["background"],"keys":["borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius"]},"handle":{"states":[],"deny":["width","height","border","background"],"keys":["boxShadow"]}}},"badge":{"elements":["cart-count","sale-badge"],"keys":["margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"card":{"elements":["dataset-block"],"keys":["padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"overlay":{"elements":["cart-drawer","popup","menu-drawer","dropdown-panel"],"keys":["padding","margin","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"price":{"elements":["pricing-dataset","flash-sale-price"],"keys":["padding","margin","color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","textAlign","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"],"parts":{"compare":{"states":[],"deny":["color","display","--"],"keys":["fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform"]},"percent":{"states":[],"deny":["display"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding"]}}},"variants":{"elements":["product-variants"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"option":{"states":["hover","active"],"deny":["opacity","display","cursor"],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]},"label":{"states":[],"deny":[],"keys":["color","fontStyle","textDecoration","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"]}}},"quantity":{"elements":["quantity-dataset"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","padding","margin"],"parts":{"button":{"states":["hover"],"deny":["--"],"keys":["backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]}}},"rating":{"elements":["rating-stars"],"keys":["--wb-star-color","--wb-star-empty","padding","margin","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"progress":{"elements":["free-ship-bar","flash-sale-progress"],"keys":["--wb-fsb-radius","--wb-fsb-track","--fsp-track","--wb-fsb-fill","--fsp-fill","padding","margin","fontFamily","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat","backgroundAttachment","border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow"]},"player":{"elements":["video","youtube","vimeo"],"keys":["border","borderWidth","borderStyle","borderColor","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomLeftRadius","borderBottomRightRadius","boxShadow","margin"]}};
 
 /** preset kind -> the host seed every preset of the kind carries (schema hostSeedLanes). */
 export const PRESET_HOST_SEEDS: Record<string, { base: Record<string, string>; responsive: Record<string, Record<string, string>> }> = {
@@ -2060,6 +2382,23 @@ export const PRESET_HOST_SEEDS: Record<string, { base: Record<string, string>; r
       "borderStyle": "solid",
       "borderColor": "#d0d0d0",
       "borderRadius": "8px"
+    },
+    "responsive": {}
+  },
+  "rating": {
+    "base": {
+      "--wb-star-color": "#f5a524",
+      "--wb-star-empty": "#d4d4d4"
+    },
+    "responsive": {}
+  },
+  "progress": {
+    "base": {
+      "--wb-fsb-track": "var(--wb-sc-border, #e5e5e5)",
+      "--wb-fsb-fill": "var(--wb-sc-buttonBg, #171717)",
+      "--wb-fsb-radius": "999px",
+      "--fsp-track": "var(--wb-sc-border, #e5e5e5)",
+      "--fsp-fill": "var(--wb-sc-buttonBg, #171717)"
     },
     "responsive": {}
   }
@@ -4507,7 +4846,9 @@ export const STARTER_THEME: StarterTheme = {
       "name": "Large",
       "kind": "price",
       "base": {
-        "fontSize": "24px"
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.01em"
       },
       "responsive": {
         "mobile": {
@@ -4520,7 +4861,8 @@ export const STARTER_THEME: StarterTheme = {
       "name": "Sale",
       "kind": "price",
       "base": {
-        "color": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+        "color": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+        "fontWeight": "700"
       },
       "parts": {
         "compare": {
@@ -4811,6 +5153,152 @@ export const STARTER_THEME: StarterTheme = {
           }
         }
       }
+    },
+    {
+      "id": "rating-default",
+      "name": "Default",
+      "kind": "rating",
+      "base": {
+        "--wb-star-color": "#f5a524",
+        "--wb-star-empty": "#d4d4d4"
+      }
+    },
+    {
+      "id": "rating-ink",
+      "name": "Ink",
+      "kind": "rating",
+      "base": {
+        "--wb-star-color": "var(--wb-sc-heading, var(--wb-color-heading))",
+        "--wb-star-empty": "#d4d4d4"
+      }
+    },
+    {
+      "id": "rating-soft",
+      "name": "Soft",
+      "kind": "rating",
+      "base": {
+        "--wb-star-color": "#f5a524",
+        "--wb-star-empty": "color-mix(in srgb, var(--wb-sc-text, var(--wb-color-text)) 20%, transparent)"
+      }
+    },
+    {
+      "id": "rating-chip",
+      "name": "Chip",
+      "kind": "rating",
+      "base": {
+        "--wb-star-color": "#f5a524",
+        "--wb-star-empty": "#d4d4d4",
+        "padding": "4px 8px",
+        "borderRadius": "999px",
+        "border": "1px solid var(--wb-sc-border, var(--wb-color-muted))"
+      }
+    },
+    {
+      "id": "progress-default",
+      "name": "Default",
+      "kind": "progress",
+      "base": {
+        "--wb-fsb-track": "var(--wb-sc-border, #e5e5e5)",
+        "--wb-fsb-fill": "var(--wb-sc-buttonBg, #171717)",
+        "--wb-fsb-radius": "999px",
+        "--fsp-track": "var(--wb-sc-border, #e5e5e5)",
+        "--fsp-fill": "var(--wb-sc-buttonBg, #171717)"
+      }
+    },
+    {
+      "id": "progress-soft",
+      "name": "Soft",
+      "kind": "progress",
+      "base": {
+        "--wb-fsb-track": "color-mix(in srgb, var(--wb-sc-buttonBg, var(--wb-color-primary)) 15%, transparent)",
+        "--wb-fsb-fill": "var(--wb-sc-buttonBg, var(--wb-color-primary))",
+        "--wb-fsb-radius": "999px",
+        "--fsp-track": "color-mix(in srgb, var(--wb-sc-buttonBg, var(--wb-color-primary)) 15%, transparent)",
+        "--fsp-fill": "var(--wb-sc-buttonBg, var(--wb-color-primary))"
+      }
+    },
+    {
+      "id": "progress-heading",
+      "name": "Heading",
+      "kind": "progress",
+      "base": {
+        "--wb-fsb-track": "var(--wb-sc-border, #e5e5e5)",
+        "--wb-fsb-fill": "var(--wb-sc-heading, var(--wb-color-heading))",
+        "--wb-fsb-radius": "999px",
+        "--fsp-track": "var(--wb-sc-border, #e5e5e5)",
+        "--fsp-fill": "var(--wb-sc-heading, var(--wb-color-heading))"
+      }
+    },
+    {
+      "id": "progress-square",
+      "name": "Square",
+      "kind": "progress",
+      "base": {
+        "--wb-fsb-track": "var(--wb-sc-border, #e5e5e5)",
+        "--wb-fsb-fill": "var(--wb-sc-buttonBg, #171717)",
+        "--wb-fsb-radius": "0px",
+        "--fsp-track": "var(--wb-sc-border, #e5e5e5)",
+        "--fsp-fill": "var(--wb-sc-buttonBg, #171717)"
+      }
+    },
+    {
+      "id": "countdown-light",
+      "name": "Light",
+      "kind": "countdown",
+      "base": {
+        "--wb-cd-box": "var(--wb-sc-background, var(--wb-color-background))",
+        "--wb-cd-digit": "var(--wb-sc-heading, var(--wb-color-heading))"
+      },
+      "parts": {
+        "box": {
+          "base": {
+            "border": "1px solid var(--wb-sc-border, var(--wb-color-muted))"
+          }
+        }
+      }
+    },
+    {
+      "id": "filter-accent",
+      "name": "Accent",
+      "kind": "filter",
+      "base": {
+        "--wb-filter-accent": "var(--wb-color-primary)"
+      }
+    },
+    {
+      "id": "player-rounded",
+      "name": "Rounded",
+      "kind": "player",
+      "base": {
+        "borderRadius": "12px"
+      }
+    },
+    {
+      "id": "player-framed",
+      "name": "Framed",
+      "kind": "player",
+      "base": {
+        "borderRadius": "8px",
+        "border": "1px solid var(--wb-sc-border, var(--wb-color-muted))"
+      }
+    },
+    {
+      "id": "player-elevated",
+      "name": "Elevated",
+      "kind": "player",
+      "base": {
+        "borderRadius": "12px",
+        "boxShadow": "0 12px 32px rgb(0 0 0 / 0.16)"
+      }
+    },
+    {
+      "id": "player-cinema",
+      "name": "Cinema",
+      "kind": "player",
+      "base": {
+        "borderRadius": "0px",
+        "boxShadow": "0 24px 56px rgb(0 0 0 / 0.28)"
+      }
     }
   ],
   "seededStarters": [
@@ -4937,6 +5425,20 @@ export const STARTER_THEME: StarterTheme = {
     "quantity-default",
     "quantity-pill",
     "quantity-minimal",
-    "quantity-square"
+    "quantity-square",
+    "rating-default",
+    "rating-ink",
+    "rating-soft",
+    "rating-chip",
+    "progress-default",
+    "progress-soft",
+    "progress-heading",
+    "progress-square",
+    "countdown-light",
+    "filter-accent",
+    "player-rounded",
+    "player-framed",
+    "player-elevated",
+    "player-cinema"
   ]
 };

@@ -5079,11 +5079,11 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     PRESET_SATELLITE_SKIN: Record<string, readonly string[]>;
     PART_STRUCTURAL_KEYS: readonly string[];
     PRESET_SKIN_OFFERS: Record<string, ReadonlyArray<{ cssVar: string }>>;
-    satelliteSkinWrites: (host: RawNode, from: unknown, to: unknown, get: (id: string) => RawNode | undefined) => unknown[];
+    satelliteSkinWrites: (host: RawNode, from: unknown, to: unknown, get: (id: string) => RawNode | undefined, edit?: boolean) => unknown[];
     applySkinWritesInPlace: (writes: unknown[], get: (id: string) => RawNode | undefined) => void;
     writePartValue: (preset: unknown, part: string, key: string, value: string, bp: string, state: string) => void;
     createPresetFromNode: (...args: unknown[]) => { id: string };
-    seededHostKeys: (host: { data: { type: string } }) => Array<{ key: string; seeds: Record<string, string>; alias?: string }>;
+    seededHostKeys: (host: { data: { type: string } }) => Array<{ key: string; seeds: Record<string, string | number>; alias?: string; ns?: 'config'; cssVar?: string }>;
   };
   const schemaIdx = (await import(resolve(repo, 'schema/src/index.ts'))) as {
     FORM_BUTTON_PART_TYPES: Record<string, string>;
@@ -5274,8 +5274,9 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     HOST_KEY_GROUPS: Record<string, readonly string[]>;
     ROW_SEEDS: Record<string, ReadonlyArray<Record<string, unknown>>>;
     INHERITED_STYLE_KEYS: ReadonlySet<string>;
+    CONFIG_LOOK_VARS: Record<string, Record<string, { var: string; unit?: string }>>;
   };
-  for (const name of ['PART_HOST_KEYS', 'HOST_KEY_GROUPS', 'ROW_SEEDS'] as const) {
+  for (const name of ['PART_HOST_KEYS', 'HOST_KEY_GROUPS', 'ROW_SEEDS', 'CONFIG_LOOK_VARS'] as const) {
     if (!Object.keys(handover[name] ?? {}).length) {
       console.error(`schema theme.ts ${name} came back empty — is WB_REPO older than web_builder 2cfb280a9?`);
       process.exit(1);
@@ -5422,8 +5423,15 @@ export const RETIRED_LOOKS: {
 } = ${JSON.stringify(retiredLooks, null, 2)};
 
 /** element type -> the host keys its preset family offers that its own meta seeds, with each
- *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. */
-export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string>; alias?: string }>> = ${JSON.stringify(hostSeedKeys, null, 2)};
+ *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. A
+ *  \`ns: 'config'\` entry is a CONFIG_LOOK_VARS key: held when the look holds \`cssVar\`, its
+ *  seed in config units (barRadius 999). */
+export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string | number>; alias?: string; ns?: 'config'; cssVar?: string }>> = ${JSON.stringify(hostSeedKeys, null, 2)};
+
+/** element type -> config key -> the host var its renderers read when the key is ABSENT, and
+ *  what a config number means as CSS (schema CONFIG_LOOK_VARS). A look holding the var paints
+ *  it; the node's own value (#<id>) still wins, so a seed-equal one is handed over. */
+export const CONFIG_LOOK_VARS: Record<string, Record<string, { var: string; unit?: string }>> = ${JSON.stringify(handover.CONFIG_LOOK_VARS, null, 2)};
 
 /** preset kind -> the host keys its Global Styles groups offer (schema PART_HOST_KEYS); a
  *  key here that the element seeds is handed over (editor seededHostKeys). */
@@ -5434,9 +5442,10 @@ export const PART_HOST_KEYS: Record<string, string[]> = ${JSON.stringify(handove
 export const HOST_KEY_GROUPS: Record<string, string[]> = ${JSON.stringify(handover.HOST_KEY_GROUPS)};
 
 /** element type -> values a picker ROW writes over meta.defaults (schema ROW_SEEDS). \`when\`
- *  (base config equality) replaces the meta seed; without it the value is an alias, taken off
- *  but never put back. \`parent\` / \`children\` name the picker shape it counts on. */
-export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; parent?: Record<string, string>; children?: boolean; style: Record<string, string> }>> = ${JSON.stringify(handover.ROW_SEEDS, null, 2)};
+ *  (base config equality) or \`has\` (config keys present, non-empty) replaces the meta seed;
+ *  with neither the value is an alias, taken off but never put back. \`parent\` / \`children\` /
+ *  \`childTypes\` / \`grandchildTypes\` name the picker shape it counts on. */
+export const ROW_SEEDS: Record<string, Array<{ when?: Record<string, string>; has?: string[]; childTypes?: string[]; grandchildTypes?: string[]; parent?: Record<string, string>; children?: boolean; style: Record<string, string> }>> = ${JSON.stringify(handover.ROW_SEEDS, null, 2)};
 
 /** CSS keys a child inherits (schema INHERITED_STYLE_KEYS): a look worn on a host whose direct
  *  children are its own type reaches their text only through these. */
@@ -5540,8 +5549,10 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
     };
     const picker = (row: string, label = row): Tree => pickerMod.getPickerPresets(row, label)[0].build();
     const shapes: Record<string, Tree> = {};
-    const WAVE2 = ['badge', 'card', 'overlay', 'price', 'variants', 'quantity'];
-    const claimers = Object.entries(elementPresetKinds).filter(([, k]) => WAVE2.includes(k)).map(([t]) => t);
+    // Wave 2's six families, and wave 3's: the config-painted ones (rating, progress, and the
+    // countdown / filter colour vars — the CONFIG lane) and the players.
+    const FAMILIES = ['badge', 'card', 'overlay', 'price', 'variants', 'quantity', 'rating', 'progress', 'player', 'countdown', 'filter'];
+    const claimers = Object.entries(elementPresetKinds).filter(([, k]) => FAMILIES.includes(k)).map(([t]) => t);
     for (const t of claimers) shapes[t] = P.PRESET_SATELLITE_SKIN[t] ? picker(t) : bare(t);
     shapes['price-tile'] = picker('pricing-dataset');
     {
@@ -5552,9 +5563,47 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
         process.exit(1);
       }
       shapes['price-product'] = { rootId: prices.id, nodes: Object.fromEntries([prices.id, ...prices.data.nodes].map((id) => [id, card.nodes[id]])) };
-      // The card itself (its flush 0px is an alias row seed); its children are other families.
-      const root = card.nodes[card.rootId];
-      shapes['card-product'] = { rootId: card.rootId, nodes: { [card.rootId]: root } };
+      // The WHOLE card: its row seed is gated on its shape (ROW_SEEDS has emptyStateId,
+      // childTypes, grandchildTypes — a price inside the column), so leaving restores 0px.
+      shapes['card-product'] = card;
+      // The documented degrade: the same card with its empty state deleted is out of the shape.
+      const gone = JSON.parse(JSON.stringify(card)) as Tree;
+      delete (gone.nodes[gone.rootId] as unknown as { config: Record<string, unknown> }).config.emptyStateId;
+      shapes['card-product-no-empty-state'] = gone;
+      // …and with its gallery removed (a direct child type the row names): out of the shape too.
+      const bare2 = JSON.parse(JSON.stringify(card)) as Tree;
+      const top = bare2.nodes[bare2.rootId] as unknown as { data: { nodes: string[] } };
+      const gallery = top.data.nodes.find((id) => (bare2.nodes[id] as unknown as { data: { type: string } }).data.type === 'media-dataset');
+      if (!gallery) {
+        console.error('the Product card no longer holds a media-dataset gallery — re-read ROW_SEEDS dataset-block childTypes');
+        process.exit(1);
+      }
+      top.data.nodes = top.data.nodes.filter((id) => id !== gallery);
+      delete bare2.nodes[gallery];
+      shapes['card-product-no-gallery'] = bare2;
+      // A merchant's hand-built card (editor preset-host-families): a gallery and a column with
+      // a title, the empty state the canvas mounts, and NO price — it keeps the 24/20/16 seed.
+      type Raw = { id: string; data: { parent: string | null; nodes: string[] }; config: Record<string, unknown> };
+      const [box, media, column, title] = ['dataset-block', 'media-dataset', 'flex-block', 'heading'].map((t) => factory.createElement(t) as unknown as Raw);
+      media.data.parent = column.data.parent = box.id;
+      title.data.parent = column.id;
+      box.data.nodes = [media.id, column.id];
+      column.data.nodes = [title.id];
+      box.config = { ...box.config, emptyStateId: 'mounted-empty-state' };
+      shapes['card-handbuilt'] = { rootId: box.id, nodes: Object.fromEntries([box, media, column, title].map((n) => [n.id, n as unknown as RawNode])) };
+    }
+    // CONFIG-lane shapes beyond the bare claimer (editor preset-config-looks): an author star
+    // colour (kept, wins at #<id>), and a narrower author track colour (the base seed becomes
+    // the NULL pin, never '').
+    {
+      const rating = bare('rating-stars');
+      const r = rating.nodes[rating.rootId] as unknown as { config: Record<string, unknown> };
+      r.config = { ...r.config, starColor: '#00aa11' };
+      shapes['rating-author'] = rating;
+      const bar = bare('free-ship-bar');
+      const b = bar.nodes[bar.rootId] as unknown as { responsive?: Record<string, unknown> };
+      b.responsive = { ...b.responsive, mobile: { config: { trackColor: '#00aa11' } } };
+      shapes['free-ship-bar-mobile-author'] = bar;
     }
     // OUTSIDE the picker shape (editor preset-part-families-wave2 BARE): a lone price leaf
     // carrying the very text a picker leaf carries, under something that is not a 'prices'
@@ -5577,22 +5626,35 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
       for (const k of handover.PART_HOST_KEYS[kind] ?? []) base[k] = /color|Color/.test(k) ? '#123456' : k === 'boxShadow' ? '0 1px 2px #123456' : k === 'border' ? '1px solid #123456' : /Radius|padding|margin|Width|Size|Spacing/.test(k) ? '7px' : 'inherit';
       return { id: `${kind}-every`, name: 'Every', kind, base };
     };
-    type Step = { wearer: string; from?: string | Look; to?: string | Look };
+    // `edit`: a Global Styles EDIT of the look the wearer already wears (theme store
+    // handOverWearers: from = before, to = after, absent = deleted); the wearer's stylePreset is
+    // not touched. `set`: author writes applied to the tree before the step (applySkinWritesInPlace).
+    type Step = { wearer: string; from?: string | Look; to?: string | Look; edit?: true; set?: unknown[] };
     const cases: Array<{ name: string; shape: string; steps: Array<Step & { writes: unknown[] }> }> = [];
     const run = (name: string, shape: string, steps: Step[]) => {
       const tree: Tree = JSON.parse(JSON.stringify(shapes[shape]));
       const get = (id: string) => tree.nodes[id];
       const out = steps.map((st) => {
         const node = get(st.wearer)!;
-        const writes = P.satelliteSkinWrites(node, lookOf(st.from), lookOf(st.to), get);
+        if (st.set) P.applySkinWritesInPlace(st.set, get);
+        const writes = P.satelliteSkinWrites(node, lookOf(st.from), lookOf(st.to), get, !!st.edit);
         P.applySkinWritesInPlace(writes, get);
         const sp = ((node as unknown as { specials?: Record<string, unknown> }).specials ??= {});
         const to = lookOf(st.to);
-        if (to) sp.stylePreset = to.id;
+        if (st.edit) {
+          // an edit never changes what the node wears
+        } else if (to) sp.stylePreset = to.id;
         else delete sp.stylePreset;
         // A starter is named by id; any other look (a synthetic or an edited one) rides inline.
         const ref = (l: string | Look | undefined) => (typeof l === 'object' && looks.get(l.id) === l ? l.id : l);
-        return { wearer: st.wearer, ...(st.from ? { from: ref(st.from) } : {}), ...(st.to ? { to: ref(st.to) } : {}), writes };
+        return {
+          wearer: st.wearer,
+          ...(st.from ? { from: ref(st.from) } : {}),
+          ...(st.to ? { to: ref(st.to) } : {}),
+          ...(st.edit ? { edit: true } : {}),
+          ...(st.set ? { set: st.set } : {}),
+          writes,
+        };
       });
       cases.push({ name, shape, steps: out });
     };
@@ -5600,6 +5662,7 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
       Object.values(shapes[shape].nodes).find((n) => (n as unknown as { config?: { kind?: string } }).config?.kind === kind)!.id as unknown as string;
     for (const [shape, tree] of Object.entries(shapes)) {
       const kind = elementPresetKinds[(tree.nodes[tree.rootId] as unknown as { data: { type: string } }).data.type];
+      if (!FAMILIES.includes(kind)) continue;
       const wearers = shape === 'price-tile' || shape === 'price-product' ? [tree.rootId, roleOf(shape, 'price'), roleOf(shape, 'compare_price')] : [tree.rootId];
       for (const look of [...byKind(kind), every(kind)]) {
         for (const w of wearers) run(`${shape} ${w === tree.rootId ? 'root' : (tree.nodes[w] as unknown as { config: { kind: string } }).config.kind} ${look.id}`, shape, [{ wearer: w, to: look }, { wearer: w, from: look }]);
@@ -5627,6 +5690,60 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
         { wearer: leaf, from: large },
         { wearer: shapes['price-tile'].rootId, from: large },
       ]);
+    }
+    // THE EDIT RULE (editor preset-edit-handover): an edit writes only the (key, lane) pairs whose
+    // HELD status it changed — an author value typed back equal to the seed survives an edit of
+    // another key; a delete (to = nothing) puts every seed back; a part edit writes nothing.
+    {
+      const bold = looks.get('price-bold')!;
+      const b30 = { ...bold, base: { ...bold.base, fontSize: '30px' } };
+      const b30c = { ...b30, base: { ...b30.base, color: '#123456' } };
+      const root = shapes['price-tile'].rootId;
+      const leaves = (shapes['price-tile'].nodes[root] as unknown as { data: { nodes: string[] } }).data.nodes;
+      const seed16 = leaves.map((nodeId) => ({ nodeId, bp: 'desktop', key: 'fontSize', value: '16px' }));
+      run('edit: an author 16px typed back survives an edit of another key', 'price-tile', [
+        { wearer: root, to: bold },
+        { wearer: root, from: bold, to: b30, edit: true },
+        { wearer: root, from: b30, to: b30c, edit: true, set: seed16 },
+      ]);
+      run('edit: the same key gained again takes the seed-equal value off', 'price-tile', [
+        { wearer: root, to: bold },
+        { wearer: root, from: bold, to: b30, edit: true },
+        { wearer: root, from: b30, to: bold, edit: true, set: seed16 },
+        { wearer: root, from: bold, to: b30, edit: true },
+      ]);
+      run('delete: a deleted price look puts back every seed it had taken over', 'price-tile', [
+        { wearer: root, to: bold },
+        { wearer: root, from: bold, to: b30, edit: true },
+        { wearer: root, from: b30, edit: true },
+      ]);
+      const elevated = looks.get('countdown-elevated')!;
+      const boxed = { ...elevated, base: { ...elevated.base, '--wb-cd-box': '#ff0000' } };
+      const cd = shapes.countdown.rootId;
+      run('edit config: countdown-elevated gains then loses Box colour', 'countdown', [
+        { wearer: cd, to: elevated },
+        { wearer: cd, from: elevated, to: boxed, edit: true },
+        { wearer: cd, from: boxed, to: elevated, edit: true },
+      ]);
+      run('delete config: a deleted countdown look restores boxColor', 'countdown', [
+        { wearer: cd, to: elevated },
+        { wearer: cd, from: elevated, to: boxed, edit: true },
+        { wearer: cd, from: boxed, edit: true },
+      ]);
+      const pill = looks.get('variants-pill')!;
+      const parts = pill.parts as Record<string, { base: Record<string, string> }>;
+      const coloured = { ...pill, parts: { ...parts, option: { ...parts.option, base: { ...parts.option.base, color: '#123456' } } } };
+      // Worn before the look reached the server (the pick stripped nothing), so the skin still
+      // holds its seed: the part edit writes nothing all the same — a re-pick is the catch-up.
+      run('edit part: a part edit writes nothing on the skin', 'product-variants', [
+        { wearer: shapes['product-variants'].rootId, from: pill, to: coloured, edit: true },
+      ]);
+      const editCases = cases.filter((c) => c.steps.some((st) => st.edit));
+      const survivor = editCases.find((c) => c.name.startsWith('edit: an author'))!.steps[2].writes as Array<{ key: string }>;
+      if (editCases.length < 5 || !survivor.length || survivor.some((w) => w.key === 'fontSize')) {
+        console.error('preset parity: the edit cases no longer show the edit rule (a colour handed over, the author 16px kept) — re-read satelliteSkinWrites edit');
+        process.exit(1);
+      }
     }
     if (cases.length < 60 || !cases.some((c) => c.steps.some((s) => (s.writes as unknown[]).length))) {
       console.error(`preset parity: only ${cases.length} hand-over cases, or none writes anything — re-read the editor hand-over`);
@@ -5727,6 +5844,21 @@ export const STARTER_THEME: StarterTheme = ${JSON.stringify(
         const n = own(x.nodes[x.rootId]);
         n.style.color = '#ff0000';
         ((n.responsive ??= {}).mobile ??= {}).style = { fontSize: '10px', width: '40px' };
+      });
+    }
+    // CONFIG looks (editor preset-config-looks save-as): every held colour moves into its var,
+    // lane by lane; a corner in its unit; a progress colour in BOTH bars' spellings.
+    for (const [type, kind, cfg, mobile] of [
+      ['rating-stars', 'rating', { starColor: '#00aa11' }, { starColor: '#112233' }],
+      ['free-ship-bar', 'progress', { barRadius: 3, trackColor: '#00aa11' }, undefined],
+      ['flash-sale-progress', 'progress', { fillColor: '#cc0000' }, { trackColor: '#eeeeee' }],
+      ['countdown', 'countdown', { boxColor: '#ff0000' }, undefined],
+    ] as const) {
+      const t = bare(type);
+      extract(`${type}: config looks move into the ${kind} vars (preset-config-looks.test.ts)`, kind, t, t.rootId, (x) => {
+        const n = own(x.nodes[x.rootId]);
+        n.config = { ...n.config, ...cfg };
+        if (mobile) ((n.responsive ??= {}).mobile ??= {}).config = { ...mobile };
       });
     }
     // The FORM: its look is its field skin (config knobs → --wb-field-* vars), lifted lane by

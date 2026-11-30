@@ -4,12 +4,21 @@ import { text } from '../mcp/response.js';
 import { ApiError, request } from '../transport/http.js';
 import { siteToken } from './credentialpick.js';
 import { siteFor, type ToolContext } from './context.js';
-import { hostSeedFor, presetFromNode, presetPartProblems, presetSeedProblem, STARTER_THEME, type PresetNode } from '../domains/site/theme.js';
+import {
+  hostSeedFor,
+  presetFromNode,
+  presetPartProblems,
+  presetSeedProblem,
+  satelliteSkinWrites,
+  STARTER_THEME,
+  type PresetNode,
+} from '../domains/site/theme.js';
 import { ELEMENT_PRESETS, ELEMENT_PRESET_KINDS, PRESET_FAMILIES, PRESET_HOST_SEEDS, PRESET_KINDS } from '../catalog/theme.generated.js';
 import { clearThemeCache } from '../domains/site/theme-fetch.js';
 import { setMany, type SetEdit } from '../domains/site/builder.js';
 import type { StarterTheme, StylePreset } from '../catalog/theme-types.js';
 import type { PageSession } from './page.js';
+import { appBlockRoot } from '../core/tree.js';
 
 /** The open page per server (set by registerPageTools): preset_ops from_node and delete read it. */
 export const pageSessions = new WeakMap<ToolContext, PageSession>();
@@ -217,15 +226,24 @@ type Change = { what: string; from: string; to: string };
  * object under a breakpoint name lands on `responsive[bp]`. The starter keeps
  * responsive overrides (heading-3 mobile 24px), so a base-only patch can leave a
  * phone heading LARGER than the desktop one — the breakpoint keys are the fix.
+ * `drop`: a `""` REMOVES the key (a look: the editor's updatePresetStyle / writePartValue
+ * never store one — a look that no longer holds a key gives its wearers the seed back).
  */
 function patchLayers(
   target: { base?: Record<string, string>; responsive?: Record<string, Record<string, string>> },
   patch: LayerPatch,
   label: string,
   changes: Change[],
+  drop = false,
 ): void {
   const put = (slot: Record<string, string>, prop: string, value: string, what: string) => {
     const before = slot[prop] ?? '(unset)';
+    if (drop && value === '') {
+      if (!Object.hasOwn(slot, prop)) return;
+      changes.push({ what, from: before, to: '(unset)' });
+      delete slot[prop];
+      return;
+    }
     if (before === value) return;
     changes.push({ what, from: before, to: value });
     slot[prop] = value;
@@ -255,7 +273,7 @@ const FAMILIES_NOTE =
   'an unknown part, state or denied key is refused. preset_ops [{op:"delete",id} | {op:"rename",id,name} | ' +
   '{op:"draft",id,draft} | {op:"move",id,before|after} | {op:"duplicate",id,new_id,name} | ' +
   '{op:"from_node",node_id,id,name}] run in order; from_node saves a node of the OPEN page as a look of ' +
-  'its family (its style, hover and satellite skin move into the look; the node then wears it). The ' +
+  'its family (its style, config colours, hover and satellite skin move into the look; the node then wears it). The ' +
   'server adds missing starter looks to every theme it reads, so every family is here. Wear a new look ' +
   '(sb_set stylePreset) only after it saved.';
 const KEBAB = /^[a-z0-9][a-z0-9-]*$/;
@@ -356,9 +374,9 @@ function applyPresetOps(
           (wearers === null
             ? 'no page of this site is open, so who wears it was not checked'
             : wearers.length
-              ? `worn on the open page by ${wearers.join(', ')}`
+              ? `worn on the open page by ${wearers.join(', ')}, whose seeds go back in this call`
               : 'nothing on the open page wears it') +
-          ' — a node wearing it, on any page, falls back to its own values (sb_set stylePreset "" or another look puts back seeds it handed over)' +
+          ' — a wearer on another page keeps the id and paints its own values (sb_set stylePreset "" there puts its seeds back)' +
           (Object.values(ELEMENT_PRESETS).includes(p.id)
             ? `; every new ${Object.entries(ELEMENT_PRESETS).filter(([, v]) => v === p.id).map(([t]) => t).join(', ')} wears it by default and draws unstyled without it`
             : ''),
@@ -390,6 +408,58 @@ function applyPresetOps(
     }
   });
   return edits;
+}
+
+/**
+ * A LOOK EDIT REACHES THE OPEN PAGE'S WEARERS (editor theme store handOverWearers). The
+ * hand-over runs when a look is worn, so a key a look GAINS later would stay dead on every
+ * wearer whose own seed-equal value outranks it, and a key it LOSES would leave nothing
+ * painting. For every look this call changed or deleted, each node of the open page wearing it
+ * re-runs the hand-over as an EDIT (satelliteSkinWrites `edit`: only the (key, lane) pairs
+ * whose held status changed; nothing on part skins; a delete puts every seed back). Only looks
+ * the read theme held (the editor's isPresetPersisted gate); other pages are not touched.
+ * A write landing INSIDE an app block (its root stays writable) is skipped, as the editor's
+ * node store skips a sealed interior: the block follows its app, and the theme edit still lands.
+ * Those wearers are named in `sealed`.
+ */
+function handOverWearers(
+  before: StylePreset[],
+  after: StylePreset[],
+  doc: ReturnType<PageSession['current']> | undefined,
+): { edits: SetEdit[]; handed: Record<string, string[]>; sealed: Record<string, string[]> } {
+  const edits: SetEdit[] = [];
+  const handed: Record<string, string[]> = {};
+  const sealed: Record<string, string[]> = {};
+  if (!doc) return { edits, handed, sealed };
+  const inside = (id: string) => {
+    const root = appBlockRoot(doc.doc, id);
+    return !!root && root !== id;
+  };
+  const get = (id: string) => doc.doc.nodes[id] as unknown as PresetNode | undefined;
+  for (const prev of before) {
+    const now = after.find((p) => p.id === prev.id);
+    if (now && JSON.stringify(now) === JSON.stringify(prev)) continue;
+    for (const raw of Object.values(doc.doc.nodes)) {
+      const n = raw as unknown as PresetNode;
+      if (n.specials?.stylePreset !== prev.id) continue;
+      const all = satelliteSkinWrites(n, prev, now, get, true).writes;
+      const writes = all.filter((w) => !inside(w.id));
+      if (writes.length < all.length) (sealed[prev.id] ??= []).push(n.id);
+      if (!writes.length) continue;
+      (handed[prev.id] ??= []).push(n.id);
+      for (const w of writes) {
+        edits.push({
+          id: w.id,
+          namespace: w.namespace,
+          keys: w.value !== undefined ? { [w.key]: w.value } : {},
+          ...(w.value === undefined ? { unset: [w.key] } : {}),
+          ...(w.bp === 'desktop' ? { base: true } : { breakpoint: w.bp }),
+          ...(w.state ? { state: w.state } : {}),
+        });
+      }
+    }
+  }
+  return { edits, handed, sealed };
 }
 
 const px = (v: string | undefined): number | null => (v && /^\d+(\.\d+)?px$/.test(v) ? parseFloat(v) : null);
@@ -527,6 +597,8 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         }
       }
 
+      // The looks as read: what a wearer on the open page was handed over against (handOverWearers).
+      const presetsBefore = structuredClone(theme.presets ?? []);
       const presetIds = new Set((theme.presets ?? []).map((p) => p.id));
       const badPresets = Object.keys(presets ?? {}).filter((id) => !presetIds.has(id));
       if (badPresets.length) {
@@ -547,7 +619,7 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
             typeof v === 'string' ? seeded('desktop', k, v) : Object.fromEntries(Object.entries(v).map(([pk, pv]) => [pk, seeded(k, pk, pv)])),
           ]),
         );
-        patchLayers(target, reset, `presets.${id}`, changes);
+        patchLayers(target, reset, `presets.${id}`, changes, true);
       }
 
       // CREATE + PART PATCH. The platform saves an unknown part or a denied key
@@ -618,13 +690,15 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
           const style = raw as { base?: Record<string, string>; responsive?: Record<string, Record<string, string>>; states?: Record<string, Record<string, string>> };
           const slot = ((target.parts ??= {})[part] ??= { base: {} });
           const label = `presets.${id}.parts.${part}`;
-          patchLayers(slot, { ...(style.base ?? {}), ...(style.responsive ?? {}) }, label, changes);
+          patchLayers(slot, { ...(style.base ?? {}), ...(style.responsive ?? {}) }, label, changes, true);
           for (const [st, decls] of Object.entries(style.states ?? {})) {
             const lane = ((slot.states ??= {})[st as 'hover' | 'active'] ??= {});
             for (const [k, v] of Object.entries(decls ?? {})) {
+              if (v === '' && !Object.hasOwn(lane, k)) continue;
               if (lane[k] === v) continue;
-              changes.push({ what: `${label}.states.${st}.${k}`, from: lane[k] ?? '(unset)', to: v });
-              lane[k] = v;
+              changes.push({ what: `${label}.states.${st}.${k}`, from: lane[k] ?? '(unset)', to: v === '' ? '(unset)' : v });
+              if (v === '') delete lane[k];
+              else lane[k] = v;
             }
           }
         }
@@ -637,12 +711,31 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
       if (problems.length) {
         throw new Error(`sbuilder: refused, nothing was written — ${problems.join('; ')}.`);
       }
+      // The open page's wearers of every look this call changed or deleted (one save with the
+      // from_node writes).
+      let open: ReturnType<PageSession['current']> | undefined;
+      try {
+        if (session && session.site() === site_id) open = session.current();
+      } catch {
+        // No page open: nothing on a page is handed over.
+      }
+      const handover = handOverWearers(presetsBefore, theme.presets ?? [], open);
+      edits.push(...handover.edits);
       // A from_node's node writes are built (and guarded) BEFORE the theme is sent, so a
       // refusal there leaves the site exactly as it was; they land after the theme saves.
       const nodePatches = edits.length ? setMany(session!.current(), edits).patches : null;
       const ops = {
         ...(opNotes.length ? { notes: opNotes } : {}),
         ...(edits.length ? { node_writes: edits.length } : {}),
+        ...(Object.keys(handover.handed).length ? { handed_over: handover.handed } : {}),
+        ...(Object.keys(handover.sealed).length
+          ? {
+              not_handed_over: handover.sealed,
+              ...(ctx.notices.once('theme_sealed', 'x')
+                ? { sealed_note: "not_handed_over: inside an app block — the block's interior follows its app, so these keep their own values." }
+                : {}),
+            }
+          : {}),
       };
 
       // A FAMILY ON A TEXT STYLE REACHES NOTHING A PRESET PINS. A site theme saved
@@ -730,7 +823,39 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         try {
           await session!.applyAndSave(nodePatches);
         } catch (e) {
-          throw new Error(`sbuilder: the theme WAS saved (the new look exists); the node was not moved onto it: ${(e as Error).message.replace(/^sbuilder: /, '')}`);
+          const why = (e as Error).message.replace(/^sbuilder: /, '');
+          const moved = edits.length > handover.edits.length;
+          const live = new Set((theme.presets ?? []).map((p) => p.id));
+          const handed = Object.entries(handover.handed);
+          const edited = handed.filter(([look]) => live.has(look));
+          const deleted = handed.filter(([look]) => !live.has(look));
+          // A deleted look cannot be worn again: name the seed values its wearers were to get back.
+          const seedsOf = (ids: string[]) =>
+            handover.edits
+              .filter((e) => ids.includes(e.id) && Object.keys(e.keys).length)
+              .flatMap((e) => Object.entries(e.keys).map(([k, v]) => `${e.id} ${e.namespace}.${k}=${JSON.stringify(v)}${e.base ? '' : ` (${e.breakpoint ?? 'desktop'})`}`));
+          throw new Error(
+            'sbuilder: the theme WAS saved; the page save failed, so ' +
+              [
+                ...(moved ? ['the from_node node was not moved onto its new look'] : []),
+                ...(edited.length
+                  ? [
+                      'these wearers were NOT handed over: ' +
+                        edited.map(([look, ids]) => `${ids.join(', ')} (${look})`).join('; ') +
+                        ' — sb_set stylePreset <that look> on each again (a re-pick hands over again)',
+                    ]
+                  : []),
+                ...(deleted.length
+                  ? [
+                      'these wearers of a DELETED look did not get their seeds back: ' +
+                        deleted.map(([look, ids]) => `${ids.join(', ')} (${look})`).join('; ') +
+                        ' — pick another look of the family with sb_set stylePreset, or write the element defaults back with sb_set: ' +
+                        deleted.flatMap(([, ids]) => seedsOf(ids)).join(', '),
+                    ]
+                  : []),
+              ].join('; and ') +
+              `: ${why}`,
+          );
         }
       }
       try {
