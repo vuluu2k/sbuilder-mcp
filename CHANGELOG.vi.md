@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.124.0] - 2026-11-30
+
+### Added
+- `sb_set` với `stylePreset` nay áp dụng look cho sao đánh giá, thanh tiến trình, đồng hồ đếm ngược, bộ lọc và trình phát video, cũng như lớp phủ menu drawer.
+- `sb_theme` `preset_ops` với `from_node` nay ghi lại các look cấu hình của một node, và chuỗi rỗng trong `presets` hoặc `preset_parts` sẽ xóa một khóa.
+
+### Changed
+- `sb_theme` nay bàn giao thay đổi hoặc xóa look cho các node đang dùng trên trang đang mở, lưu trang một lần sau khi ghi theme, mặc định `dry_run`, và các node nằm trong app block được liệt kê trong `not_handed_over`.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder, bổ sung các họ look mới vào các bảng preset của theme.
+
 ## [0.123.0] - 2026-11-30
 
 ### Added

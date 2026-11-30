@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.124.0] - 2026-11-30
+
+### Added
+- `sb_set` with `stylePreset` now applies looks to stars, progress bars, countdowns, filters and video players, and to the menu drawer overlay.
+- `sb_theme` `preset_ops` with `from_node` now captures a node's config looks, and an empty string in `presets` or `preset_parts` removes a key.
+
+### Changed
+- `sb_theme` now hands a look patch or delete over to the wearers on the open page, saving the page once after the theme write, with `dry_run` on by default and wearers inside app blocks listed as `not_handed_over`.
+- The bundled platform catalog is regenerated from web_builder, adding the new look families to the theme preset tables.
+
 ## [0.123.0] - 2026-11-30
 
 ### Added
