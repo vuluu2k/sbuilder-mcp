@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.121.1] - 2026-11-30
+
+### Added
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.382, nên `sb_api_find` ghi rõ trường request `readData` trên cả hai route của assistant (cuộc hội thoại đã đọc dữ liệu cửa hàng: không có `read_url`).
+
 ## [0.121.0] - 2026-11-30
 
 ### Added
