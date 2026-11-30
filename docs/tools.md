@@ -723,13 +723,45 @@ the editor does, in the same save. These values would hide it, so they are clear
 - a form's skin values equal to the fallback (base and every breakpoint), when the form wore
   no look before;
 - a form's own button values equal to the button seed (same document only);
-- a tab, accordion or menu skin's seed-equal values for the keys the part offers.
+- a tab, accordion or menu skin's seed-equal values for the keys the part offers;
+- a menu's own `gap` (seeded 16px, 8px on mobile), on each layer where the preset itself
+  holds a `gap`. A layer the preset says nothing about keeps the node's gap, so a menu preset
+  created without a gap leaves the menu's 16px and 8px in place;
+- values the retired Form look and Menu look cards wrote: a form's skin values, its choice,
+  time-slot and payment controls, its buttons' style and hover, and a menu link skin's rest,
+  hover and active values, and a menu's base `gap` while its link skin still wears that same
+  look. Only the base layer is read this way. A value you set by hand to exactly a retired
+  look's value is cleared too.
 
-The seed values are cleared **only when the site's stored theme (GET theme) holds the
-preset**. A preset the server does not hold yet is worn in name only: nothing paints and
-`preset_apply` says so. Create the preset first, then set it again. `preset_apply` also lists
-the skin keys that keep an author value and still outrank the part. Values left by a retired
-Form look or Menu look card are not cleared; unset them by hand.
+The seed and retired-look values are cleared **only when the site's stored theme (GET theme)
+holds the preset**. A preset the server does not hold yet is worn in name only: nothing paints
+and `preset_apply` says so. Create the preset first, then set it again. `preset_apply` also
+lists the skin keys that keep an author value and still outrank the part.
+
+**Leaving a look** is `sb_set` with `unset:["stylePreset"]` (or `stylePreset:""`). The same
+save puts the seeds back, so the node is not left undressed:
+
+- each button of the form gets every seed value its base layer lacks;
+- a tab, accordion or menu skin gets its seed back in each layer that lacks it (base, a
+  breakpoint, hover, active), when the look it leaves had that part;
+- a menu gets its seed `gap` back on each layer where the look it leaves held one.
+
+Only missing values are written: every seed key a button lacks on its base layer, an empty
+`""` pin included, and each skin or gap layer that holds nothing. A retired look's value does
+not come back,
+and neither does a fallback-equal form skin value that was cleared when the form first wore a
+look. The seeds also go back when a node is set to a preset the stored theme does not hold,
+because the published page shows no look there. `preset_apply.restored` counts these writes
+and `cleared` counts the removals. A dry run lists every one of them in `patches`.
+
+When the theme cannot be read, leaving a look still puts the button seeds back, but a skin's
+seeds are not put back unless the look is a starter, and `preset_apply` says so. A preset of
+another family (a `tab` look on a form) is refused and nothing is written.
+
+**A menu look carries the gap.** `sb_theme create_presets` gives a new `menu` preset both gap
+layers (`base.gap` 16px and `responsive.mobile.gap` 8px) when the call leaves them out, as the
+editor's Add does. Clearing either one through `presets` (`gap:""`) writes that seed back
+instead of an empty value.
 
 **Form look inheritance.** A form PLACEMENT on a page (a `form` node with `formId`) normally
 carries **no** `stylePreset`. It follows the look set on the form document's root, and

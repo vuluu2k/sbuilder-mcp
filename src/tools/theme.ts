@@ -4,8 +4,8 @@ import { text } from '../mcp/response.js';
 import { ApiError, request } from '../transport/http.js';
 import { siteToken } from './credentialpick.js';
 import { siteFor, type ToolContext } from './context.js';
-import { presetPartProblems, presetSeedProblem, STARTER_THEME } from '../domains/site/theme.js';
-import { PRESET_KINDS } from '../catalog/theme.generated.js';
+import { hostSeedFor, presetPartProblems, presetSeedProblem, STARTER_THEME } from '../domains/site/theme.js';
+import { PRESET_HOST_SEEDS, PRESET_KINDS } from '../catalog/theme.generated.js';
 import { clearThemeCache } from '../domains/site/theme-fetch.js';
 import type { StarterTheme, StylePreset } from '../catalog/theme-types.js';
 
@@ -378,7 +378,18 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
         );
       }
       for (const [id, decls] of Object.entries(presets ?? {})) {
-        patchLayers(theme.presets.find((p) => p.id === id)!, decls, `presets.${id}`, changes);
+        // CLEARING a key the family's HOST seeds (the menu's gap) resets the lane to the seed
+        // (editor updatePresetStyle): the key stays present, which is what makes a wearer hand
+        // its own seed over, and '' is never stored.
+        const target = theme.presets.find((p) => p.id === id)!;
+        const seeded = (bp: string, k: string, v: string) => (v === '' ? (hostSeedFor(target.kind, bp, k) ?? v) : v);
+        const reset = Object.fromEntries(
+          Object.entries(decls).map(([k, v]) => [
+            k,
+            typeof v === 'string' ? seeded('desktop', k, v) : Object.fromEntries(Object.entries(v).map(([pk, pv]) => [pk, seeded(k, pk, pv)])),
+          ]),
+        );
+        patchLayers(target, reset, `presets.${id}`, changes);
       }
 
       // CREATE + PART PATCH. The platform saves an unknown part or a denied key
@@ -428,6 +439,15 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
           ...(c.parts ? { parts: c.parts as StylePreset['parts'] } : {}),
           ...(c.seed ? { seed: c.seed } : {}),
         };
+        // The HOST seed every preset of the family carries (schema hostSeedLanes; the editor's
+        // Add): a lane the caller left out, or sent empty, starts from the seed, so a wearer
+        // hands its own over and keeps the paint.
+        const host = PRESET_HOST_SEEDS[p.kind];
+        for (const [k, v] of Object.entries(host?.base ?? {})) if (!p.base[k]) p.base[k] = v;
+        for (const [bp, lane] of Object.entries(host?.responsive ?? {})) {
+          const slot = ((p.responsive ??= {})[bp] ??= {});
+          for (const [k, v] of Object.entries(lane)) if (!slot[k]) slot[k] = v;
+        }
         theme.presets.push(p);
         presetIds.add(c.id);
         changes.push({ what: `presets.${c.id}`, from: '(new)', to: `${c.kind} "${c.name}"` });

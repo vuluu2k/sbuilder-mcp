@@ -1949,8 +1949,15 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       // presetApplyPlan, ported from editor/src/theme/preset.ts), so an
       // MCP-set preset paints instead of being shadowed by fallback/seed values
       // the node already carries. Gated on the STORED theme holding the id (O35).
-      const presetApply: Array<{ id: string; preset: string; cleared: number; notes: string[] }> = [];
-      const looks = batch.filter((e) => e.namespace === 'specials' && typeof e.keys.stylePreset === 'string');
+      // LEAVING one (stylePreset '' or unset) is the editor's clearPreset: the seeds go back.
+      const presetApply: Array<{ id: string; preset: string; cleared: number; restored?: number; notes: string[] }> = [];
+      const lookOf = (e: SetEdit) =>
+        typeof e.keys.stylePreset === 'string'
+          ? e.keys.stylePreset
+          : e.keys.stylePreset === null || e.unset?.includes('stylePreset')
+            ? '' // null is stored as null and reads as wearing nothing: a clear, like '' and unset
+            : null;
+      const looks = batch.filter((e) => e.namespace === 'specials' && lookOf(e) !== null);
       if (looks.length) {
         const st = await siteTheme(ctx, session.site());
         // A site with NO theme row is served the starter theme, and the editor counts it
@@ -1977,7 +1984,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         for (const e of looks) {
           const n = get(e.id);
           if (!n) continue;
-          const plan = presetApplyPlan(n, e.keys.stylePreset as string, held, get);
+          const plan = presetApplyPlan(n, lookOf(e)!, held, get);
+          if (plan.refused) throw new Error(`sbuilder: refused, nothing was written — ${plan.refused}.`);
           const kept = plan.writes.filter((w) => claimed(w));
           plan.writes = plan.writes.filter((w) => !claimed(w));
           for (const w of kept) plan.notes.push(`kept ${w.id} ${w.namespace}.${w.key} on ${slotOfStrip(w)} because this call writes it`);
@@ -1992,7 +2000,14 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             });
           }
           if (plan.writes.length || plan.notes.length) {
-            presetApply.push({ id: e.id, preset: e.keys.stylePreset as string, cleared: plan.writes.length, notes: plan.notes });
+            const restored = plan.writes.filter((w) => w.rule === 'seed_restore').length;
+            presetApply.push({
+              id: e.id,
+              preset: lookOf(e)!,
+              cleared: plan.writes.length - restored,
+              ...(restored ? { restored } : {}),
+              notes: plan.notes,
+            });
           }
         }
       }

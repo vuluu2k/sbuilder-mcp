@@ -5076,10 +5076,107 @@ export const TRANSLATABLE_ENTITY_FIELDS: Record<
     PRESET_AWARE_SKIN: Record<string, Array<{ key: string; unit: string; fallback?: string }>>;
     FORM_BUTTON_SEEDS: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }>;
     FORM_FIELD_SKIN_TYPES: ReadonlySet<string>;
+    seededHostKeys: (host: { data: { type: string } }) => Array<{ key: string; seeds: Record<string, string> }>;
   };
   const schemaIdx = (await import(resolve(repo, 'schema/src/index.ts'))) as {
     FORM_BUTTON_PART_TYPES: Record<string, string>;
+    FORM_LOOKS: ReadonlyArray<{
+      values: Record<string, unknown>;
+      button?: { style?: Record<string, unknown>; hover?: Record<string, unknown> };
+    }>;
+    MENU_LOOKS: ReadonlyArray<{ id: string; gap: string; item: Record<'default' | 'hover' | 'active', Record<string, unknown> | undefined> }>;
+    MENU_GAP_FALLBACK: string;
+    menuItemStyleKeysFor: (bucket: 'default' | 'hover' | 'active') => string[];
+    hostSeedLanes: (kind: string) => { base: Record<string, string>; responsive: Record<string, Record<string, string>> };
+    FORM_LOOK_KNOBS: ReadonlyArray<{ key: string }>;
+    FORM_CONTROL_TYPES: readonly string[];
+    controlValuesFor: (look: unknown, type: string) => Record<string, unknown>;
+    controlKnobKeysFor: (type: string) => string[];
   };
+  // RETIRED LOOK VALUES (editor preset.ts O31): key -> every value a retired Form look /
+  // Menu look card wrote there. The editor's RETIRED_* tables are module-private, so they
+  // are re-derived here by the same fold (retiredTable) from the same exported look data.
+  const retiredTable = (rows: ReadonlyArray<Record<string, unknown> | undefined>, only?: readonly string[]) => {
+    const out: Record<string, unknown[]> = {};
+    for (const row of rows) {
+      for (const [k, v] of Object.entries(row ?? {})) {
+        if (only && !only.includes(k)) continue;
+        if (!(out[k] ??= []).includes(v)) out[k].push(v);
+      }
+    }
+    return out;
+  };
+  // The one thing NOT derivable: which satellite type the menu looks dressed. Pinned to the
+  // editor's own literal, so a second entry there fails this run instead of going unported.
+  const retiredSkinTypes = [
+    ...(readFileSync(resolve(repo, 'editor/src/theme/preset.ts'), 'utf8')
+      .match(/const RETIRED_SKIN\b[\s\S]*?\n\};/)?.[0]
+      .matchAll(/^  '([\w-]+)':/gm) ?? []),
+  ].map((m) => m[1]);
+  if (retiredSkinTypes.join() !== 'menu-item') {
+    console.error(`editor RETIRED_SKIN is no longer exactly { 'menu-item' } (${retiredSkinTypes.join() || 'not found'}) — port the new entry`);
+    process.exit(1);
+  }
+  // And the SET of retired tables: a new `const RETIRED_…` in the editor is a strip this
+  // server does not have, so it fails here instead of shipping unported.
+  const retiredNames = [...readFileSync(resolve(repo, 'editor/src/theme/preset.ts'), 'utf8').matchAll(/^(?:export )?const (RETIRED_\w+)/gm)]
+    .map((m) => m[1])
+    .sort()
+    .join();
+  if (retiredNames !== 'RETIRED_BUTTON_HOVER,RETIRED_BUTTON_STYLE,RETIRED_CONTROL,RETIRED_FORM_KNOBS,RETIRED_HOST,RETIRED_SKIN') {
+    console.error(`editor preset.ts retired tables changed (${retiredNames}) — port the new one into RETIRED_LOOKS`);
+    process.exit(1);
+  }
+  const retiredLooks = {
+    formKnobs: retiredTable(schemaIdx.FORM_LOOKS.map((l) => l.values), schemaIdx.FORM_LOOK_KNOBS.map((k) => k.key)),
+    buttonStyle: retiredTable(schemaIdx.FORM_LOOKS.map((l) => l.button?.style)),
+    buttonHover: retiredTable(schemaIdx.FORM_LOOKS.map((l) => l.button?.hover)),
+    control: Object.fromEntries(
+      schemaIdx.FORM_CONTROL_TYPES.map((t) => [
+        t,
+        retiredTable(schemaIdx.FORM_LOOKS.map((l) => schemaIdx.controlValuesFor(l, t)), schemaIdx.controlKnobKeysFor(t)),
+      ]),
+    ),
+    skin: {
+      'menu-item': Object.fromEntries(
+        (['default', 'hover', 'active'] as const).map((st) => [st, retiredTable(schemaIdx.MENU_LOOKS.map((l) => l.item[st]))]),
+      ),
+    },
+    // Editor RETIRED_HOST: the retired look rows' value of a HOST key (the menu's gap). It
+    // counts only while the link skin still wears that look, hence the rows themselves.
+    host: { menu: retiredTable(schemaIdx.MENU_LOOKS.map((l) => ({ gap: l.gap }))) },
+    menuLooks: {
+      gapFallback: schemaIdx.MENU_GAP_FALLBACK,
+      keys: Object.fromEntries((['default', 'hover', 'active'] as const).map((st) => [st, schemaIdx.menuItemStyleKeysFor(st)])),
+      looks: schemaIdx.MENU_LOOKS.map((l) => ({ id: l.id, gap: l.gap, item: l.item })),
+    },
+  };
+  if (!/const RETIRED_HOST\b[^=]*= \{\n  menu: retiredTable\(MENU_LOOKS\.map\(\(l\) => \(\{ gap: l\.gap \}\)\)\),\n\};/.test(
+    readFileSync(resolve(repo, 'editor/src/theme/preset.ts'), 'utf8'),
+  )) {
+    console.error('editor RETIRED_HOST is no longer exactly { menu: gap } — port the new entry');
+    process.exit(1);
+  }
+  // HOST SEEDS (editor seededHostKeys / schema hostSeedLanes): a host key its preset family
+  // offers AND its own meta seeds (the menu's gap), per element type and per preset kind.
+  const hostSeedKeys = Object.fromEntries(
+    Object.keys(registry.ELEMENTS)
+      .map((type) => [type, editorPreset.seededHostKeys({ data: { type } })] as const)
+      .filter(([, keys]) => keys.length),
+  );
+  const presetHostSeeds = Object.fromEntries(
+    [...themeMod.PRESET_KINDS]
+      .map((kind) => [kind, schemaIdx.hostSeedLanes(kind)] as const)
+      .filter(([, l]) => Object.keys(l.base).length || Object.keys(l.responsive).length),
+  );
+  if (!hostSeedKeys.menu || !presetHostSeeds.menu) {
+    console.error('the menu host seed came back empty — is WB_REPO stale?');
+    process.exit(1);
+  }
+  if (!Object.keys(retiredLooks.formKnobs).length || !Object.keys(retiredLooks.skin['menu-item'].default).length) {
+    console.error('RETIRED_LOOKS came back empty — is WB_REPO stale?');
+    process.exit(1);
+  }
   const presetPartTable = Object.fromEntries(
     Object.entries(partsMod.PRESET_PARTS).map(([kind, parts]) => [
       kind,
@@ -5207,6 +5304,32 @@ export const PRESET_FALLBACK_KNOBS: Record<string, Array<{ key: string; unit: st
 
 /** The form's button parts: node type per part and each part's seed (editor FORM_BUTTON_SEEDS). */
 export const FORM_BUTTON_PARTS: { types: Record<string, string>; seeds: Record<string, { style: Record<string, string>; hover: Record<string, unknown> }> } = ${JSON.stringify(formButtons, null, 2)};
+
+/** Values the RETIRED Form look / Menu look cards wrote onto nodes (editor preset.ts O31,
+ *  schema FORM_LOOKS / MENU_LOOKS): key -> values. A base-lane value equal to one is the
+ *  look's, not the author's. \`skin\` is satellite type -> state -> key -> values. */
+type RetiredTable = Record<string, Array<string | number>>;
+export const RETIRED_LOOKS: {
+  formKnobs: RetiredTable;
+  buttonStyle: RetiredTable;
+  buttonHover: RetiredTable;
+  control: Record<string, RetiredTable>;
+  skin: Record<string, Record<'default' | 'hover' | 'active', RetiredTable>>;
+  /** preset kind -> host key -> values (the menu's gap); menuLooks is what recognises the wearer. */
+  host: Record<string, RetiredTable>;
+  menuLooks: {
+    gapFallback: string;
+    keys: Record<'default' | 'hover' | 'active', string[]>;
+    looks: Array<{ id: string; gap: string; item: { default: Record<string, string>; hover: Record<string, string>; active?: Record<string, string> } }>;
+  };
+} = ${JSON.stringify(retiredLooks, null, 2)};
+
+/** element type -> the host keys its preset family offers that its own meta seeds, with each
+ *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. */
+export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string> }>> = ${JSON.stringify(hostSeedKeys, null, 2)};
+
+/** preset kind -> the host seed every preset of the kind carries (schema hostSeedLanes). */
+export const PRESET_HOST_SEEDS: Record<string, { base: Record<string, string>; responsive: Record<string, Record<string, string>> }> = ${JSON.stringify(presetHostSeeds, null, 2)};
 
 /**
  * The STARTER theme — what a site that has never customised its theme resolves

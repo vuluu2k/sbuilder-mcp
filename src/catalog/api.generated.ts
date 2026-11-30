@@ -32374,7 +32374,12 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "appliesTo": {
         "description": "AppliesTo scopes the discount: the whole \"order\", specific \"products\", or\nspecific \"categories\". TargetIDs holds the product/category ids for the\nlatter two; it is cleared for \"order\".",
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "order",
+          "products",
+          "categories"
+        ]
       },
       "code": {
         "type": "string"
@@ -32394,7 +32399,11 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "method": {
         "description": "Method decides how the discount is applied: \"code\" (customer enters a code)\nor \"automatic\" (applied at checkout with no code). Automatic discounts may\nhave a blank Code.",
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "code",
+          "automatic"
+        ]
       },
       "minOrderCents": {
         "type": "integer"
@@ -32420,7 +32429,12 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "type": {
         "description": "DiscountPercentage | DiscountFixed | DiscountFreeShipping",
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "percentage",
+          "fixed",
+          "free_shipping"
+        ]
       },
       "updatedAt": {
         "type": "string"

@@ -667,6 +667,467 @@ export const FORM_BUTTON_PARTS: { types: Record<string, string>; seeds: Record<s
   }
 };
 
+/** Values the RETIRED Form look / Menu look cards wrote onto nodes (editor preset.ts O31,
+ *  schema FORM_LOOKS / MENU_LOOKS): key -> values. A base-lane value equal to one is the
+ *  look's, not the author's. `skin` is satellite type -> state -> key -> values. */
+type RetiredTable = Record<string, Array<string | number>>;
+export const RETIRED_LOOKS: {
+  formKnobs: RetiredTable;
+  buttonStyle: RetiredTable;
+  buttonHover: RetiredTable;
+  control: Record<string, RetiredTable>;
+  skin: Record<string, Record<'default' | 'hover' | 'active', RetiredTable>>;
+  /** preset kind -> host key -> values (the menu's gap); menuLooks is what recognises the wearer. */
+  host: Record<string, RetiredTable>;
+  menuLooks: {
+    gapFallback: string;
+    keys: Record<'default' | 'hover' | 'active', string[]>;
+    looks: Array<{ id: string; gap: string; item: { default: Record<string, string>; hover: Record<string, string>; active?: Record<string, string> } }>;
+  };
+} = {
+  "formKnobs": {
+    "fieldBg": [
+      "#ffffff",
+      "#f5f5f5",
+      "#171717"
+    ],
+    "fieldBorderColor": [
+      "#171717",
+      "#f5f5f5",
+      "#d4d4d4",
+      "#e5e5e5"
+    ],
+    "fieldBorderWidth": [
+      2,
+      1
+    ],
+    "fieldRadius": [
+      8,
+      10,
+      999,
+      4
+    ],
+    "fieldPadY": [
+      10,
+      12,
+      8
+    ],
+    "fieldPadX": [
+      12,
+      14,
+      16,
+      10
+    ],
+    "fieldLabelColor": [
+      "#171717",
+      "#262626",
+      "#525252"
+    ],
+    "fieldLabelSize": [
+      13,
+      12
+    ],
+    "fieldLabelWeight": [
+      500,
+      600
+    ],
+    "fieldHintColor": [
+      "#737373"
+    ],
+    "fieldHintSize": [
+      12
+    ],
+    "fieldPlaceholderColor": [
+      "#a3a3a3",
+      "#8a8a8a"
+    ],
+    "fieldFocusColor": [
+      "#171717"
+    ],
+    "fieldStackGap": [
+      6,
+      4
+    ],
+    "fieldTextColor": [
+      "#171717",
+      "#ffffff"
+    ],
+    "fieldHintOpacity": [
+      100
+    ]
+  },
+  "buttonStyle": {
+    "backgroundColor": [
+      "#171717",
+      "#ffffff"
+    ],
+    "color": [
+      "#ffffff",
+      "#171717"
+    ],
+    "borderRadius": [
+      "8px",
+      "10px",
+      "999px",
+      "4px"
+    ],
+    "borderWidth": [
+      "2px",
+      "1px"
+    ],
+    "borderStyle": [
+      "solid"
+    ],
+    "borderColor": [
+      "#171717",
+      "#ffffff"
+    ],
+    "padding": [
+      "10px 16px",
+      "12px 14px",
+      "8px 10px"
+    ]
+  },
+  "buttonHover": {
+    "backgroundColor": [
+      "#333333",
+      "#e5e5e5"
+    ],
+    "borderColor": [
+      "#333333",
+      "#e5e5e5"
+    ]
+  },
+  "control": {
+    "form-radio": {
+      "choiceBorderColor": [
+        "#171717",
+        "#d4d4d4",
+        "#e5e5e5"
+      ],
+      "choiceBorderWidth": [
+        2,
+        1
+      ],
+      "choiceAccent": [
+        "#171717"
+      ]
+    },
+    "form-checkbox": {
+      "choiceBorderColor": [
+        "#171717",
+        "#d4d4d4",
+        "#e5e5e5"
+      ],
+      "choiceBorderWidth": [
+        2,
+        1
+      ],
+      "choiceAccent": [
+        "#171717"
+      ],
+      "choiceRadius": [
+        6,
+        4
+      ]
+    },
+    "form-timeslot": {
+      "slotBorderColor": [
+        "#171717",
+        "#d4d4d4",
+        "#e5e5e5"
+      ],
+      "slotBorderWidth": [
+        2,
+        1
+      ],
+      "slotAccent": [
+        "#171717"
+      ],
+      "slotRadius": [
+        8,
+        10,
+        999,
+        4
+      ]
+    },
+    "form-payment": {
+      "payCardBorderColor": [
+        "#171717",
+        "#d4d4d4",
+        "#e5e5e5"
+      ],
+      "payCardBorderWidth": [
+        2,
+        1
+      ],
+      "payCardAccent": [
+        "#171717"
+      ],
+      "payCardRadius": [
+        8,
+        10,
+        16,
+        4
+      ]
+    }
+  },
+  "skin": {
+    "menu-item": {
+      "default": {
+        "color": [
+          "var(--wb-sc-link, #171717)"
+        ],
+        "padding": [
+          "4px 8px",
+          "6px 14px"
+        ],
+        "borderRadius": [
+          "999px"
+        ],
+        "textTransform": [
+          "uppercase"
+        ],
+        "letterSpacing": [
+          "0.08em"
+        ],
+        "fontWeight": [
+          "600"
+        ]
+      },
+      "hover": {
+        "color": [
+          "var(--wb-sc-text, #676767)",
+          "var(--wb-sc-link, #171717)"
+        ],
+        "backgroundColor": [
+          "var(--wb-sc-border, #f5f5f5)"
+        ],
+        "borderRadius": [
+          "999px",
+          "8px"
+        ],
+        "padding": [
+          "6px 14px",
+          "6px 10px"
+        ],
+        "textTransform": [
+          "uppercase"
+        ],
+        "letterSpacing": [
+          "0.08em"
+        ],
+        "fontWeight": [
+          "600"
+        ]
+      },
+      "active": {
+        "color": [
+          "var(--wb-sc-link, #171717)",
+          "var(--wb-sc-buttonText, #ffffff)"
+        ],
+        "borderBottomWidth": [
+          "2px"
+        ],
+        "borderBottomStyle": [
+          "solid"
+        ],
+        "borderBottomColor": [
+          "var(--wb-sc-link, #171717)"
+        ],
+        "backgroundColor": [
+          "var(--wb-sc-buttonBg, #171717)"
+        ],
+        "borderRadius": [
+          "999px"
+        ],
+        "padding": [
+          "6px 14px"
+        ],
+        "textTransform": [
+          "uppercase"
+        ],
+        "letterSpacing": [
+          "0.08em"
+        ],
+        "fontWeight": [
+          "700"
+        ]
+      }
+    }
+  },
+  "host": {
+    "menu": {
+      "gap": [
+        "16px",
+        "8px",
+        "20px"
+      ]
+    }
+  },
+  "menuLooks": {
+    "gapFallback": "16px",
+    "keys": {
+      "default": [
+        "color",
+        "padding",
+        "borderRadius",
+        "textTransform",
+        "letterSpacing",
+        "fontWeight"
+      ],
+      "hover": [
+        "color",
+        "backgroundColor",
+        "borderRadius",
+        "padding",
+        "textTransform",
+        "letterSpacing",
+        "fontWeight"
+      ],
+      "active": [
+        "color",
+        "borderBottomWidth",
+        "borderBottomStyle",
+        "borderBottomColor",
+        "backgroundColor",
+        "borderRadius",
+        "padding",
+        "textTransform",
+        "letterSpacing",
+        "fontWeight"
+      ]
+    },
+    "looks": [
+      {
+        "id": "plain",
+        "gap": "16px",
+        "item": {
+          "default": {
+            "color": "var(--wb-sc-link, #171717)",
+            "padding": "4px 8px"
+          },
+          "hover": {
+            "color": "var(--wb-sc-text, #676767)"
+          }
+        }
+      },
+      {
+        "id": "underline-active",
+        "gap": "16px",
+        "item": {
+          "default": {
+            "color": "var(--wb-sc-link, #171717)"
+          },
+          "hover": {
+            "color": "var(--wb-sc-link, #171717)",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)"
+          },
+          "active": {
+            "color": "var(--wb-sc-link, #171717)",
+            "borderBottomWidth": "2px",
+            "borderBottomStyle": "solid",
+            "borderBottomColor": "var(--wb-sc-link, #171717)"
+          }
+        }
+      },
+      {
+        "id": "pill-active",
+        "gap": "8px",
+        "item": {
+          "default": {
+            "color": "var(--wb-sc-link, #171717)",
+            "borderRadius": "999px",
+            "padding": "6px 14px"
+          },
+          "hover": {
+            "color": "var(--wb-sc-link, #171717)",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+            "borderRadius": "999px",
+            "padding": "6px 14px"
+          },
+          "active": {
+            "color": "var(--wb-sc-buttonText, #ffffff)",
+            "backgroundColor": "var(--wb-sc-buttonBg, #171717)",
+            "borderRadius": "999px",
+            "padding": "6px 14px"
+          }
+        }
+      },
+      {
+        "id": "soft-hover",
+        "gap": "16px",
+        "item": {
+          "default": {
+            "color": "var(--wb-sc-link, #171717)"
+          },
+          "hover": {
+            "color": "var(--wb-sc-link, #171717)",
+            "backgroundColor": "var(--wb-sc-border, #f5f5f5)",
+            "borderRadius": "8px",
+            "padding": "6px 10px"
+          }
+        }
+      },
+      {
+        "id": "uppercase-spaced",
+        "gap": "20px",
+        "item": {
+          "default": {
+            "color": "var(--wb-sc-link, #171717)",
+            "textTransform": "uppercase",
+            "letterSpacing": "0.08em",
+            "fontWeight": "600"
+          },
+          "hover": {
+            "color": "var(--wb-sc-text, #676767)",
+            "textTransform": "uppercase",
+            "letterSpacing": "0.08em",
+            "fontWeight": "600"
+          },
+          "active": {
+            "color": "var(--wb-sc-link, #171717)",
+            "textTransform": "uppercase",
+            "letterSpacing": "0.08em",
+            "fontWeight": "700",
+            "borderBottomWidth": "2px",
+            "borderBottomStyle": "solid",
+            "borderBottomColor": "var(--wb-sc-link, #171717)"
+          }
+        }
+      }
+    ]
+  }
+};
+
+/** element type -> the host keys its preset family offers that its own meta seeds, with each
+ *  breakpoint's seed (editor seededHostKeys). A wearer hands these over lane by lane. */
+export const HOST_SEED_KEYS: Record<string, Array<{ key: string; seeds: Record<string, string> }>> = {
+  "menu": [
+    {
+      "key": "gap",
+      "seeds": {
+        "desktop": "16px",
+        "mobile": "8px"
+      }
+    }
+  ]
+};
+
+/** preset kind -> the host seed every preset of the kind carries (schema hostSeedLanes). */
+export const PRESET_HOST_SEEDS: Record<string, { base: Record<string, string>; responsive: Record<string, Record<string, string>> }> = {
+  "menu": {
+    "base": {
+      "gap": "16px"
+    },
+    "responsive": {
+      "mobile": {
+        "gap": "8px"
+      }
+    }
+  }
+};
+
 /**
  * The STARTER theme — what a site that has never customised its theme resolves
  * against. NOT the authority for a live site: GET /api/sites/{siteId}/theme is,
@@ -2390,7 +2851,14 @@ export const STARTER_THEME: StarterTheme = {
       "id": "menu-plain",
       "name": "Plain",
       "kind": "menu",
-      "base": {},
+      "base": {
+        "gap": "16px"
+      },
+      "responsive": {
+        "mobile": {
+          "gap": "8px"
+        }
+      },
       "parts": {
         "item": {
           "base": {
@@ -2418,7 +2886,14 @@ export const STARTER_THEME: StarterTheme = {
       "id": "menu-underline-active",
       "name": "Underline active",
       "kind": "menu",
-      "base": {},
+      "base": {
+        "gap": "16px"
+      },
+      "responsive": {
+        "mobile": {
+          "gap": "8px"
+        }
+      },
       "parts": {
         "item": {
           "base": {
@@ -2453,7 +2928,14 @@ export const STARTER_THEME: StarterTheme = {
       "id": "menu-pill-active",
       "name": "Pill active",
       "kind": "menu",
-      "base": {},
+      "base": {
+        "gap": "8px"
+      },
+      "responsive": {
+        "mobile": {
+          "gap": "8px"
+        }
+      },
       "parts": {
         "item": {
           "base": {
@@ -2491,7 +2973,14 @@ export const STARTER_THEME: StarterTheme = {
       "id": "menu-soft-hover",
       "name": "Soft hover",
       "kind": "menu",
-      "base": {},
+      "base": {
+        "gap": "16px"
+      },
+      "responsive": {
+        "mobile": {
+          "gap": "8px"
+        }
+      },
       "parts": {
         "item": {
           "base": {
@@ -2522,7 +3011,14 @@ export const STARTER_THEME: StarterTheme = {
       "id": "menu-uppercase-spaced",
       "name": "Uppercase spaced",
       "kind": "menu",
-      "base": {},
+      "base": {
+        "gap": "20px"
+      },
+      "responsive": {
+        "mobile": {
+          "gap": "8px"
+        }
+      },
       "parts": {
         "item": {
           "base": {

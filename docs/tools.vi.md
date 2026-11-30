@@ -715,13 +715,43 @@ trong cùng một lần lưu. Các giá trị sau sẽ che kiểu dáng nên đ�
 - giá trị skin của form bằng giá trị fallback (base và mọi breakpoint), khi form trước đó chưa
   mặc kiểu dáng nào;
 - giá trị riêng của nút trong form bằng seed của nút (chỉ trong cùng tài liệu);
-- giá trị bằng seed của skin tab, accordion hoặc menu, với các khóa mà phần đó cung cấp.
+- giá trị bằng seed của skin tab, accordion hoặc menu, với các khóa mà phần đó cung cấp;
+- `gap` riêng của menu (seed 16px, 8px trên mobile), ở từng lớp mà chính preset có `gap`. Lớp
+  nào preset không nói gì thì giữ gap của node, nên một preset menu tạo ra không kèm gap vẫn để
+  nguyên 16px và 8px của menu;
+- giá trị do thẻ Form look và Menu look cũ (đã bỏ) ghi lên node: giá trị skin của form, các ô
+  chọn, khung giờ và thẻ thanh toán của form, style và hover của các nút, cùng giá trị thường,
+  hover và active của skin liên kết menu, cùng `gap` lớp base của menu khi skin liên kết vẫn
+  đang mặc đúng kiểu cũ đó. Chỉ lớp base được đọc theo cách này. Giá trị bạn tự
+  đặt trùng đúng với giá trị của một kiểu cũ cũng bị xoá.
 
-Các giá trị seed chỉ được xoá **khi theme đã lưu của site (GET theme) có preset đó**. Preset mà
-server chưa có thì chỉ mặc trên danh nghĩa: không tô gì và `preset_apply` nói rõ điều này. Hãy
-tạo preset trước rồi đặt lại. `preset_apply` cũng liệt kê các khóa skin còn giữ giá trị của tác
-giả, vẫn ưu tiên hơn phần. Giá trị do thẻ Form look hoặc Menu look cũ (đã bỏ) để lại thì không
-được xoá; hãy tự bỏ chúng.
+Giá trị seed và giá trị của kiểu cũ chỉ được xoá **khi theme đã lưu của site (GET theme) có
+preset đó**. Preset mà server chưa có thì chỉ mặc trên danh nghĩa: không tô gì và `preset_apply`
+nói rõ điều này. Hãy tạo preset trước rồi đặt lại. `preset_apply` cũng liệt kê các khóa skin còn
+giữ giá trị của tác giả, vẫn ưu tiên hơn phần.
+
+**Bỏ một kiểu dáng** là `sb_set` với `unset:["stylePreset"]` (hoặc `stylePreset:""`). Cùng lần
+lưu đó đặt lại các seed để node không bị trơ trụi:
+
+- mỗi nút của form nhận lại mọi giá trị seed mà lớp base của nó đang thiếu;
+- skin của tab, accordion hoặc menu nhận lại seed ở từng lớp đang thiếu (base, breakpoint,
+  hover, active), khi kiểu dáng vừa bỏ có phần đó;
+- menu nhận lại `gap` seed ở từng lớp mà kiểu dáng vừa bỏ có giữ gap.
+
+Chỉ giá trị còn thiếu mới được ghi: mọi khóa seed mà nút đang thiếu ở lớp base, kể cả chốt
+rỗng `""`, và từng lớp skin hoặc gap chưa có gì. Giá trị của kiểu cũ không quay lại, và giá trị
+skin của form bằng fallback đã bị xoá khi form mặc kiểu dáng lần đầu cũng vậy. Seed cũng được
+đặt lại khi node được gán một preset mà theme đã lưu chưa có, vì trang đã xuất bản không hiện
+kiểu dáng nào ở đó. `preset_apply.restored` đếm các lần ghi này, còn `cleared` đếm các lần xoá.
+Chạy thử (dry run) liệt kê tất cả trong `patches`.
+
+Khi không đọc được theme, bỏ kiểu dáng vẫn đặt lại seed của nút, nhưng seed của skin thì không
+được đặt lại trừ khi kiểu dáng đó là kiểu khởi đầu, và `preset_apply` nói rõ điều này. Preset
+thuộc họ khác (kiểu `tab` trên form) bị từ chối và không có gì được ghi.
+
+**Kiểu dáng menu mang theo gap.** `sb_theme create_presets` cấp cho preset `menu` mới cả hai
+lớp gap (`base.gap` 16px và `responsive.mobile.gap` 8px) khi lời gọi không nêu, giống nút Thêm
+của editor. Xoá một trong hai qua `presets` (`gap:""`) sẽ ghi lại seed đó thay vì giá trị rỗng.
 
 **Form thừa hưởng kiểu dáng.** Một BẢN ĐẶT form trên trang (node `form` có `formId`) thường
 **không** có `stylePreset`. Nó theo kiểu dáng đặt trên gốc tài liệu form, và `"none"` hoặc để

@@ -14,8 +14,10 @@ import {
   FORM_BUTTON_PARTS,
   PART_SKIN,
   PRESET_FALLBACK_KNOBS,
+  PRESET_HOST_SEEDS,
   PRESET_PART_TABLE,
   PRESET_SEED_KEYS,
+  RETIRED_LOOKS,
 } from '../src/catalog/theme.generated.js';
 import type { StarterTheme } from '../src/catalog/theme-types.js';
 import { ELEMENTS } from '../src/catalog/elements.generated.js';
@@ -139,7 +141,7 @@ describe('strip rule: satellite skins (satelliteSkinWrites)', () => {
     const other = spec.keys.find((k) => k !== key)!;
     const skin = node('ti', 'tab-item', { style: { [key]: spec.seed.base[key], [other]: 'author-x' } });
     const tab = node('t', 'tab', { config: { tabItemId: 'ti' } });
-    const out = satelliteSkinWrites(tab, 'tab', getter(tab, skin));
+    const out = satelliteSkinWrites(tab, undefined, { kind: 'tab' }, getter(tab, skin));
     expect(out.writes).toEqual([{ id: 'ti', namespace: 'style', bp: 'desktop', key, rule: 'satellite_seed' }]);
     expect(out.kept).toEqual([{ id: 'ti', keys: [other] }]);
   });
@@ -220,6 +222,35 @@ describe('sb_theme create_presets / preset_parts', () => {
     expect(JSON.stringify(put)).not.toContain('seededStarters');
   });
 
+  it('a new MENU look is seeded with both gap lanes the caller left out; a given value is kept; other kinds get none', async () => {
+    const seed = PRESET_HOST_SEEDS.menu;
+    expect(seed.base.gap && seed.responsive.mobile.gap, 'fixture: the menu host seed').toBeTruthy();
+    const { put, isError, text } = await call({
+      create_presets: [
+        { id: 'menu-bare', name: 'Bare', kind: 'menu' },
+        { id: 'menu-own', name: 'Own', kind: 'menu', base: { gap: '30px', minWidth: '9px' }, responsive: { mobile: { gap: '' } } },
+        { id: 'tab-x', name: 'X', kind: 'tab', base: {} },
+      ],
+    });
+    expect(isError, text).toBeFalsy();
+    const made = (id: string) => put!.theme!.presets.find((p) => p.id === id) as { base: Record<string, string>; responsive?: Record<string, Record<string, string>> };
+    expect(made('menu-bare')).toMatchObject({ base: seed.base, responsive: seed.responsive });
+    expect(made('menu-own').base).toEqual({ gap: '30px', minWidth: '9px' });
+    expect(made('menu-own').responsive, 'an empty lane starts from the seed, never ""').toEqual(seed.responsive);
+    expect(made('tab-x')).toMatchObject({ base: {} });
+    expect(made('tab-x').responsive).toBeUndefined();
+  });
+
+  it('clearing a host-seeded lane of a preset writes the seed, never ""; any other key still takes ""', async () => {
+    const seed = PRESET_HOST_SEEDS.menu;
+    saved.presets[1] = { id: 'menu-x', name: 'M', kind: 'menu', base: { gap: '30px', minWidth: '9px' }, responsive: { mobile: { gap: '2px' } } } as never;
+    const { put } = await call({ presets: { 'menu-x': { gap: '', minWidth: '', mobile: { gap: '' } } } });
+    const p = put!.theme!.presets.find((x) => x.id === 'menu-x') as unknown as { base: Record<string, string>; responsive: Record<string, Record<string, string>> };
+    expect(p.base).toEqual({ gap: seed.base.gap, minWidth: '' });
+    expect(p.responsive.mobile).toEqual(seed.responsive.mobile);
+    saved.presets.length = 1;
+  });
+
   it('refuses a denied part key and writes nothing', async () => {
     const { isError, text, put } = await call({ preset_parts: { 'tab-default': { header: { base: { color: 'red' } } } } });
     expect(isError).toBe(true);
@@ -279,16 +310,65 @@ describe('sb_set specials.stylePreset carries the strip into the same save', asy
       await close();
     }
   }
+  const pill = [{ id: 'form-pill', name: 'Pill', kind: 'form', base: {} }];
   it('held: the button seed leaves in the same batch', async () => {
     const out = await setPreset([{ id: 'form-pill', name: 'Pill', kind: 'form', base: {} }]);
     expect(out.preset_apply?.[0].cleared, JSON.stringify(out)).toBeGreaterThan(0);
     expect(JSON.stringify(out.patches)).toContain('"b"');
   });
-  it('not held: nothing cleared, the note says worn in name only', async () => {
+  it('not held: nothing cleared, the note says worn in name only, and the seeds the button lacks go back', async () => {
     const out = await setPreset([{ id: 'other', name: 'O', kind: 'form', base: {} }]);
     expect(out.preset_apply?.[0].cleared).toBe(0);
     expect(out.preset_apply?.[0].notes.join(' ')).toMatch(/worn in name only/);
-    expect(JSON.stringify(out.patches)).not.toContain('"b"');
+    expect(out.patches.some((p) => (p as { op: string; path: string[] }).op === 'unset' && (p as { path: string[] }).path[1] === 'b'), 'a seed was removed').toBe(false);
+    expect(Object.keys(seed).length, 'fixture: the button must lack seed keys').toBeGreaterThan(1);
+    expect(out.preset_apply?.[0].restored).toBe(Object.keys(seed).length - 1);
+  });
+  it('LEAVING a look (unset or "") puts the button seeds back, and dry_run reports them', async () => {
+    const rest = Object.keys(seed).filter((k) => k !== k1);
+    for (const edit of [
+      { id: 'f', namespace: 'specials', unset: ['stylePreset'] },
+      { id: 'f', namespace: 'specials', keys: { stylePreset: '' } },
+      { id: 'f', namespace: 'specials', keys: { stylePreset: null } },
+    ]) {
+      const out = (await setPreset(pill, [edit])) as Awaited<ReturnType<typeof setPreset>> & { dry_run?: boolean };
+      expect(out.dry_run, 'sb_set defaults to a dry run').toBe(true);
+      expect(out.preset_apply?.[0], JSON.stringify(out)).toMatchObject({ id: 'f', preset: '', cleared: 0, restored: rest.length });
+      for (const k of rest) {
+        expect(out.patches, k).toContainEqual({ op: 'set', path: ['nodes', 'b', 'style', k], value: seed[k] });
+      }
+    }
+  });
+  it('a held look of ANOTHER family is refused by sb_set and nothing is written', async () => {
+    clearThemeCache();
+    const held = [...pill, { id: 'tab-pill', name: 'T', kind: 'tab', base: {} }];
+    const ok = await setPreset(held);
+    expect(ok.preset_apply?.[0].cleared, 'liveness: the form look strips').toBeGreaterThan(0);
+    await expect(setPreset(held, [{ id: 'f', namespace: 'specials', keys: { stylePreset: 'tab-pill' } }])).rejects.toThrow(
+      /refused, nothing was written — "tab-pill" is a tab look and f is a form/,
+    );
+  });
+  it('a retired look value leaves through the real sb_set when the preset is held, and stays when it is not', async () => {
+    const [rk] = Object.keys(RETIRED_LOOKS.formKnobs);
+    const rv = RETIRED_LOOKS.formKnobs[rk][0];
+    const [hk] = Object.keys(RETIRED_LOOKS.buttonHover);
+    const d2 = structuredClone(doc) as typeof doc & { nodes: Record<string, Record<string, unknown>> };
+    d2.nodes.f.config = { [rk]: rv };
+    d2.nodes.f.specials = { stylePreset: 'old' }; // already wearing one: the fallback strip stays out of it
+    d2.nodes.b.config = { stateHover: { [hk]: RETIRED_LOOKS.buttonHover[hk][0], mine: 'x' } };
+    const held = await setPreset(pill, undefined, d2);
+    expect(held.patches).toContainEqual({ op: 'set', path: ['nodes', 'f', 'config', rk], value: null });
+    expect(held.patches).toContainEqual({ op: 'set', path: ['nodes', 'b', 'config', 'stateHover'], value: { mine: 'x' } });
+    const not = await setPreset([{ id: 'other', name: 'O', kind: 'form', base: {} }], undefined, d2);
+    expect(JSON.stringify(not.patches)).not.toContain(`"${rk}"`);
+    expect(JSON.stringify(not.patches)).not.toContain('stateHover');
+    // The stateHover conflict clause of claimed(): a map this call writes is never rewritten.
+    const mixed = await setPreset(pill, [
+      { id: 'f', namespace: 'specials', keys: { stylePreset: 'form-pill' } },
+      { id: 'b', namespace: 'config', base: true, keys: { stateHover: { [hk]: RETIRED_LOOKS.buttonHover[hk][0] } } },
+    ], d2);
+    expect(mixed.preset_apply?.[0].notes.join(' ')).toContain('kept b config.stateHover');
+    expect(mixed.patches).not.toContainEqual({ op: 'set', path: ['nodes', 'b', 'config', 'stateHover'], value: { mine: 'x' } });
   });
   it('no theme row: the starter theme is held, so a starter look strips', async () => {
     const starterForm = STARTER_THEME.presets.find((p) => p.kind === 'form')!;
@@ -301,7 +381,6 @@ describe('sb_set specials.stylePreset carries the strip into the same save', asy
     expect(out.preset_apply?.[0].cleared).toBe(0);
     expect(out.preset_apply?.[0].notes.join(' ')).toMatch(/could not be read/);
   });
-  const pill = [{ id: 'form-pill', name: 'Pill', kind: 'form', base: {} }];
   it('mixed batch: a form button value written in the same call is never stripped', async () => {
     const look = { id: 'f', namespace: 'specials', keys: { stylePreset: 'form-pill' } };
     const alone = await setPreset(pill, [look]);
@@ -363,11 +442,30 @@ describe('sb_set specials.stylePreset carries the strip into the same save', asy
     expect(mixed.preset_apply?.[0].cleared ?? 0).toBe(0);
     expect(mixed.preset_apply?.[0].notes.join(' ')).toContain(`kept ti style.${skey} on base`);
   });
-  it('form button hover seeds are all empty today, so the stateHover conflict clause is unreachable', () => {
-    expect(
-      Object.values(FORM_BUTTON_PARTS.seeds).every((x) => !Object.keys(x.hover).length),
-      'a button hover seed appeared: add a mixed-batch stateHover test for sb_set claimed()',
-    ).toBe(true);
+  it('a menu hands its seed gap over through the real sb_set, keeps it under an API look with none, and gets it back on leaving', async () => {
+    const seed = PRESET_HOST_SEEDS.menu;
+    const menuDoc = (m: Record<string, unknown>) => ({
+      schema_version: 2,
+      root_node_id: 'ROOT',
+      nodes: {
+        ROOT: { id: 'ROOT', data: { type: 'root', parent: null, nodes: ['m'], isCanvas: true } },
+        m: { id: 'm', data: { type: 'menu', parent: 'ROOT', nodes: [] }, ...m },
+      },
+    });
+    const withGap = [{ id: 'menu-pill', name: 'P', kind: 'menu', base: { gap: '8px' }, responsive: { mobile: { gap: '4px' } } }];
+    const noGap = [{ id: 'menu-pill', name: 'P', kind: 'menu', base: {} }];
+    const wear = [{ id: 'm', namespace: 'specials', keys: { stylePreset: 'menu-pill' } }];
+    const own = { style: { gap: seed.base.gap }, responsive: { mobile: { style: { gap: seed.responsive.mobile.gap } } } };
+    const on = await setPreset(withGap, wear, menuDoc(own));
+    expect(on.preset_apply?.[0], JSON.stringify(on)).toMatchObject({ cleared: 2 });
+    expect(on.patches).toContainEqual({ op: 'unset', path: ['nodes', 'm', 'style', 'gap'] });
+    expect(on.patches).toContainEqual({ op: 'unset', path: ['nodes', 'm', 'responsive', 'mobile', 'style', 'gap'] });
+    const api = await setPreset(noGap, wear, menuDoc(own));
+    expect(JSON.stringify(api.patches)).not.toContain('gap');
+    const off = await setPreset(withGap, [{ id: 'm', namespace: 'specials', unset: ['stylePreset'] }], menuDoc({ specials: { stylePreset: 'menu-pill' } }));
+    expect(off.preset_apply?.[0]).toMatchObject({ cleared: 0, restored: 2 });
+    expect(off.patches).toContainEqual({ op: 'set', path: ['nodes', 'm', 'style', 'gap'], value: seed.base.gap });
+    expect(off.patches).toContainEqual({ op: 'set', path: ['nodes', 'm', 'responsive', 'mobile', 'style', 'gap'], value: seed.responsive.mobile.gap });
   });
   it('the skin ACTIVE state lane is stripped through the real sb_set', async () => {
     const [akey] = Object.keys(spec.seed.states?.active ?? {});
