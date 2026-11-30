@@ -6,6 +6,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.123.0] - 2026-11-30
+
+### Added
+- `sb_set` với `stylePreset` nay áp dụng đầy đủ mọi họ look (badge, card, overlay, price, variants và quantity, cùng các phần của chúng), ghi đúng như trình soạn thảo cho việc bàn giao host-seed, row seed, văn bản kế thừa và khôi phục khi rời đi.
+- `sb_theme` đọc các look theo từng họ và nhận `preset_ops` (delete, rename, draft, move, duplicate và from_node) chạy theo kiểu tất cả hoặc không có gì, mặc định là dry run, trong đó delete nêu tên các node đang dùng look và from_node biến look của một node, gồm cả form, thành look mới.
+- `sb_templates` liệt kê các component đã lưu, và `sb_store` với `template_remove` xóa một component, mặc định là dry run.
+
+### Changed
+- `sb_store` với `template_save` nay có thể ghi đè một component đã lưu.
+- `sb_theme` nay chờ các lần ghi trang đang chờ xử lý hoàn tất trước khi chạy.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder, bổ sung sáu họ look mới vào các bảng preset của theme.
+
+### Fixed
+- Xóa một look trên site chưa có theme được lưu nay giữ nguyên trạng thái đã xóa, vì theme khởi tạo ghi lại các starter đã seed.
+
 ## [0.122.3] - 2026-11-30
 
 ### Changed

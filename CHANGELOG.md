@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.123.0] - 2026-11-30
+
+### Added
+- `sb_set` with `stylePreset` now applies every look family at full strength (badge, card, overlay, price, variants and quantity, with their parts), making the editor's exact writes for the host-seed hand-over, row seeds, inherited text and restore on leave.
+- `sb_theme` reads looks grouped by family and accepts `preset_ops` (delete, rename, draft, move, duplicate and from_node) that run all-or-nothing with a dry run by default, where delete names the nodes wearing the look and from_node turns a node's look, forms included, into a new look.
+- `sb_templates` lists saved components, and `sb_store` with `template_remove` deletes one with a dry run by default.
+
+### Changed
+- `sb_store` with `template_save` can now overwrite an existing saved component.
+- `sb_theme` now waits for pending page writes before it runs.
+- The bundled platform catalog is regenerated from web_builder, adding the six new look families to the theme preset tables.
+
+### Fixed
+- Deleting a look on a site with no stored theme now stays deleted, because the starter theme records its seeded starters.
+
 ## [0.122.3] - 2026-11-30
 
 ### Changed
