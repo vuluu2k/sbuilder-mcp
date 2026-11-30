@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.122.0] - 2026-11-30
+
+### Added
+- A menu preset now holds the gap between items, so `sb_set` with `stylePreset` hands the node's seed gap over per lane where the preset holds the key, keeps an author-set gap, and seeds a new menu preset with both lanes.
+- The bundled platform catalog is regenerated from web_builder v1.0.384, extending the theme preset tables.
+
+### Changed
+- `sb_set` with `stylePreset` now strips the values an old built-in form or menu look left on the node, so applying a preset visibly changes it.
+- `sb_theme` and `sb_set` refuse a held preset of another family before anything is written.
+
+### Fixed
+- Clearing a preset with `sb_set` (unset, `""` or `null`) now puts the node's seeds back, so leaving a look restores it.
+
 ## [0.121.1] - 2026-11-30
 
 ### Added

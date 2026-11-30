@@ -6,6 +6,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.122.0] - 2026-11-30
+
+### Added
+- Preset của menu giờ giữ khoảng cách giữa các mục, nên `sb_set` với `stylePreset` chuyển gap seed của node sang từng lane khi preset giữ key đó, giữ nguyên gap do tác giả đặt, và seed cả hai lane cho preset menu mới.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.384, mở rộng các bảng preset của theme.
+
+### Changed
+- `sb_set` với `stylePreset` giờ gỡ các giá trị mà look form hoặc menu cũ dựng sẵn để lại trên node, nên áp dụng preset sẽ thay đổi node một cách rõ ràng.
+- `sb_theme` và `sb_set` từ chối preset đang giữ thuộc họ khác trước khi ghi bất cứ thứ gì.
+
+### Fixed
+- Xóa preset bằng `sb_set` (unset, `""` hoặc `null`) giờ đặt lại các seed của node, nên rời khỏi một look sẽ khôi phục node.
+
 ## [0.121.1] - 2026-11-30
 
 ### Added
