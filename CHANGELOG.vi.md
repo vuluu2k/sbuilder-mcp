@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.122.2] - 2026-11-30
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder, nên phần tử Data list được mô tả là danh sách mọi hàng của một data collection (`datasetSource` `record`, `bind.record`) và tìm được bằng từ khóa "data list" hoặc "records".
+
 ## [0.122.1] - 2026-11-30
 
 ### Added
