@@ -40063,7 +40063,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "animation",
       "class_css"
     ],
-    "description": "A store-driven dataset repeater: it renders ONE dataset-block template once per record — every product of a collection, or every collection of the store — laid out as a responsive grid or a row-by-row slide carousel. Each repeated card is bound to its own record, so a single authored template drives an entire listing.",
+    "description": "A store-driven dataset repeater: it renders ONE dataset-block template once per record — every product of a collection, every collection of the store, or every row of one of the site Data collections (a Data list: datasetSource \"record\", bound with bind.record) — laid out as a responsive grid or a row-by-row slide carousel. Each repeated card is bound to its own record, so a single authored template drives an entire listing.",
     "useWhen": [
       "Product listing sections — \"shop the collection\", featured products, related products — where every card reuses one layout",
       "Collection listings: a grid or carousel of the store's collections, each card showing that collection's image and name",
@@ -40107,7 +40107,9 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "grid",
       "carousel",
       "pagination",
-      "load more"
+      "load more",
+      "data list",
+      "records"
     ]
   },
   "list-empty": {
