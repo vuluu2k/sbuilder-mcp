@@ -4,8 +4,8 @@ import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
   "operations": 1030,
-  "definitions": 457,
-  "bodyCarrying": 487,
+  "definitions": 458,
+  "bodyCarrying": 488,
   "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
@@ -14444,10 +14444,17 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Site ID"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "productId plus setStock (a count) or deltaStock (a delivery)"
       }
     ],
-    "bodyDescribed": false,
-    "bodyRef": null,
+    "bodyDescribed": true,
+    "bodyRef": "internal_products_rest.adjustRequest",
     "credential": "siteScoped"
   },
   {
@@ -40246,6 +40253,35 @@ export const API_DEFINITIONS: Record<string, unknown> = {
     "type": "object",
     "properties": {
       "code": {
+        "type": "string"
+      }
+    }
+  },
+  "internal_products_rest.adjustRequest": {
+    "type": "object",
+    "properties": {
+      "deltaStock": {
+        "description": "DeltaStock is the signed change, for the \"12 more arrived\" case. Ignored\nwhen SetStock is present.",
+        "type": "integer"
+      },
+      "locationId": {
+        "description": "LocationID is WHERE the count or delivery is (POS P1). Omitted = the\nonline location — what this screen always adjusted. Never \"all\" (D11):\na change has to happen somewhere.",
+        "type": "string"
+      },
+      "note": {
+        "type": "string"
+      },
+      "productId": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "setStock": {
+        "description": "SetStock, when present, is the counted on-hand figure. The delta is\nderived here against the CURRENT stored value, so a concurrent order does\nnot silently make the count wrong.",
+        "type": "integer"
+      },
+      "variantId": {
         "type": "string"
       }
     }
