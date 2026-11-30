@@ -746,8 +746,8 @@ kiểu dáng nào ở đó. `preset_apply.restored` đếm các lần ghi này, 
 Chạy thử (dry run) liệt kê tất cả trong `patches`.
 
 Khi không đọc được theme, bỏ kiểu dáng vẫn đặt lại seed của nút, nhưng seed của skin thì không
-được đặt lại trừ khi kiểu dáng đó là kiểu khởi đầu, và `preset_apply` nói rõ điều này. Preset
-thuộc họ khác (kiểu `tab` trên form) bị từ chối và không có gì được ghi.
+được đặt lại trừ khi kiểu dáng đó là kiểu khởi đầu, và `preset_apply` nói rõ điều này. Preset mà
+theme đã lưu thuộc họ khác (kiểu `tab` trên form) bị từ chối và không có gì được ghi.
 
 **Kiểu dáng menu mang theo gap.** `sb_theme create_presets` cấp cho preset `menu` mới cả hai
 lớp gap (`base.gap` 16px và `responsive.mobile.gap` 8px) khi lời gọi không nêu, giống nút Thêm

@@ -748,15 +748,15 @@ save puts the seeds back, so the node is not left undressed:
 
 Only missing values are written: every seed key a button lacks on its base layer, an empty
 `""` pin included, and each skin or gap layer that holds nothing. A retired look's value does
-not come back,
-and neither does a fallback-equal form skin value that was cleared when the form first wore a
+not come back, and neither does a fallback-equal form skin value that was cleared when the form first wore a
 look. The seeds also go back when a node is set to a preset the stored theme does not hold,
 because the published page shows no look there. `preset_apply.restored` counts these writes
 and `cleared` counts the removals. A dry run lists every one of them in `patches`.
 
 When the theme cannot be read, leaving a look still puts the button seeds back, but a skin's
-seeds are not put back unless the look is a starter, and `preset_apply` says so. A preset of
-another family (a `tab` look on a form) is refused and nothing is written.
+seeds are not put back unless the look is a starter, and `preset_apply` says so. A preset the
+stored theme holds under another family (a `tab` look on a form) is refused and nothing is
+written.
 
 **A menu look carries the gap.** `sb_theme create_presets` gives a new `menu` preset both gap
 layers (`base.gap` 16px and `responsive.mobile.gap` 8px) when the call leaves them out, as the
