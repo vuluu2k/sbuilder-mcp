@@ -2597,7 +2597,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "question (required), history (prior turns: role user|assistant, text), clientTools (tools the browser answers), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store nothing) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
+        "description": "question (required), history (prior turns: role user|assistant, text), clientTools (tools the browser answers), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store nothing), readData (the thread has read shop data: no read_url) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
       }
     ],
     "bodyDescribed": false,
@@ -5551,7 +5551,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "question (required), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store nothing; the client keeps the thread) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
+        "description": "question (required), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store nothing; the client keeps the thread), readData (the thread has read shop data: no read_url) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
       }
     ],
     "bodyDescribed": false,
