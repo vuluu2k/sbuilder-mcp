@@ -3,7 +3,7 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1030,
+  "operations": 1031,
   "definitions": 458,
   "bodyCarrying": 488,
   "bodyUndescribed": 117,
@@ -16880,6 +16880,34 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Page ID"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/pages/{pageId}/snapshot",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pages/{pageId}/snapshot",
+    "tags": [
+      "pages"
+    ],
+    "summary": "Page draft as storefront HTML (for a script-free snapshot)",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site id"
+      },
+      {
+        "name": "pageId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Page id"
       }
     ],
     "bodyDescribed": false,
