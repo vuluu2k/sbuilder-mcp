@@ -332,6 +332,12 @@ tính phí một đơn thử (`draft` là body PATCH chỉ áp trong bộ nhớ)
 để tìm vùng chưa phủ, miễn phí ship ngoài ý muốn và rule chết hoặc trùng. Hoàn tác là
 `GET …/versions` → `POST …/versions/{id}/restore`, tạo ra một version MỚI.
 
+**Ngưỡng miễn phí và phụ phí COD của phương thức.** Một method trong body `PATCH` có
+`freeOverCents` (đơn có tiền hàng đạt ngưỡng thì miễn phí ship; áp SAU khi chọn rule thắng,
+không bao giờ áp lên kết quả unsupported/contact, `0` = tắt) và phụ phí COD `codFeeCents`
+(cố định) + `codFeeBps` (phần trăm tiền hàng, tính bằng basis point) — chỉ tính cho đơn COD,
+đơn miễn phí ship vẫn tính.
+
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` nhận một file xlsx dưới field
 `file` và không đọc JSON. Nạp catalogue: `GET …/products/import-template` với `file: {path}` để
 lưu workbook mẫu (dòng ví dụ và hướng dẫn cột; cột khớp theo tên tiêu đề, bắt buộc có cột `Slug`

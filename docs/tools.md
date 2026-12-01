@@ -331,6 +331,12 @@ price a test order (`draft` is a PATCH body applied in memory only) → `POST �
 for coverage gaps, accidental free shipping and dead or duplicate rules. Undo is
 `GET …/versions` → `POST …/versions/{id}/restore`, which lands as a NEW version.
 
+**Method free-over threshold and COD surcharge.** A method in the `PATCH` body carries
+`freeOverCents` (an order whose goods subtotal reaches it ships free; it applies AFTER the winning
+rule is chosen, never on an unsupported/contact outcome, and `0` = off) and the COD surcharge
+`codFeeCents` (fixed) + `codFeeBps` (percent of the goods subtotal, basis points) — charged on
+COD orders only, and also on an order whose shipping is free.
+
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` takes an xlsx under the form
 field `file` and cannot read JSON. Filling a catalogue: `GET …/products/import-template` with
 `file: {path}` saves the workbook (sample rows and a column guide; columns are matched by header

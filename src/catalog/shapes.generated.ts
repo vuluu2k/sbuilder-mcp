@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 4001
+  "structsRead": 3997
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -12397,6 +12397,19 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
           {
             "name": "fallbacks",
             "type": "{ [string]: number } | null"
+          },
+          {
+            "name": "freeOverCents",
+            "type": "number | null",
+            "note": "FreeOverCents, CODFeeCents, CODFeeBps: the method's threshold and COD surcharge (Method's doc); 0 turns each off."
+          },
+          {
+            "name": "codFeeCents",
+            "type": "number | null"
+          },
+          {
+            "name": "codFeeBps",
+            "type": "number | null"
           }
         ]
       },
@@ -12590,7 +12603,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "freeOverCents",
         "type": "number",
-        "note": "FreeOverCents waives the fee once the order's subtotal reaches it. ZERO MEANS \"never free\", not \"always free\"."
+        "note": "FreeOverCents waives the DELIVERY fee once the order's subtotal (goods before discounts, the number every rule reads) reaches it. ZERO MEANS \"never free\", not \"always free\"."
+      },
+      {
+        "name": "codFeeCents",
+        "type": "number",
+        "note": "CODFeeCents + CODFeeBps (basis points of the subtotal, 1% = 100) are the cash-on-delivery surcharge: added on top of the selected delivery fee — a waived one included — for a COD order only, never to a hidden or \"contact\" winner."
+      },
+      {
+        "name": "codFeeBps",
+        "type": "number"
       },
       {
         "name": "disabled",
@@ -12600,7 +12622,7 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "zoneFees",
         "type": "{ [string]: number }",
-        "note": "ZoneFees prices this method PER ZONE, keyed by zone id — the map behind FeeForZone. A MAP ON THE ROW rather than a method×zone table, and that is a considered exception to the normalise-everything rule: these fees are never queried,…"
+        "note": "ZoneFees prices this method PER ZONE, keyed by zone id — the map behind the legacy zone-fee rows. A MAP ON THE ROW rather than a method×zone table, and that is a considered exception to the normalise-everything rule: these fees are never…"
       },
       {
         "name": "carrier",
@@ -12689,7 +12711,7 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "hidden",
         "type": "boolean",
-        "note": "Hidden marks a zone Derive synthesised so first-zone-wins survives the move to rules."
+        "note": "Hidden marks an ad-hoc province/ward pick inside one rule cell (the rates editor creates it)."
       },
       {
         "name": "createdAt",

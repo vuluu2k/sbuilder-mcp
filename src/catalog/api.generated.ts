@@ -38100,6 +38100,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "description": "CarrierService is the carrier's own service id (carriers.ServiceOption);\n\"\" means the provider's DefaultService. Always \"\" when Carrier is \"\".",
         "type": "string"
       },
+      "codFeeBps": {
+        "type": "integer"
+      },
+      "codFeeCents": {
+        "description": "CODFeeCents + CODFeeBps (basis points of the subtotal, 1% = 100) are the\ncash-on-delivery surcharge: added on top of the selected delivery fee —\na waived one included — for a COD order only, never to a hidden or\n\"contact\" winner. Both 0 = no surcharge.",
+        "type": "integer"
+      },
       "createdAt": {
         "type": "string"
       },
@@ -38116,14 +38123,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "freeOverCents": {
-        "description": "FreeOverCents waives the fee once the order's subtotal reaches it.\n\nZERO MEANS \"never free\", not \"always free\". That reading is the one a\nmerchant expects from an empty box, and it is also the safe direction to\nbe wrong in: the alternative would make every method that was never\nconfigured ship for nothing.",
+        "description": "FreeOverCents waives the DELIVERY fee once the order's subtotal (goods\nbefore discounts, the number every rule reads) reaches it. It is applied\nAFTER the winning rule is chosen (Evaluate), so a zone rule cannot\noutrank it, and never to a hidden (\"unsupported\") or \"contact\" winner.\n\nZERO MEANS \"never free\", not \"always free\". That reading is the one a\nmerchant expects from an empty box, and it is also the safe direction to\nbe wrong in: the alternative would make every method that was never\nconfigured ship for nothing.",
         "type": "integer"
       },
       "id": {
         "type": "string"
       },
       "isDefault": {
-        "description": "IsDefault marks the one method a shopper gets when they name none (or\nname one this ask cannot use). At most one per site: the stores clear it\non every other method when it is set here. Nothing reads it on the v1\nengine.",
+        "description": "IsDefault marks the one method a shopper gets when they name none (or\nname one this ask cannot use). At most one per site: the stores clear it\non every other method when it is set here.",
         "type": "boolean"
       },
       "name": {
@@ -38149,7 +38156,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "string"
       },
       "zoneFees": {
-        "description": "ZoneFees prices this method PER ZONE, keyed by zone id — the map behind\nFeeForZone. A zone with no entry falls back to FeeCents, so a merchant\nwho prices one method for one zone still has a working checkout for\nevery other combination.\n\nA MAP ON THE ROW rather than a method×zone table, and that is a\nconsidered exception to the normalise-everything rule: these fees are\nnever queried, sorted or aggregated on their own — every read wants them\nalongside the method they belong to — so a join table would buy a query\nnobody makes and cost one on every checkout.",
+        "description": "ZoneFees prices this method PER ZONE, keyed by zone id — the map behind\nthe legacy zone-fee rows. A zone with no entry falls back to FeeCents, so a merchant\nwho prices one method for one zone still has a working checkout for\nevery other combination.\n\nA MAP ON THE ROW rather than a method×zone table, and that is a\nconsidered exception to the normalise-everything rule: these fees are\nnever queried, sorted or aggregated on their own — every read wants them\nalongside the method they belong to — so a join table would buy a query\nnobody makes and cost one on every checkout.",
         "type": "object",
         "additionalProperties": {
           "type": "integer",
@@ -38181,6 +38188,12 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "carrierService": {
         "type": "string"
       },
+      "codFeeBps": {
+        "type": "integer"
+      },
+      "codFeeCents": {
+        "type": "integer"
+      },
       "description": {
         "type": "string"
       },
@@ -38195,6 +38208,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         }
       },
       "feeCents": {
+        "type": "integer"
+      },
+      "freeOverCents": {
+        "description": "FreeOverCents, CODFeeCents, CODFeeBps: the method's threshold and COD\nsurcharge (Method's doc); 0 turns each off.",
         "type": "integer"
       },
       "id": {
@@ -38554,7 +38571,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "string"
       },
       "hidden": {
-        "description": "Hidden marks a zone Derive synthesised so first-zone-wins survives the\nmove to rules. Never authored by a merchant and never shown to one.",
+        "description": "Hidden marks an ad-hoc province/ward pick inside one rule cell (the\nrates editor creates it). Never listed as a zone to the merchant.",
         "type": "boolean"
       },
       "id": {
@@ -38569,7 +38586,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "provinces": {
-        "description": "Provinces are the admin-unit codes this zone covers (\"84_VN101\"). A zone\nwith none matches nothing, which is a zone still being written rather\nthan a zone that covers everywhere — see ZoneFor.",
+        "description": "Provinces are the admin-unit codes this zone covers (\"84_VN101\"). A zone\nwith none matches nothing, which is a zone still being written rather\nthan a zone that covers everywhere.",
         "type": "array",
         "items": {
           "type": "string"
@@ -38582,7 +38599,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "string"
       },
       "wardCodes": {
-        "description": "WardCodes narrows the zone to individual wards (\"84_VN101_W1\"), the\nfinest address level the checkout collects. Matching on them is the rule\nengine's (evaluate.go); the v1 FeeForZone path ignores them.",
+        "description": "WardCodes narrows the zone to individual wards (\"84_VN101_W1\"), the\nfinest address level the checkout collects. Matching on them is the rule\nengine's (evaluate.go).",
         "type": "array",
         "items": {
           "type": "string"
