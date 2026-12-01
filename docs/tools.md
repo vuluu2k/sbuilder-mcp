@@ -318,24 +318,28 @@ and `POST …/shipping-config/versions/{id}/restore` refuse a write without
 `if_match`, the send reads `GET …/shipping-config` and sends its `config.version` — the editor
 does the same (`features/shipping/config.ts`) — and the answer says so as
 `if_match: {sent, read_from}`; the new version is the answer's own `config.version`. A dry run
-reads nothing and shows where the version will come from. Once a site's shipping lives in the
-rules engine, every v1 writer (`shipping-methods`, `shipping-zones` POST/PUT/DELETE) answers
-409 `shipping_config_moved`; that error names the shipping-config route as the fix.
+reads nothing and shows where the version will come from. When the rates were authored in the
+rates editor (`GET …/shipping-config` → `config.source: "stored"`), every v1 writer
+(`shipping-methods`, `shipping-zones` POST/PUT/DELETE) answers 409 `shipping_config_moved`; that
+error names the shipping-config route as the fix. A site whose rates are still derived keeps its
+v1 writes working.
 
 The recipe: `GET …/shipping-config` (the methods, rules, zones and version) → `PATCH` it —
 PRESENCE-AWARE, so an omitted key keeps its stored value; `methods[]` entries without an `id`
 are created, a method's `rules` replace its set, `deleteMethods`/`deleteZones` remove, and
 `confirm: {freeship, zoneInUse}` acknowledges those two refusals → `POST …/shipping-config/preview`
-with `{ask: {provinceCode, wardCode, subtotalCents, weightGrams, qty, categoryIds}, draft?}` to
-price a test order (`draft` is a PATCH body applied in memory only) → `POST …/check` (`{draft?}`)
+with `{ask: {provinceCode, wardCode, subtotalCents, weightGrams, qty, categoryIds, payment}, draft?}` to
+price a test order (`payment` is `"cod"` or `"prepaid"`; an ask or order with none chosen counts as
+COD, as does a form with no payment question; `draft` is a PATCH body applied in memory only) → `POST …/check` (`{draft?}`)
 for coverage gaps, accidental free shipping and dead or duplicate rules. Undo is
 `GET …/versions` → `POST …/versions/{id}/restore`, which lands as a NEW version.
 
 **Method free-over threshold and COD surcharge.** A method in the `PATCH` body carries
 `freeOverCents` (an order whose goods subtotal reaches it ships free; it applies AFTER the winning
 rule is chosen, never on an unsupported/contact outcome, and `0` = off) and the COD surcharge
-`codFeeCents` (fixed) + `codFeeBps` (percent of the goods subtotal, basis points) — charged on
-COD orders only, and also on an order whose shipping is free.
+`codFeeCents` (fixed, ≥ 0) + `codFeeBps` (percent of the goods subtotal in basis points,
+0–10000 = 100%; anything outside is 400) — charged on COD orders only, also on an order whose
+shipping is free, and never on an unsupported/contact outcome.
 
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` takes an xlsx under the form
 field `file` and cannot read JSON. Filling a catalogue: `GET …/products/import-template` with

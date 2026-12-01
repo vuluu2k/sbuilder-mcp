@@ -319,24 +319,27 @@ và `POST …/shipping-config/versions/{id}/restore` từ chối ghi khi thiếu
 truyền `if_match` thì lúc gửi sẽ đọc `GET …/shipping-config` và gửi `config.version` của nó —
 editor cũng làm vậy (`features/shipping/config.ts`) — và kết quả ghi rõ bằng
 `if_match: {sent, read_from}`; version mới nằm ở `config.version` của câu trả lời. Dry run không
-đọc gì, chỉ nói version sẽ lấy từ đâu. Khi phí vận chuyển của site đã chuyển sang rules engine,
-mọi route ghi v1 (`shipping-methods`, `shipping-zones` POST/PUT/DELETE) trả 409
-`shipping_config_moved`; lỗi đó chỉ đích danh route shipping-config là cách sửa.
+đọc gì, chỉ nói version sẽ lấy từ đâu. Khi bảng phí được soạn trong trình chỉnh sửa phí
+(`GET …/shipping-config` → `config.source: "stored"`), mọi route ghi v1 (`shipping-methods`,
+`shipping-zones` POST/PUT/DELETE) trả 409 `shipping_config_moved`; lỗi đó chỉ đích danh route
+shipping-config là cách sửa. Site có bảng phí vẫn là dạng suy ra thì route ghi v1 vẫn chạy.
 
 Quy trình: `GET …/shipping-config` (phương thức, rule, vùng và version) → `PATCH` nó — theo
 SỰ CÓ MẶT, khoá bỏ trống giữ giá trị đã lưu; phần tử `methods[]` không có `id` được tạo mới,
 `rules` của một phương thức thay cả bộ, `deleteMethods`/`deleteZones` để xoá, còn
 `confirm: {freeship, zoneInUse}` xác nhận hai lời từ chối đó → `POST …/shipping-config/preview`
-với `{ask: {provinceCode, wardCode, subtotalCents, weightGrams, qty, categoryIds}, draft?}` để
-tính phí một đơn thử (`draft` là body PATCH chỉ áp trong bộ nhớ) → `POST …/check` (`{draft?}`)
+với `{ask: {provinceCode, wardCode, subtotalCents, weightGrams, qty, categoryIds, payment}, draft?}` để
+tính phí một đơn thử (`payment` là `"cod"` hoặc `"prepaid"`; ask hoặc đơn chưa chọn thanh toán
+được tính là COD, form không có câu hỏi thanh toán cũng vậy; `draft` là body PATCH chỉ áp trong bộ nhớ) → `POST …/check` (`{draft?}`)
 để tìm vùng chưa phủ, miễn phí ship ngoài ý muốn và rule chết hoặc trùng. Hoàn tác là
 `GET …/versions` → `POST …/versions/{id}/restore`, tạo ra một version MỚI.
 
 **Ngưỡng miễn phí và phụ phí COD của phương thức.** Một method trong body `PATCH` có
 `freeOverCents` (đơn có tiền hàng đạt ngưỡng thì miễn phí ship; áp SAU khi chọn rule thắng,
 không bao giờ áp lên kết quả unsupported/contact, `0` = tắt) và phụ phí COD `codFeeCents`
-(cố định) + `codFeeBps` (phần trăm tiền hàng, tính bằng basis point) — chỉ tính cho đơn COD,
-đơn miễn phí ship vẫn tính.
+(cố định, ≥ 0) + `codFeeBps` (phần trăm tiền hàng, tính bằng basis point, 0–10000 = 100%; ngoài
+khoảng đó là 400) — chỉ tính cho đơn COD, đơn miễn phí ship vẫn tính, và không bao giờ cộng vào
+kết quả unsupported/contact.
 
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` nhận một file xlsx dưới field
 `file` và không đọc JSON. Nạp catalogue: `GET …/products/import-template` với `file: {path}` để
