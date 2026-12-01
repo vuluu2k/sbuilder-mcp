@@ -6,6 +6,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.126.0] - 2026-12-01
+
+### Added
+- Element free-ship-bar có thêm thiết lập `thresholdSource` mặc định là `shipping`, nên ngưỡng của nó theo mức miễn phí thấp nhất trong các phương thức vận chuyển đang bật, còn `manual` giữ giá trị cố định `thresholdCents`.
+- `sb_api_find` và `sb_api_call` nay truy cập được `GET /_wb/checkout/free-shipping`, trả về ngưỡng miễn phí vận chuyển của site, tổng cộng 1032 operation.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.396, nên hướng dẫn cho free-ship-bar nay mô tả ngưỡng theo vận chuyển đang hoạt động thay vì cảnh báo rằng thanh này chưa đọc được.
+
 ## [0.125.1] - 2026-12-01
 
 ### Changed
