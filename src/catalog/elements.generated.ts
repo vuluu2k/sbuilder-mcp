@@ -14371,6 +14371,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "defaults": {
       "specials": {
         "thresholdCents": 50000000,
+        "thresholdSource": "shipping",
         "remainingText": "Mua thêm {amount} để được miễn phí vận chuyển",
         "reachedText": "Bạn đã được miễn phí vận chuyển!"
       },
@@ -14528,16 +14529,17 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "animation",
       "class_css"
     ],
-    "description": "A progress bar toward free shipping: a message line (\"Mua thêm 50.000₫ để được miễn phí vận chuyển\") over a track that fills as the cart approaches a merchant-typed threshold. Driven by the cart in the shopper's own browser (no server round-trip), so the message ships empty and the fill sits at 0% until the runtime island hydrates. The threshold is authored on the element itself — there is no site-wide automatic-discount setting this reads from yet.",
+    "description": "A progress bar toward free shipping: a message line (\"Mua thêm 50.000₫ để được miễn phí vận chuyển\") over a track that fills as the cart approaches the threshold. By default (specials.thresholdSource 'shipping') the threshold follows the lowest \"Miễn phí khi đơn từ\" among the site's enabled shipping methods, read LIVE when the page is viewed, so a shipping-settings change needs no republish; the bar is hidden on the published page while no method has a threshold. Set thresholdSource 'manual' plus thresholdCents for a fixed number. Driven by the cart in the shopper's own browser, so the message ships empty and the fill sits at 0% until the runtime island hydrates.",
     "useWhen": [
       "A cart drawer or cart page should nudge shoppers toward a free-shipping minimum",
       "The store already has a de-facto free-shipping cutoff and wants it stated as a live progress bar rather than static text"
     ],
     "avoidWhen": [
-      "The site already has an automatic free-shipping discount configured — this bar cannot read it yet, so the two numbers can silently disagree; state that in the two texts",
       "The exact remaining amount needs to show anywhere the cart total is not known client-side (a server-rendered email, for instance)"
     ],
     "contentTips": [
+      "Leave specials.thresholdSource at 'shipping' to follow the shipping settings; it is the lowest threshold among enabled methods, so a shopper whose zone only that method skips may still pay shipping",
+      "Set specials.thresholdSource 'manual' and specials.thresholdCents for a fixed threshold that ignores the shipping settings",
       "Set specials.stylePreset to a `progress` family preset (progress-soft, progress-heading, progress-square) — one family for this bar and the flash-sale bar; its own trackColor / fillColor still win",
       "Keep the `{amount}` token in remainingText — the island substitutes it with the formatted gap to the threshold; removing it drops the number from the sentence",
       "Write reachedText as a small celebration, not a repeat of remainingText with the amount removed",
@@ -43588,6 +43590,11 @@ export const TRAIT_WRITES: Record<string, TraitDescription> = {
         "target": "specials",
         "writeKey": "thresholdCents",
         "type": "number"
+      },
+      {
+        "target": "specials",
+        "writeKey": "thresholdSource",
+        "type": "string"
       }
     ]
   },

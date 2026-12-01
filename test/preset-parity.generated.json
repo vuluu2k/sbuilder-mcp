@@ -443,6 +443,7 @@
       },
       "specials": {
        "thresholdCents": 50000000,
+       "thresholdSource": "shipping",
        "remainingText": "Mua thêm {amount} để được miễn phí vận chuyển",
        "reachedText": "Bạn đã được miễn phí vận chuyển!"
       },
@@ -3555,6 +3556,7 @@
       },
       "specials": {
        "thresholdCents": 50000000,
+       "thresholdSource": "shipping",
        "remainingText": "Mua thêm {amount} để được miễn phí vận chuyển",
        "reachedText": "Bạn đã được miễn phí vận chuyển!"
       },
@@ -16473,6 +16475,7 @@
       },
       "specials": {
        "thresholdCents": 50000000,
+       "thresholdSource": "shipping",
        "remainingText": "Mua thêm {amount} để được miễn phí vận chuyển",
        "reachedText": "Bạn đã được miễn phí vận chuyển!"
       },

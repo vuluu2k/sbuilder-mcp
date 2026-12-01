@@ -341,6 +341,12 @@ không bao giờ áp lên kết quả unsupported/contact, `0` = tắt) và ph�
 khoảng đó là 400) — chỉ tính cho đơn COD, đơn miễn phí ship vẫn tính, và không bao giờ cộng vào
 kết quả unsupported/contact.
 
+**Nguồn ngưỡng của `free-ship-bar`.** `specials.thresholdSource` là `'shipping'` (mặc định cho
+thanh MỚI: ngưỡng là `freeOverCents` dương thấp nhất trong các phương thức đang bật của site, đọc
+TRỰC TIẾP lúc xem trang từ `GET /_wb/checkout/free-shipping`, nên đổi cài đặt vận chuyển không cần
+publish lại; thanh ẩn cho tới khi có đáp án dương) hoặc `'manual'` (dùng `thresholdCents`). Thanh
+không có khóa này là `'manual'`; không migrate thanh cũ.
+
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` nhận một file xlsx dưới field
 `file` và không đọc JSON. Nạp catalogue: `GET …/products/import-template` với `file: {path}` để
 lưu workbook mẫu (dòng ví dụ và hướng dẫn cột; cột khớp theo tên tiêu đề, bắt buộc có cột `Slug`

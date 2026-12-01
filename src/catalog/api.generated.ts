@@ -3,7 +3,7 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1031,
+  "operations": 1032,
   "definitions": 458,
   "bodyCarrying": 488,
   "bodyUndescribed": 117,
@@ -738,6 +738,19 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "The certificate's public code"
       }
     ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/_wb/checkout/free-shipping",
+    "method": "GET",
+    "path": "/_wb/checkout/free-shipping",
+    "tags": [
+      "storecheckout"
+    ],
+    "summary": "The site's free-shipping threshold",
+    "params": [],
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"

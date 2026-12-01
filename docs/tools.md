@@ -341,6 +341,12 @@ rule is chosen, never on an unsupported/contact outcome, and `0` = off) and the 
 0–10000 = 100%; anything outside is 400) — charged on COD orders only, also on an order whose
 shipping is free, and never on an unsupported/contact outcome.
 
+**`free-ship-bar` threshold source.** `specials.thresholdSource` is `'shipping'` (the default for
+NEW bars: the threshold is the lowest positive `freeOverCents` among the site's enabled methods,
+read LIVE at view time from `GET /_wb/checkout/free-shipping`, so a shipping-settings change
+needs no republish; the bar stays hidden until the answer is positive) or `'manual'` (uses
+`thresholdCents`). A bar without the key is `'manual'`; nothing migrates existing bars.
+
 **Multipart: `file`.** `POST /api/sites/{siteId}/products/import` takes an xlsx under the form
 field `file` and cannot read JSON. Filling a catalogue: `GET …/products/import-template` with
 `file: {path}` saves the workbook (sample rows and a column guide; columns are matched by header

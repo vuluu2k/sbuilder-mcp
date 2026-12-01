@@ -4,7 +4,7 @@
 export const TRANSLATION_SOURCE = {
   "elements": 69,
   "pairs": 215,
-  "neverKeys": 202,
+  "neverKeys": 203,
   "entityTypes": 14
 } as const;
 
@@ -593,6 +593,7 @@ export const NEVER_TRANSLATED: string[] = [
   "tag",
   "target",
   "thresholdCents",
+  "thresholdSource",
   "trackUrl",
   "urlParam",
   "variant",
