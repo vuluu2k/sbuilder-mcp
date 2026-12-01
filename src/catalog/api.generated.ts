@@ -16570,7 +16570,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "pages"
     ],
-    "summary": "List a site's pages",
+    "summary": "List a site's pages; find one by name or slug with q",
     "params": [
       {
         "name": "siteId",
@@ -16578,6 +16578,27 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Site ID"
+      },
+      {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Find by name or slug (case- and accent-insensitive)"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "Page size (max 200; omit for every match)"
+      },
+      {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "Skip this many matches"
       }
     ],
     "bodyDescribed": false,
