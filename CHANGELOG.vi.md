@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.128.0] - 2026-12-02
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.403, nên tham số tìm kiếm `q` của operation liệt kê page truy cập được qua `sb_api_find` và `sb_api_call` nay khớp theo tên hoặc slug mà không phân biệt hoa thường và dấu, và `q=/` khớp với mọi page.
+
 ## [0.127.0] - 2026-12-01
 
 ### Changed
