@@ -46,7 +46,7 @@ import { skinLevelNote } from '../domains/site/fieldskin.js';
 import { siteTheme } from '../domains/site/theme-fetch.js';
 import type { StarterTheme } from '../catalog/theme-types.js';
 import { ensureSiteTheme, pageSessions } from './theme.js';
-import { request, redact, watchPageWrites, onPageSourceWrite, onGlobalWrite, onFormDocumentWrite } from '../transport/http.js';
+import { ApiError, request, redact, watchPageWrites, onPageSourceWrite, onGlobalWrite, onFormDocumentWrite } from '../transport/http.js';
 import { SPEC_GLOBAL_ID, SPEC_GLOBAL_REV, SPEC_OVERLAY_ID, SPEC_OVERLAY_REV, subtreeIds, ancestors, childrenOf, type NodeLike } from '../core/tree.js';
 import { siteToken } from './credentialpick.js';
 import { validateForSave } from '../domains/site/validate.js';
@@ -3389,6 +3389,27 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             names: names.name,
           });
         })().catch(() => null);
+        // THE PLATFORM'S OWN PRE-PUBLISH CHECK (GET …/publish/preview): broken
+        // links, empty images, SEO gaps, slug clashes. Only `problems` is kept —
+        // the cascade above is already computed. A 404 (an older platform) or any other error says so and changes nothing else.
+        // async: siteToken throws synchronously without a credential.
+        const check = await (async () =>
+          request({
+            base: ctx.base,
+            method: 'GET',
+            path: `${path}/preview`,
+            query: { pageIds: body.pageIds.join(',') },
+            token: siteToken(ctx),
+            fetchImpl: ctx.fetchImpl,
+          }))()
+          .then((r) => {
+            const p = (r as { preview?: { problems?: unknown[]; problemsTotal?: number } }).preview;
+            if (!Array.isArray(p?.problems)) throw new Error('no preview.problems in the answer');
+            return { problems: p.problems, problems_total: p.problemsTotal ?? p.problems.length };
+          })
+          .catch((e: unknown) => ({
+            problems_note: `Pre-publish check not run (${e instanceof ApiError && e.status === 404 ? 'this platform has no /publish/preview' : e instanceof Error ? e.message : String(e)}); links, images and SEO were not checked.`,
+          }));
         const shared = preview?.shared_unpublished ?? [];
         const cascade = ctx.notices.once(
           'publish-cascade',
@@ -3419,6 +3440,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           would_post: path,
           body,
           ...(preview ? { would_cascade: preview.would_cascade } : {}),
+          ...check,
           ...draftNote(drafts, fresh),
           ...(cascade ? { cascade_note: cascade } : {}),
         });

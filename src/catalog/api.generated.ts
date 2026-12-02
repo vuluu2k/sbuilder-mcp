@@ -3,8 +3,8 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1032,
-  "definitions": 458,
+  "operations": 1034,
+  "definitions": 465,
   "bodyCarrying": 488,
   "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
@@ -23130,6 +23130,62 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   },
   {
+    "id": "get:/api/sites/{siteId}/publish/check",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/publish/check",
+    "tags": [
+      "pages"
+    ],
+    "summary": "Live check: is the site's own public address serving what was published",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "pageIds",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Comma-separated page ids, at most 5 (omit = the homepage)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/publish/preview",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/publish/preview",
+    "tags": [
+      "pages"
+    ],
+    "summary": "Preview a publish (read-only): pages and their change, shared edits, problems",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "pageIds",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Comma-separated page ids (omit = every page)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
     "id": "get:/api/sites/{siteId}/published",
     "method": "GET",
     "path": "/api/sites/{siteId}/published",
@@ -33890,6 +33946,116 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_page.LiveCheck": {
+    "type": "object",
+    "properties": {
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "pageId": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "serving": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_page.PreviewPage": {
+    "type": "object",
+    "properties": {
+      "change": {
+        "type": "string"
+      },
+      "isHomepage": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "pageId": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_page.PreviewShared": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "description": "\"global\" | \"overlay\"",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "pages": {
+        "type": "integer"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_page.PublishPreview": {
+    "type": "object",
+    "properties": {
+      "pages": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.PreviewPage"
+        }
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.PublishProblem"
+        }
+      },
+      "problemsTotal": {
+        "type": "integer"
+      },
+      "shared": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.PreviewShared"
+        }
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_page.PublishProblem": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "nodeId": {
+        "type": "string"
+      },
+      "pageId": {
+        "type": "string"
+      }
+    }
+  },
   "github_com_webbuilder_server_internal_page.SiteOverlay": {
     "type": "object",
     "properties": {
@@ -40160,6 +40326,28 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "service": {
         "type": "string"
+      }
+    }
+  },
+  "internal_page_rest.publishCheckResponse": {
+    "type": "object",
+    "properties": {
+      "checks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.LiveCheck"
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    }
+  },
+  "internal_page_rest.publishPreviewResponse": {
+    "type": "object",
+    "properties": {
+      "preview": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_page.PublishPreview"
       }
     }
   },

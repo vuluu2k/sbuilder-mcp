@@ -1780,9 +1780,9 @@ than sent: one unknown id makes the platform refuse the whole publish. The memor
 through the editor or `sb_api_call`, or unpublished, the page is forgotten and the timestamps
 answer again.
 
-The platform has no cascade-preview API — `cascadeTargets` runs inside publish only — so the dry
-run COMPUTES the list from the same inputs (`would_cascade`, below); the rule is said ONCE per
+The dry run COMPUTES the cascade list itself from the same inputs (`would_cascade`, below); the rule is said ONCE per
 process as `cascade_note`, and the real publish names the pages under `cascaded`.
+The dry run also carries the platform's own pre-publish check (`GET /api/sites/{id}/publish/preview`) as `problems` (`{code, pageId?, nodeId?, detail}`) and `problems_total`; on a 404 (an older platform) or any other error it adds `problems_note` instead and changes nothing else.
 
 **It reports WHICH REVISION went live** — `id` (the published row), `publishedAt`, and
 `fromVersionId` (the draft version it was compiled from). Those three answer the question a

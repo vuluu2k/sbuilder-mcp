@@ -1738,9 +1738,10 @@ gửi đi: chỉ một id lạ là nền tảng từ chối cả lần publish. 
 đã ghi và chỉ còn hiệu lực khi trang vẫn mang đúng giá trị đó — trang được publish qua editor hay
 `sb_api_call`, hoặc bị gỡ publish, thì bị quên và mốc thời gian trả lời lại.
 
-Nền tảng không có API xem trước cascade — `cascadeTargets` chỉ chạy bên trong publish — nên dry
-run TỰ TÍNH danh sách từ cùng các đầu vào (`would_cascade`, xem bên dưới); quy tắc được nói MỘT lần
+Dry run TỰ TÍNH danh sách cascade từ cùng các đầu vào (`would_cascade`, xem bên dưới);
+quy tắc được nói MỘT lần
 mỗi process dưới `cascade_note`, và lần publish thật gọi tên các trang ở `cascaded`.
+Dry run còn mang bước kiểm tra trước khi publish của chính nền tảng (`GET /api/sites/{id}/publish/preview`) dưới `problems` (`{code, pageId?, nodeId?, detail}`) và `problems_total`; gặp 404 (nền tảng cũ) hay lỗi khác thì thêm `problems_note` thay vào, không đổi gì khác.
 
 **Nó báo BẢN NÀO đã lên live** — `id` (dòng published), `publishedAt`, và `fromVersionId`
 (bản nháp mà nó được biên dịch từ đó). Ba trường này trả lời đúng câu người gọi hỏi ngay sau
