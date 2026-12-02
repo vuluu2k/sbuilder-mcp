@@ -30754,7 +30754,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "query",
         "required": false,
         "type": "string",
-        "description": "Search over name, slug and path"
+        "description": "Search: matches name or slug ignoring case and accents (gioi thieu finds Giới thiệu); name+slug+path also match as a plain case-insensitive substring, so a query spanning fields ignores only case. The accent-blind match reads a mixed Latin + non-Latin query by its Latin part. q=/ matches every page on v1 (filter isHomepage for the homepage)"
       },
       {
         "name": "type",
@@ -30824,7 +30824,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "query",
         "required": false,
         "type": "string",
-        "description": "Search over name, slug and path"
+        "description": "Search: matches name or slug ignoring case and accents (gioi thieu finds Giới thiệu); name+slug+path also match as a plain case-insensitive substring, so a query spanning fields ignores only case. The accent-blind match reads a mixed Latin + non-Latin query by its Latin part. q=/ matches every page on v1 (filter isHomepage for the homepage)"
       },
       {
         "name": "type",
