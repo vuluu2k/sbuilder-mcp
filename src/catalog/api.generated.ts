@@ -1930,7 +1930,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep."
       }
     ],
     "bodyDescribed": true,
@@ -1951,7 +1951,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep."
       }
     ],
     "bodyDescribed": true,
@@ -34124,6 +34124,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "edit": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIModelChoiceView"
+      },
+      "escalate": {
+        "description": "Escalate: re-run a failed Edit-model turn once on Build. A PUT that omits it\nKEEPS the stored value (an older admin tab saving prices must not switch it\noff); a GET always carries it as a bool.",
+        "type": "boolean"
       },
       "prices": {
         "type": "object",

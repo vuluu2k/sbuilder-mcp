@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 3998
+  "structsRead": 4032
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -7385,6 +7385,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "prices",
         "type": "{ [string]: number }"
+      },
+      {
+        "name": "escalate",
+        "type": "boolean | null",
+        "note": "Escalate: re-run a failed Edit-model turn once on Build."
       }
     ],
     "source": "go",
