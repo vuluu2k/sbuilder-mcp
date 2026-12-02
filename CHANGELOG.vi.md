@@ -6,6 +6,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.130.0] - 2026-12-02
+
+### Added
+- Dry run của `sb_publish` nay hỏi bản xem trước publish của nền tảng và trả về `problems` cùng `problems_total` liệt kê những gì sẽ hỏng, như page bị thiếu, trùng slug, liên kết hoặc mục menu trỏ tới page chưa publish, ảnh trống và SEO trống, còn nền tảng cũ hơn chỉ thêm `problems_note`.
+- `sb_api_find` và `sb_api_call` nay truy cập được các operation `/publish/preview` và `/publish/check`, tổng cộng 1034 operation.
+
 ## [0.129.0] - 2026-12-02
 
 ### Changed

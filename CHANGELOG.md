@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.130.0] - 2026-12-02
+
+### Added
+- The `sb_publish` dry run now asks the platform's publish preview and returns `problems` and `problems_total` listing what would break, such as missing pages, slug conflicts, links or menu items to unpublished pages, empty images and empty SEO, while an older platform adds only `problems_note`.
+- `sb_api_find` and `sb_api_call` can now reach the `/publish/preview` and `/publish/check` operations, for 1034 operations in total.
+
 ## [0.129.0] - 2026-12-02
 
 ### Changed
