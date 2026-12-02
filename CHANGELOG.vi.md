@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.129.0] - 2026-12-02
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.411, nên operation cấu hình AI models truy cập được qua `sb_api_find` và `sb_api_call` nay nhận thêm `escalate` kiểu boolean để chạy lại một lần trên Build khi lượt dùng Edit model thất bại, và PUT bỏ qua trường này sẽ giữ nguyên giá trị đã lưu.
+
 ## [0.128.0] - 2026-12-02
 
 ### Changed
