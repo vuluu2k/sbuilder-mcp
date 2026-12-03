@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.131.0] - 2026-12-03
+
+### Added
+- `sb_api_find` và `sb_api_call` nay truy cập được thao tác đọc theme-usage cho biết một màu theme token hoặc look (style preset) được dùng ở đâu, tổng cộng 1035 operation.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.417, nên operation yêu cầu trả hàng truy cập được qua `sb_api_find` và `sb_api_call` được tách thành thao tác đọc danh sách và thao tác ghi riêng để merchant tạo yêu cầu trả hàng.
+
 ## [0.130.0] - 2026-12-02
 
 ### Added
