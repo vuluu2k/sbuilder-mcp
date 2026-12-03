@@ -3,9 +3,9 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1034,
-  "definitions": 465,
-  "bodyCarrying": 488,
+  "operations": 1035,
+  "definitions": 468,
+  "bodyCarrying": 485,
   "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
@@ -16655,6 +16655,41 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   },
   {
+    "id": "get:/api/sites/{siteId}/pages/theme-usage",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pages/theme-usage",
+    "tags": [
+      "pages"
+    ],
+    "summary": "Where a theme colour token or look is used",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "color",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Colour token id (exactly one of color / preset)"
+      },
+      {
+        "name": "preset",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Look (style preset) id (exactly one of color / preset)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
     "id": "get:/api/sites/{siteId}/pages/{pageId}",
     "method": "GET",
     "path": "/api/sites/{siteId}/pages/{pageId}",
@@ -24326,7 +24361,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "returns"
     ],
-    "summary": "List return requests, or file one as the merchant",
+    "summary": "List return requests",
     "params": [
       {
         "name": "siteId",
@@ -24376,17 +24411,10 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": false,
         "type": "integer",
         "description": "Page offset"
-      },
-      {
-        "name": "request",
-        "in": "body",
-        "required": false,
-        "type": "object",
-        "description": "Return to create (POST only)"
       }
     ],
-    "bodyDescribed": true,
-    "bodyRef": "github_com_webbuilder_server_internal_returns.Request",
+    "bodyDescribed": false,
+    "bodyRef": null,
     "credential": "siteScoped"
   },
   {
@@ -24396,7 +24424,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "returns"
     ],
-    "summary": "List return requests, or file one as the merchant",
+    "summary": "File a return as the merchant",
     "params": [
       {
         "name": "siteId",
@@ -24406,53 +24434,11 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "Site ID"
       },
       {
-        "name": "status",
-        "in": "query",
-        "required": false,
-        "type": "string",
-        "description": "requested | approved | rejected | received | refunded | cancelled"
-      },
-      {
-        "name": "order",
-        "in": "query",
-        "required": false,
-        "type": "string",
-        "description": "Filter to one order"
-      },
-      {
-        "name": "customer",
-        "in": "query",
-        "required": false,
-        "type": "string",
-        "description": "Filter to one customer"
-      },
-      {
-        "name": "q",
-        "in": "query",
-        "required": false,
-        "type": "string",
-        "description": "Search the order number and the shopper's comment"
-      },
-      {
-        "name": "limit",
-        "in": "query",
-        "required": false,
-        "type": "integer",
-        "description": "Page size (max 200)"
-      },
-      {
-        "name": "offset",
-        "in": "query",
-        "required": false,
-        "type": "integer",
-        "description": "Page offset"
-      },
-      {
         "name": "request",
         "in": "body",
-        "required": false,
+        "required": true,
         "type": "object",
-        "description": "Return to create (POST only)"
+        "description": "Return to create"
       }
     ],
     "bodyDescribed": true,
@@ -24466,7 +24452,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "returns"
     ],
-    "summary": "Read, answer or remove one return request",
+    "summary": "Read one return request",
     "params": [
       {
         "name": "siteId",
@@ -24481,17 +24467,10 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Return ID"
-      },
-      {
-        "name": "request",
-        "in": "body",
-        "required": false,
-        "type": "object",
-        "description": "Fields to update (PUT only)"
       }
     ],
-    "bodyDescribed": true,
-    "bodyRef": "github_com_webbuilder_server_internal_returns.Request",
+    "bodyDescribed": false,
+    "bodyRef": null,
     "credential": "siteScoped"
   },
   {
@@ -24501,7 +24480,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "returns"
     ],
-    "summary": "Read, answer or remove one return request",
+    "summary": "Answer one return request",
     "params": [
       {
         "name": "siteId",
@@ -24520,9 +24499,9 @@ export const API_OPERATIONS: ApiOperation[] = [
       {
         "name": "request",
         "in": "body",
-        "required": false,
+        "required": true,
         "type": "object",
-        "description": "Fields to update (PUT only)"
+        "description": "Fields to update"
       }
     ],
     "bodyDescribed": true,
@@ -24536,7 +24515,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "returns"
     ],
-    "summary": "Read, answer or remove one return request",
+    "summary": "Remove one return request",
     "params": [
       {
         "name": "siteId",
@@ -24551,17 +24530,10 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Return ID"
-      },
-      {
-        "name": "request",
-        "in": "body",
-        "required": false,
-        "type": "object",
-        "description": "Fields to update (PUT only)"
       }
     ],
-    "bodyDescribed": true,
-    "bodyRef": "github_com_webbuilder_server_internal_returns.Request",
+    "bodyDescribed": false,
+    "bodyRef": null,
     "credential": "siteScoped"
   },
   {
@@ -34080,6 +34052,40 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_page.ThemeUsageResult": {
+    "type": "object",
+    "properties": {
+      "nodes": {
+        "type": "integer"
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.ThemeUsageRow"
+        }
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_page.ThemeUsageRow"
+        }
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_page.ThemeUsageRow": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "nodes": {
+        "type": "integer"
+      }
+    }
+  },
   "github_com_webbuilder_server_internal_page.UpdatePageInput": {
     "type": "object",
     "properties": {
@@ -40348,6 +40354,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
     "properties": {
       "preview": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_page.PublishPreview"
+      }
+    }
+  },
+  "internal_page_rest.themeUsageResponse": {
+    "type": "object",
+    "properties": {
+      "usage": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_page.ThemeUsageResult"
       }
     }
   },
