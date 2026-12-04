@@ -4398,6 +4398,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "readData",
         "type": "boolean",
         "note": "ReadData: the client's thread has read shop data (editoragent."
+      },
+      {
+        "name": "readShopper",
+        "type": "boolean",
+        "note": "ReadShopper: the chain has read shopper-written data (editoragent."
       }
     ],
     "source": "go",

@@ -237,11 +237,21 @@ export function liveEventTable(
   const meta = ELEMENTS[node?.data?.type ?? ''];
   if (!meta?.events) return undefined;
   const table = (hasPurchaseBinding(node?.bindings) && meta.bindingEvents) || meta.events;
-  if (!table.click || table.click.includes('close_popup')) return table;
+  if (!table.click) return table;
+  // close_popup closes the pop-up the node stands in, so it is offered only
+  // inside one — on every trigger — even where the meta lists it (button and
+  // icon do since web_builder v1.0.427, mirroring editor events.ts whyNoHost).
+  let inPopup = false;
   const seen = new Set<string>();
   for (let p = node?.data?.parent; p && !seen.has(p); p = nodes[p]?.data?.parent) {
     seen.add(p);
-    if (nodes[p]?.data?.type === 'popup') return { ...table, click: [...table.click, 'close_popup'] };
+    if (nodes[p]?.data?.type === 'popup') { inPopup = true; break; }
   }
-  return table;
+  if (inPopup) {
+    return table.click.includes('close_popup') ? table : { ...table, click: [...table.click, 'close_popup'] };
+  }
+  if (!Object.values(table).some((a) => a.includes('close_popup'))) return table;
+  return Object.fromEntries(
+    Object.entries(table).map(([k, a]) => [k, a.filter((x) => x !== 'close_popup')]),
+  );
 }
