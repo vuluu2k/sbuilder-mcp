@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.132.0] - 2026-12-04
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.427, nên các element button và icon nay có sự kiện `close_popup`, và `sb_event` vẫn từ chối sự kiện này ngoài pop-up.
+
 ## [0.131.0] - 2026-12-03
 
 ### Added

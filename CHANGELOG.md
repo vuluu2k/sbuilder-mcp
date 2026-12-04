@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.132.0] - 2026-12-04
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.427, so button and icon elements now offer the `close_popup` event, and `sb_event` still refuses it outside a pop-up.
+
 ## [0.131.0] - 2026-12-03
 
 ### Added
