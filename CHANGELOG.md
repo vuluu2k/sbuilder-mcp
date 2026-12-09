@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.135.0] - 2026-12-09
+
+- feat(catalog): admin ai-models reference screenshot settings (web_builder v1.0.434)
+
 ## [0.134.0] - 2026-12-09
 
 - feat(catalog): sync web_builder v1.0.433 — site-build credits and admin AI pricing
