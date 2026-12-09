@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 473,
-  "shaped": 380,
-  "fromHandlers": 369,
+  "writeOperations": 474,
+  "shaped": 381,
+  "fromHandlers": 370,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 4110
+  "structsRead": 4117
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4448,6 +4448,20 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     ],
     "source": "go",
     "goType": "editoragent.SettingsInput"
+  },
+  "post:/api/sites/{siteId}/ai/conversations/{id}/notes": {
+    "fields": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "report",
+        "type": "object"
+      }
+    ],
+    "source": "go",
+    "goType": "(inline)"
   },
   "post:/api/sites/{siteId}/ai/models": {
     "fields": [

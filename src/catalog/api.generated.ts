@@ -3,10 +3,10 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1035,
+  "operations": 1036,
   "definitions": 473,
-  "bodyCarrying": 485,
-  "bodyUndescribed": 117,
+  "bodyCarrying": 486,
+  "bodyUndescribed": 118,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
 
@@ -5530,6 +5530,41 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Conversation ID"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/ai/conversations/{id}/notes",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/ai/conversations/{id}/notes",
+    "tags": [
+      "sites"
+    ],
+    "summary": "Keep a site build's summary in its conversation",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Conversation ID"
+      },
+      {
+        "name": "note",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "kind (siteBuild) and report — the build's structured report"
       }
     ],
     "bodyDescribed": false,
