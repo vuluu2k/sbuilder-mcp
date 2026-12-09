@@ -4,7 +4,7 @@ import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
   "operations": 1035,
-  "definitions": 472,
+  "definitions": 473,
   "bodyCarrying": 485,
   "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
@@ -1930,7 +1930,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. pricing is read-only and ignored."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey). pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
@@ -1951,7 +1951,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. pricing is read-only and ignored."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey). pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
@@ -34362,6 +34362,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
             "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIPricingView"
           }
         ]
+      },
+      "referenceShots": {
+        "description": "ReferenceShots: the screenshot of a reference URL typed in a site-build\nprompt. GET always carries it (never the key); a PUT that omits it, or any\nfield of it, KEEPS the stored value.",
+        "allOf": [
+          {
+            "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIReferenceShotsView"
+          }
+        ]
       }
     }
   },
@@ -34396,6 +34404,23 @@ export const API_DEFINITIONS: Record<string, unknown> = {
           "type": "number",
           "format": "float64"
         }
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.AIReferenceShotsView": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean"
+      },
+      "hasKey": {
+        "type": "boolean"
+      },
+      "key": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
       }
     }
   },

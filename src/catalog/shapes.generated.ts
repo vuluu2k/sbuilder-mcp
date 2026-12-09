@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 4095
+  "structsRead": 4110
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -7414,6 +7414,29 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "claimCheck",
         "type": "boolean | null",
         "note": "ClaimCheck: one extra cheap AI call per platform-paid site build that drops shop claims the prompt never typed. Omitted on PUT KEEPS the stored value; a GET always carries it."
+      },
+      {
+        "name": "referenceShots",
+        "type": "AIReferenceShotsView | null",
+        "note": "ReferenceShots: the screenshot of a reference URL typed in a site-build prompt.",
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "boolean | null"
+          },
+          {
+            "name": "provider",
+            "type": "string | null"
+          },
+          {
+            "name": "hasKey",
+            "type": "boolean"
+          },
+          {
+            "name": "key",
+            "type": "string | null"
+          }
+        ]
       },
       {
         "name": "pricing",
