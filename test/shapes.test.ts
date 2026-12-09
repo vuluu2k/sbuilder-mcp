@@ -17,7 +17,9 @@ describe('request shapes recovered from the handlers', () => {
   // the first name left the arm unrecognised — the trailing `:` never followed
   // it — so every decode inside belonged to no method.
   it('reads an arm that serves two methods at once', () => {
-    expect(names('put:/api/sites/{siteId}/roles/{roleId}')).toEqual(['name', 'permissions']);
+    // site/rest: `case http.MethodPatch, http.MethodPut:` — PUT is the SECOND name.
+    // (roles moved to a swagger-described body in web_builder v1.0.437.)
+    expect(names('put:/api/sites/{siteId}')).toEqual(expect.arrayContaining(['name', 'slug']));
   });
 
   // A doc block is not always above its function. products/rest stacks

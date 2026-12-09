@@ -4,9 +4,9 @@ import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
   "operations": 1036,
-  "definitions": 473,
+  "definitions": 477,
   "bodyCarrying": 486,
-  "bodyUndescribed": 118,
+  "bodyUndescribed": 114,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
 
@@ -6286,10 +6286,17 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Site ID"
+      },
+      {
+        "name": "article",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "article to create; a new article is a draft unless status says otherwise"
       }
     ],
-    "bodyDescribed": false,
-    "bodyRef": null,
+    "bodyDescribed": true,
+    "bodyRef": "internal_blog_rest.ArticleBody",
     "credential": "siteScoped"
   },
   {
@@ -6342,10 +6349,17 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Article ID"
+      },
+      {
+        "name": "article",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "the whole article (PUT replaces it: send every field you keep)"
       }
     ],
-    "bodyDescribed": false,
-    "bodyRef": null,
+    "bodyDescribed": true,
+    "bodyRef": "internal_blog_rest.ArticleBody",
     "credential": "siteScoped"
   },
   {
@@ -24873,13 +24887,6 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Site ID"
-      },
-      {
-        "name": "role",
-        "in": "body",
-        "required": false,
-        "type": "object",
-        "description": "name + permissions (POST/PUT)"
       }
     ],
     "bodyDescribed": false,
@@ -24910,8 +24917,8 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "name + permissions (POST/PUT)"
       }
     ],
-    "bodyDescribed": false,
-    "bodyRef": null,
+    "bodyDescribed": true,
+    "bodyRef": "internal_site_rest.RoleBody",
     "credential": "siteScoped"
   },
   {
@@ -24931,6 +24938,13 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "Site ID"
       },
       {
+        "name": "roleId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Role ID"
+      },
+      {
         "name": "role",
         "in": "body",
         "required": false,
@@ -24938,8 +24952,8 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "name + permissions (POST/PUT)"
       }
     ],
-    "bodyDescribed": false,
-    "bodyRef": null,
+    "bodyDescribed": true,
+    "bodyRef": "internal_site_rest.RoleBody",
     "credential": "siteScoped"
   },
   {
@@ -24959,11 +24973,11 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "Site ID"
       },
       {
-        "name": "role",
-        "in": "body",
-        "required": false,
-        "type": "object",
-        "description": "name + permissions (POST/PUT)"
+        "name": "roleId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Role ID"
       }
     ],
     "bodyDescribed": false,
@@ -31959,6 +31973,30 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "string"
       }
     }
+  },
+  "github_com_webbuilder_server_internal_blog.ArticleBodyType": {
+    "type": "string",
+    "enum": [
+      "richtext",
+      "page"
+    ],
+    "x-enum-varnames": [
+      "ArticleBodyTypeRichtext",
+      "ArticleBodyTypePage"
+    ]
+  },
+  "github_com_webbuilder_server_internal_blog.ArticleStatus": {
+    "type": "string",
+    "enum": [
+      "draft",
+      "published",
+      "archived"
+    ],
+    "x-enum-varnames": [
+      "ArticleStatusDraft",
+      "ArticleStatusPublished",
+      "ArticleStatusArchived"
+    ]
   },
   "github_com_webbuilder_server_internal_blog.SEO": {
     "type": "object",
@@ -40059,6 +40097,50 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "internal_blog_rest.ArticleBody": {
+    "type": "object",
+    "properties": {
+      "author": {
+        "type": "string"
+      },
+      "bodyType": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_blog.ArticleBodyType"
+      },
+      "categoryIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "content": {
+        "type": "string"
+      },
+      "coverImage": {
+        "type": "string"
+      },
+      "seo": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_blog.SEO"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_blog.ArticleStatus"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "title": {
+        "type": "string"
+      }
+    }
+  },
   "internal_codecomponents_rest.RenderRequest": {
     "type": "object",
     "properties": {
@@ -43350,6 +43432,75 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "draft": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_shipping.Patch"
+      }
+    }
+  },
+  "internal_site_rest.RoleBody": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "permissions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "site.update",
+            "member.read",
+            "member.manage",
+            "role.manage",
+            "site.export",
+            "pos.manage",
+            "template.manage",
+            "products.read",
+            "products.write",
+            "orders.read",
+            "orders.write",
+            "customers.read",
+            "customers.write",
+            "discounts.read",
+            "discounts.write",
+            "blog.read",
+            "blog.write",
+            "integrations.read",
+            "integrations.write",
+            "pages.read",
+            "pages.write",
+            "theme.read",
+            "theme.write",
+            "media.read",
+            "media.write",
+            "codefiles.read",
+            "codefiles.write",
+            "webhooks.read",
+            "webhooks.write",
+            "collections.read",
+            "collections.write",
+            "forms.read",
+            "forms.write",
+            "chat.read",
+            "chat.write",
+            "translations.read",
+            "translations.write",
+            "appdata.read",
+            "appdata.write",
+            "billing.read",
+            "billing.write",
+            "courses.read",
+            "courses.write",
+            "pos.read",
+            "pos.write",
+            "payroll.read",
+            "payroll.write",
+            "tickets.read",
+            "tickets.write",
+            "gate.read",
+            "gate.write",
+            "functions.read",
+            "functions.write"
+          ]
+        }
       }
     }
   },

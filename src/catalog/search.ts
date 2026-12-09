@@ -304,6 +304,21 @@ const copiedBodyDonor = (() => {
   return (id: string): string | undefined => (byId ??= build()).get(id);
 })();
 
+/** One level of a body definition's property `$ref`s, inlined: a sheet that says
+ *  `{"$ref": "#/definitions/…ArticleStatus"}` names a definition the caller cannot
+ *  open, so the allowed values (`draft | published | archived`) never reach it. */
+function inlineRefs(def: unknown): unknown {
+  const props = (def as { properties?: Record<string, Record<string, unknown>> } | undefined)?.properties;
+  if (!props) return def;
+  const open = (v: Record<string, unknown>): Record<string, unknown> => {
+    const ref = typeof v.$ref === 'string' ? v.$ref.replace('#/definitions/', '') : null;
+    if (ref && API_DEFINITIONS[ref]) return API_DEFINITIONS[ref] as Record<string, unknown>;
+    const items = v.items as Record<string, unknown> | undefined;
+    return items ? { ...v, items: open(items) } : v;
+  };
+  return { ...(def as object), properties: Object.fromEntries(Object.entries(props).map(([k, v]) => [k, open(v)])) };
+}
+
 export function describeOperation(op: ApiOperation): Record<string, unknown> {
   const out: Record<string, unknown> = {
     id: op.id,
@@ -516,7 +531,7 @@ export function describeOperation(op: ApiOperation): Record<string, unknown> {
   }
 
   if (hasBody && op.bodyDescribed && op.bodyRef) {
-    out.body_schema = API_DEFINITIONS[op.bodyRef];
+    out.body_schema = inlineRefs(API_DEFINITIONS[op.bodyRef]);
   } else if (hasBody) {
     out.body_warning =
       'This operation takes a body, but the OpenAPI document does not describe its shape ' +

@@ -457,18 +457,18 @@ describe('#77 the sb_undo listing is compact and names the template', () => {
 
 /* #72 ---------------------------------------------------------------------- */
 
-describe('#72 a call sheet lists a named string type\'s values, and what renders', () => {
-  type F = { name: string; type: string; note?: string };
-  const field = (name: string): F => {
-    const fields = (JSON.parse(JSON.stringify(describeOperation(findOperation('post:/api/sites/{siteId}/articles')!))) as { body_shape: { fields: F[] } })
-      .body_shape.fields;
-    return fields.find((f) => f.name === name)!;
-  };
-  it('status and bodyType carry their values; the sheet says only richtext renders and only published is served', () => {
-    expect(field('status').type).toBe('"draft" | "published" | "archived"');
-    expect(field('status').note).toContain('StorefrontVisible() is true only for "published"');
-    expect(field('bodyType').type).toBe('"richtext" | "page"');
-    expect(field('bodyType').note).toContain('BodyTypeRenders() is true only for "richtext"');
+describe('#72 a call sheet lists a named string type\'s values', () => {
+  // Since web_builder v1.0.437 the article body is swagger-described (ArticleBody),
+  // so the sheet carries body_schema; its enum $refs are inlined so the values show.
+  const prop = (name: string) =>
+    ((describeOperation(findOperation('post:/api/sites/{siteId}/articles')!) as { body_schema: { properties: Record<string, { enum?: string[]; $ref?: string }> } })
+      .body_schema.properties[name]);
+  it('status and bodyType carry their values, not a $ref the caller cannot open', () => {
+    expect(prop('status').enum).toEqual(['draft', 'published', 'archived']);
+    expect(prop('bodyType').enum).toEqual(['richtext', 'page']);
+    expect(prop('status').$ref).toBeUndefined();
+    expect(prop('doc')).toBeUndefined();
+    expect(prop('title')).toBeDefined();
   });
 
   it('a type with consts but no predicate stays silent — its consts may be a subset (site.Role)', () => {
