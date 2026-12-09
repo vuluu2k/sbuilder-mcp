@@ -34294,6 +34294,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "build": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIModelChoiceView"
       },
+      "claimCheck": {
+        "description": "ClaimCheck: one extra cheap AI call per platform-paid site build that drops\nshop claims the prompt never typed. Omitted on PUT KEEPS the stored value;\na GET always carries it.",
+        "type": "boolean"
+      },
       "edit": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIModelChoiceView"
       },

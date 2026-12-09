@@ -16235,6 +16235,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Use a consistent image ratio (config.featureImageRatio) so the layout does not jump between images — default is a uniform 1:1 square; \"auto\" uses each image's natural size.",
       "Hover-zoom is on by default at 150% (config.hoverZoomValue); set it to 100 to disable, or raise it up to 300 for a closer zoom.",
       "Nav arrows sit \"inside\" (overlaid) or \"outside\" the image via config.listNavPosition.",
+      "config.showNav is per breakpoint: keep base true and set responsive.mobile.config.showNav = false to drop the arrows on phones (swipe/dots remain); a breakpoint set to true shows them even when base is false.",
       "config.hoverSwapImage fades in the NEXT gallery photo while the pointer is on the tile OR anywhere on the linked product card around it — the product-grid effect, nothing else to set. It needs a gallery of 2+ (a product with one photo just holds still), is off by default, and does nothing on a touch screen (no pointer), so a phone keeps the first photo. A product-bound tile shown with NO product in context renders its grey placeholders, and the swap then fades to the next placeholder."
     ],
     "semantics": [

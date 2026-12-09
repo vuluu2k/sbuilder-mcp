@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 4048
+  "structsRead": 4087
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -7395,6 +7395,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "escalate",
         "type": "boolean | null",
         "note": "Escalate: re-run a failed Edit-model turn once on Build."
+      },
+      {
+        "name": "claimCheck",
+        "type": "boolean | null",
+        "note": "ClaimCheck: one extra cheap AI call per platform-paid site build that drops shop claims the prompt never typed. Omitted on PUT KEEPS the stored value; a GET always carries it."
       }
     ],
     "source": "go",
