@@ -6,6 +6,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.133.1] - 2026-12-09
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.432, nên request shape truy cập được qua `sb_api_find` và `sb_api_call` nay có thêm tùy chọn `claimCheck`, giúp loại bỏ các tuyên bố về cửa hàng mà prompt chưa từng nhập khi tạo site do nền tảng chi trả.
+- Hướng dẫn `showNav` của carousel nay giải thích rằng thiết lập này áp dụng theo từng breakpoint, nên có thể chỉ ẩn mũi tên trên điện thoại trong khi vuốt và dấu chấm vẫn còn.
+
 ## [0.132.0] - 2026-12-04
 
 ### Changed

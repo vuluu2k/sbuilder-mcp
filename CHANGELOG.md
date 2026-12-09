@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.133.1] - 2026-12-09
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.432, so the request shape reachable through `sb_api_find` and `sb_api_call` now includes the `claimCheck` option, which drops shop claims the prompt never typed during platform-paid site builds.
+- The carousel `showNav` guidance now explains that the setting is per breakpoint, so arrows can be hidden on phones only while swipe and dots remain.
+
 ## [0.133.0] - 2026-12-09
 
 - feat(catalog): sync with web_builder v1.0.432
