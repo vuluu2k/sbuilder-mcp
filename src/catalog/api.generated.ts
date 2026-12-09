@@ -4,7 +4,7 @@ import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
   "operations": 1035,
-  "definitions": 468,
+  "definitions": 472,
   "bodyCarrying": 485,
   "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
@@ -1820,7 +1820,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. monthlyCredits 0 to 1000000; 0 grants nothing."
+        "description": "PUT only. monthlyCredits 0 to 1000000; 0 still grants one site build (effectiveMonthly). buildEstimate and effectiveMonthly are read-only: a PUT ignores them."
       }
     ],
     "bodyDescribed": true,
@@ -1841,7 +1841,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. monthlyCredits 0 to 1000000; 0 grants nothing."
+        "description": "PUT only. monthlyCredits 0 to 1000000; 0 still grants one site build (effectiveMonthly). buildEstimate and effectiveMonthly are read-only: a PUT ignores them."
       }
     ],
     "bodyDescribed": true,
@@ -1930,7 +1930,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
@@ -1951,7 +1951,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
@@ -5564,7 +5564,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "question (required), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
+        "description": "question (required), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent), siteBuild (this request is a step of a live site build: it may run below zero down to one build's estimate) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
       }
     ],
     "bodyDescribed": false,
@@ -34195,11 +34195,32 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_platformadmin.AIBuildProfileView": {
+    "type": "object",
+    "properties": {
+      "cachedInput": {
+        "type": "integer"
+      },
+      "input": {
+        "type": "integer"
+      },
+      "output": {
+        "type": "integer"
+      }
+    }
+  },
   "github_com_webbuilder_server_internal_platformadmin.AIFreeCreditsView": {
     "type": "object",
     "properties": {
+      "buildEstimate": {
+        "description": "BuildEstimate is the credits one whole site build costs on the current\nbuild model, and EffectiveMonthly the grant an account really receives\n(MonthlyCredits lifted to that estimate plus headroom). READ-ONLY: a PUT\nignores both, they are computed from the build model and its percent.",
+        "type": "integer"
+      },
+      "effectiveMonthly": {
+        "type": "integer"
+      },
       "monthlyCredits": {
-        "description": "MonthlyCredits is what each account gets a month, no rollover. 0 is none.",
+        "description": "MonthlyCredits is the admin's monthly grant per account, no rollover. 0\nis lifted to one site build plus headroom (EffectiveMonthly), like any\nvalue below it.",
         "type": "integer"
       }
     }
@@ -34288,6 +34309,29 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_platformadmin.AIModelPricingView": {
+    "type": "object",
+    "properties": {
+      "buildCredits": {
+        "type": "integer"
+      },
+      "model": {
+        "type": "string"
+      },
+      "percent": {
+        "type": "integer"
+      },
+      "price": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIVendorPrice"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      }
+    }
+  },
   "github_com_webbuilder_server_internal_platformadmin.AIModelsView": {
     "type": "object",
     "properties": {
@@ -34310,6 +34354,71 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "additionalProperties": {
           "type": "integer"
         }
+      },
+      "pricing": {
+        "description": "Pricing is READ-ONLY context for choosing a percent: vendor prices and the\ncost of one site build per model. A PUT ignores it.",
+        "allOf": [
+          {
+            "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIPricingView"
+          }
+        ]
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.AIPricingView": {
+    "type": "object",
+    "properties": {
+      "buildProfile": {
+        "description": "BuildProfile is the tokens one site build sends, measured at ProfileAsOf.",
+        "allOf": [
+          {
+            "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIBuildProfileView"
+          }
+        ]
+      },
+      "fxAsOf": {
+        "type": "string"
+      },
+      "models": {
+        "description": "Models covers every model with a vendor price plus the saved build model,\nedit model and price keys, one row per model id.",
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_platformadmin.AIModelPricingView"
+        }
+      },
+      "profileAsOf": {
+        "type": "string"
+      },
+      "usdFx": {
+        "description": "USDFx is whole units of a currency per dollar; a currency absent has no\nrate and gets no suggestion.",
+        "type": "object",
+        "additionalProperties": {
+          "type": "number",
+          "format": "float64"
+        }
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.AIVendorPrice": {
+    "type": "object",
+    "properties": {
+      "asOf": {
+        "type": "string"
+      },
+      "cached": {
+        "type": "number"
+      },
+      "indicative": {
+        "type": "boolean"
+      },
+      "input": {
+        "type": "number"
+      },
+      "intro": {
+        "type": "boolean"
+      },
+      "output": {
+        "type": "number"
       }
     }
   },

@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 369,
   "fromSwaggerOnly": 11,
   "withReadOnly": 31,
-  "structsRead": 4087
+  "structsRead": 4095
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4403,6 +4403,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "readShopper",
         "type": "boolean",
         "note": "ReadShopper: the chain has read shopper-written data (editoragent."
+      },
+      {
+        "name": "siteBuild",
+        "type": "boolean",
+        "note": "SiteBuild: this request is a step of a live site build (editoragent."
       }
     ],
     "source": "go",
@@ -7301,7 +7306,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "monthlyCredits",
         "type": "number",
-        "note": "MonthlyCredits is what each account gets a month, no rollover."
+        "note": "MonthlyCredits is the admin's monthly grant per account, no rollover."
+      },
+      {
+        "name": "buildEstimate",
+        "type": "number",
+        "note": "BuildEstimate is the credits one whole site build costs on the current build model, and EffectiveMonthly the grant an account really receives (MonthlyCredits lifted to that estimate plus headroom)."
+      },
+      {
+        "name": "effectiveMonthly",
+        "type": "number"
       }
     ],
     "source": "go",
@@ -7400,6 +7414,36 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "claimCheck",
         "type": "boolean | null",
         "note": "ClaimCheck: one extra cheap AI call per platform-paid site build that drops shop claims the prompt never typed. Omitted on PUT KEEPS the stored value; a GET always carries it."
+      },
+      {
+        "name": "pricing",
+        "type": "AIPricingView | null",
+        "note": "Pricing is READ-ONLY context for choosing a percent: vendor prices and the cost of one site build per model.",
+        "fields": [
+          {
+            "name": "buildProfile",
+            "type": "AIBuildProfileView",
+            "note": "BuildProfile is the tokens one site build sends, measured at ProfileAsOf."
+          },
+          {
+            "name": "profileAsOf",
+            "type": "string"
+          },
+          {
+            "name": "usdFx",
+            "type": "{ [string]: number }",
+            "note": "USDFx is whole units of a currency per dollar; a currency absent has no rate and gets no suggestion."
+          },
+          {
+            "name": "fxAsOf",
+            "type": "string"
+          },
+          {
+            "name": "models",
+            "type": "AIModelPricingView[]",
+            "note": "Models covers every model with a vendor price plus the saved build model, edit model and price keys, one row per model id."
+          }
+        ]
       }
     ],
     "source": "go",
