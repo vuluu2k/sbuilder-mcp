@@ -276,7 +276,7 @@ if (isMain) {
     console.log('CHANGELOG.md would gain, above its first "## [" entry:\n');
     console.log(heading.replace(/^/gm, '  '));
     console.log('  then: npm publish --access public');
-    console.log(`  then: git tag v${version} && git push --follow-tags`);
+    console.log(`  then: git tag -a v${version} -m v${version} && git push --follow-tags`);
     console.log(`  then: gh release create v${version}`);
     restore();
     process.exit(0);
@@ -306,7 +306,9 @@ if (isMain) {
   say('committing');
   run('git add -A');
   run(`git commit -q -m "chore(release): v${version}"`);
-  run(`git tag v${version}`);
+  // Annotated: --follow-tags pushes annotated tags only, so a lightweight one
+  // stayed local and the GitHub release had nothing to point at.
+  run(`git tag -a v${version} -m v${version}`);
   committed = true; // past here, `undo` below is the way back, not `restore`
 
   const undo = `git tag -d v${version} && git reset --hard HEAD~1`;
