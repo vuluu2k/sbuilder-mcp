@@ -3,7 +3,7 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1036,
+  "operations": 1037,
   "definitions": 477,
   "bodyCarrying": 486,
   "bodyUndescribed": 114,
@@ -23916,6 +23916,20 @@ export const API_OPERATIONS: ApiOperation[] = [
         "description": "spent (default) | orders"
       },
       {
+        "name": "minOrders",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "Only customers with at least this many orders in the window (default 1)"
+      },
+      {
+        "name": "lastOrderBefore",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "YYYY-MM-DD: only customers whose last order in the window is before the start of that day (after from, at most the day after to)"
+      },
+      {
         "name": "limit",
         "in": "query",
         "required": false,
@@ -24117,6 +24131,20 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": false,
         "type": "string",
         "description": "revenue (default) | quantity | profit"
+      },
+      {
+        "name": "productIds",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Comma-separated product ids (1 to 100): the rows AND the total cover only these"
+      },
+      {
+        "name": "costed",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "1 = only products with no uncosted unit in the window"
       },
       {
         "name": "limit",
@@ -24411,6 +24439,62 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Shift ID"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/reports/variants",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/reports/variants",
+    "tags": [
+      "reports"
+    ],
+    "summary": "Units and revenue per variant (sales velocity)",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "ids",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "Comma-separated variant ids (1 to 200)"
+      },
+      {
+        "name": "from",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "First day, YYYY-MM-DD"
+      },
+      {
+        "name": "to",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "Last day, YYYY-MM-DD"
+      },
+      {
+        "name": "channel",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "all | pos | web"
+      },
+      {
+        "name": "locationId",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "Location filter"
       }
     ],
     "bodyDescribed": false,
@@ -37603,6 +37687,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "cogsCents": {
         "type": "integer"
       },
+      "costedProfitCents": {
+        "type": "integer"
+      },
+      "costedRevenueCents": {
+        "description": "CostedRevenueCents is the LINE revenue of the lines whose cost is\nknown (SalesFigures.CostedRevenueCents); CostedProfitCents =\nCostedRevenueCents − CogsCents. Sale side, before returns: the one\nprofit figure that never counts an uncosted unit as all profit.",
+        "type": "integer"
+      },
       "discountCents": {
         "type": "integer"
       },
@@ -37653,6 +37744,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "totalCents": {
         "type": "integer"
       },
+      "uncostedRevenueCents": {
+        "description": "UncostedRevenueCents is the LINE revenue of the lines with no known cost\n(SalesFigures.UncostedRevenueCents): costed + uncosted = the line revenue.",
+        "type": "integer"
+      },
       "unknownCostQty": {
         "type": "integer"
       }
@@ -37695,6 +37790,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "cogsCents": {
+        "type": "integer"
+      },
+      "costedProfitCents": {
+        "type": "integer"
+      },
+      "costedRevenueCents": {
+        "description": "CostedRevenueCents is the LINE revenue of the lines whose cost is\nknown (SalesFigures.CostedRevenueCents); CostedProfitCents =\nCostedRevenueCents − CogsCents. Sale side, before returns: the one\nprofit figure that never counts an uncosted unit as all profit.",
         "type": "integer"
       },
       "discountCents": {
@@ -37754,6 +37856,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "totalCents": {
+        "type": "integer"
+      },
+      "uncostedRevenueCents": {
+        "description": "UncostedRevenueCents is the LINE revenue of the lines with no known cost\n(SalesFigures.UncostedRevenueCents): costed + uncosted = the line revenue.",
         "type": "integer"
       },
       "unknownCostQty": {
@@ -37872,6 +37978,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "cogsCents": {
         "type": "integer"
       },
+      "costedProfitCents": {
+        "type": "integer"
+      },
+      "costedRevenueCents": {
+        "description": "CostedRevenueCents is the LINE revenue of the lines whose cost is\nknown (SalesFigures.CostedRevenueCents); CostedProfitCents =\nCostedRevenueCents − CogsCents. Sale side, before returns: the one\nprofit figure that never counts an uncosted unit as all profit.",
+        "type": "integer"
+      },
       "discountCents": {
         "type": "integer"
       },
@@ -37928,6 +38041,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "totalCents": {
         "type": "integer"
       },
+      "uncostedRevenueCents": {
+        "description": "UncostedRevenueCents is the LINE revenue of the lines with no known cost\n(SalesFigures.UncostedRevenueCents): costed + uncosted = the line revenue.",
+        "type": "integer"
+      },
       "unknownCostQty": {
         "type": "integer"
       }
@@ -37940,6 +38057,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "cogsCents": {
+        "type": "integer"
+      },
+      "costedProfitCents": {
+        "type": "integer"
+      },
+      "costedRevenueCents": {
+        "description": "CostedRevenueCents is the LINE revenue of the lines whose cost is\nknown (SalesFigures.CostedRevenueCents); CostedProfitCents =\nCostedRevenueCents − CogsCents. Sale side, before returns: the one\nprofit figure that never counts an uncosted unit as all profit.",
         "type": "integer"
       },
       "discountCents": {
@@ -37996,6 +38120,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "totalCents": {
+        "type": "integer"
+      },
+      "uncostedRevenueCents": {
+        "description": "UncostedRevenueCents is the LINE revenue of the lines with no known cost\n(SalesFigures.UncostedRevenueCents): costed + uncosted = the line revenue.",
         "type": "integer"
       },
       "unknownCostQty": {
