@@ -22919,7 +22919,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     "tags": [
       "products"
     ],
-    "summary": "Bulk-import products from an Excel workbook",
+    "summary": "Bulk-import products from an Excel workbook or CSV file",
     "params": [
       {
         "name": "siteId",
@@ -22933,7 +22933,42 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "formData",
         "required": true,
         "type": "file",
-        "description": "xlsx workbook (see the import template)"
+        "description": "xlsx workbook (see the import template) or a .csv file"
+      },
+      {
+        "name": "currency",
+        "in": "formData",
+        "required": false,
+        "type": "string",
+        "description": "ISO code (VND, USD…) used only with a mapping: a lone separator + 3 digits (2.500) is thousands for a zero-decimal currency, an ambiguity row error otherwise"
+      },
+      {
+        "name": "mapping",
+        "in": "formData",
+        "required": false,
+        "type": "string",
+        "description": "JSON object {file header: target}; target is a template column name or option:<axis name>. Absent = headers are read as the template names them"
+      },
+      {
+        "name": "dryRun",
+        "in": "formData",
+        "required": false,
+        "type": "boolean",
+        "description": "true = write nothing; answer headers, sample, counts and a preview"
+      },
+      {
+        "name": "offset",
+        "in": "formData",
+        "required": false,
+        "type": "integer",
+        "description": "first product group to write (0-based)"
+      },
+      {
+        "name": "limit",
+        "in": "formData",
+        "required": false,
+        "type": "integer",
+        "description": "how many product groups to write (1-100); absent = all remaining"
       }
     ],
     "bodyDescribed": false,

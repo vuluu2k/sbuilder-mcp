@@ -347,14 +347,23 @@ read LIVE at view time from `GET /_wb/checkout/free-shipping`, so a shipping-set
 needs no republish; the bar stays hidden until the answer is positive) or `'manual'` (uses
 `thresholdCents`). A bar without the key is `'manual'`; nothing migrates existing bars.
 
-**Multipart: `file`.** `POST /api/sites/{siteId}/products/import` takes an xlsx under the form
-field `file` and cannot read JSON. Filling a catalogue: `GET …/products/import-template` with
+**Multipart: `file`.** `POST /api/sites/{siteId}/products/import` takes an xlsx or csv under the
+form field `file` and cannot read JSON. Filling a catalogue: `GET …/products/import-template` with
 `file: {path}` saves the workbook (sample rows and a column guide; columns are matched by header
 name, a `Slug` or `Name` column is required, consecutive rows sharing a slug are one product's
 variants) → fill it → `POST …/products/import` with `file: {path}`. It upserts by slug, then by
 SKU, and answers `{result: {created, updated, errors: [{row, message}], stockRecounted,
 costIgnored}}` with HTTP 200 even when rows failed — read `errors`, which names each worksheet
-row as Excel numbers it. A dry run sends nothing and reports the file's size. A download never
+row as Excel numbers it. **A file not shaped like the template:** scalar `body` keys go out as
+form fields beside `file` — `mapping` (a JSON STRING `{"<file header>": "<template column>" |
+"option:<axis>"}`), `dryRun: true` (the SERVER writes nothing and answers `{result: {headers,
+sample, groups, wouldCreate, wouldUpdate, preview, ignored, errors, missing}}` — `missing` names
+required columns the mapping still lacks), `offset` + `limit` (a window of product groups,
+`limit` 1–100, so a big file goes in chunks a re-run can repeat) and `currency` (ISO code; with
+a mapping it decides whether `2.500` is thousands). With `mapping`, `offset` or `limit` the answer
+also carries `groups`, `rows: [{row, id, action, error}]` and `ignored` headers, and a product
+with no slug gets one from its name so a repeated chunk updates instead of duplicating. The
+tool's own dry run (`dry_run`, not `dryRun`) sends nothing and reports the file's size. A download never
 replaces an existing file: name a new path. `file` opens only for a catalogue spreadsheet:
 an upload must be `.xlsx`, `.xls` or `.csv` and a download `.xlsx`, `.csv` or `.pdf`, judged on
 the REAL file with symlinks resolved. Both must sit under the working directory or the OS temp

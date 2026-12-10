@@ -347,14 +347,22 @@ TRỰC TIẾP lúc xem trang từ `GET /_wb/checkout/free-shipping`, nên đổi
 publish lại; thanh ẩn cho tới khi có đáp án dương) hoặc `'manual'` (dùng `thresholdCents`). Thanh
 không có khóa này là `'manual'`; không migrate thanh cũ.
 
-**Multipart: `file`.** `POST /api/sites/{siteId}/products/import` nhận một file xlsx dưới field
-`file` và không đọc JSON. Nạp catalogue: `GET …/products/import-template` với `file: {path}` để
+**Multipart: `file`.** `POST /api/sites/{siteId}/products/import` nhận một file xlsx hoặc csv dưới
+field `file` và không đọc JSON. Nạp catalogue: `GET …/products/import-template` với `file: {path}` để
 lưu workbook mẫu (dòng ví dụ và hướng dẫn cột; cột khớp theo tên tiêu đề, bắt buộc có cột `Slug`
 hoặc `Name`, các dòng liền nhau cùng slug là biến thể của một sản phẩm) → điền vào →
 `POST …/products/import` với `file: {path}`. Nó upsert theo slug, rồi theo SKU, và trả
 `{result: {created, updated, errors: [{row, message}], stockRecounted, costIgnored}}` với HTTP 200
-kể cả khi có dòng lỗi — hãy đọc `errors`, mỗi lỗi ghi số dòng như Excel hiển thị. Dry run không
-gửi gì và báo kích thước file. Tải về không bao giờ ghi đè file đã có: hãy đặt tên đường dẫn
+kể cả khi có dòng lỗi — hãy đọc `errors`, mỗi lỗi ghi số dòng như Excel hiển thị. **File không theo mẫu:** các khóa
+scalar trong `body` được gửi thành form field cạnh `file` — `mapping` (một CHUỖI JSON
+`{"<tiêu đề trong file>": "<cột mẫu>" | "option:<trục>"}`), `dryRun: true` (SERVER không ghi gì và
+trả `{result: {headers, sample, groups, wouldCreate, wouldUpdate, preview, ignored, errors,
+missing}}` — `missing` liệt kê cột bắt buộc mà mapping còn thiếu), `offset` + `limit` (một cửa sổ
+nhóm sản phẩm, `limit` 1–100, để file lớn đi từng đợt chạy lại được) và `currency` (mã ISO; khi có
+mapping nó quyết định `2.500` có phải hàng nghìn không). Có `mapping`, `offset` hoặc `limit` thì
+kết quả có thêm `groups`, `rows: [{row, id, action, error}]` và các tiêu đề `ignored`, và sản phẩm
+không có slug được tạo slug từ tên để chạy lại một đợt sẽ cập nhật chứ không nhân đôi. Dry run
+của chính tool (`dry_run`, không phải `dryRun`) không gửi gì và báo kích thước file. Tải về không bao giờ ghi đè file đã có: hãy đặt tên đường dẫn
 mới. `file` chỉ dùng được cho file bảng tính catalogue: upload phải là `.xlsx`, `.xls` hoặc `.csv`
 còn tải về phải là `.xlsx`, `.csv` hoặc `.pdf`, xét trên file THẬT sau khi đã giải symlink. Cả hai
 phải nằm trong thư mục làm việc hoặc thư mục tạm của hệ điều hành (không dùng thư mục làm việc
