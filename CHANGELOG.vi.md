@@ -6,6 +6,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.140.0] - 2026-12-13
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.461, nên `sb_api_find` và `sb_api_call` nay bao phủ các route thanh toán gói qua PayPal, xác nhận thanh toán PayPal và danh sách phương thức thanh toán.
+- Các request thanh toán gói nay mô tả thêm tham số tùy chọn `method` và `currency`, giúp thanh toán và định giá gói bằng loại tiền khác ngoài tiền gốc.
+
 ## [0.133.1] - 2026-12-09
 
 ### Changed
