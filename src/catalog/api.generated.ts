@@ -3,9 +3,9 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1037,
-  "definitions": 477,
-  "bodyCarrying": 486,
+  "operations": 1040,
+  "definitions": 478,
+  "bodyCarrying": 487,
   "bodyUndescribed": 114,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
@@ -1399,6 +1399,19 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   },
   {
+    "id": "post:/_wb/paypal/webhook",
+    "method": "POST",
+    "path": "/_wb/paypal/webhook",
+    "tags": [
+      "internal"
+    ],
+    "summary": "Receive a PayPal webhook (plan billing)",
+    "params": [],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
     "id": "get:/_wb/runtime/current.json",
     "method": "GET",
     "path": "/_wb/runtime/current.json",
@@ -2327,6 +2340,13 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": false,
         "type": "string",
         "description": "window end, inclusive (YYYY-MM-DD)"
+      },
+      {
+        "name": "currency",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "ISO currency the figures count (default VND)"
       }
     ],
     "bodyDescribed": false,
@@ -3191,6 +3211,19 @@ export const API_OPERATIONS: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "none"
+  },
+  {
+    "id": "get:/api/billing/methods",
+    "method": "GET",
+    "path": "/api/billing/methods",
+    "tags": [
+      "billing"
+    ],
+    "summary": "How a plan can be paid on this platform",
+    "params": [],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
   },
   {
     "id": "get:/api/chat-providers",
@@ -5110,7 +5143,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "{planId, months}"
+        "description": "{planId, months, method?}"
       }
     ],
     "bodyDescribed": true,
@@ -5146,6 +5179,13 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "integer",
         "description": "term length"
+      },
+      {
+        "name": "currency",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "price in this currency (the plan's own row, e.g. USD); omitted = the base"
       }
     ],
     "bodyDescribed": false,
@@ -18010,6 +18050,34 @@ export const API_OPERATIONS: ApiOperation[] = [
     ],
     "bodyDescribed": false,
     "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/plan-checkout/paypal/capture",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/plan-checkout/paypal/capture",
+    "tags": [
+      "billing"
+    ],
+    "summary": "Capture an approved PayPal plan payment",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "site id"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "{orderId}"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "internal_billing_rest.paypalCaptureBody",
     "credential": "siteScoped"
   },
   {
@@ -40260,6 +40328,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "internal_billing_rest.paypalCaptureBody": {
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string"
+      }
+    }
+  },
   "internal_blog_rest.ArticleBody": {
     "type": "object",
     "properties": {
@@ -40805,6 +40881,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
   "internal_plans_rest.checkoutBody": {
     "type": "object",
     "properties": {
+      "method": {
+        "description": "Method is how it will be paid; omitted = bank_transfer.",
+        "type": "string",
+        "enum": [
+          "bank_transfer",
+          "paypal"
+        ]
+      },
       "months": {
         "type": "integer",
         "enum": [

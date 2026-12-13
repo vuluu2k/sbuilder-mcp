@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 474,
-  "shaped": 381,
-  "fromHandlers": 366,
+  "writeOperations": 476,
+  "shaped": 382,
+  "fromHandlers": 367,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4125
+  "structsRead": 4131
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -855,6 +855,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     ],
     "source": "go",
     "goType": "(inline)"
+  },
+  "post:/api/sites/{siteId}/plan-checkout/paypal/capture": {
+    "fields": [
+      {
+        "name": "orderId",
+        "type": "string"
+      }
+    ],
+    "source": "go",
+    "goType": "paypalCaptureBody"
   },
   "post:/api/admin/billing/payments/{id}/resolve": {
     "fields": [
@@ -7052,6 +7062,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "months",
         "type": "number | null"
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "note": "Method is how it will be paid; omitted = bank_transfer."
       }
     ],
     "source": "go",
@@ -7384,6 +7399,23 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "webhookSecret",
         "type": "string | null"
+      },
+      {
+        "name": "paypalClientId",
+        "type": "string",
+        "note": "PayPal: the PayoutInput(body) conversion fails to compile if these drift."
+      },
+      {
+        "name": "paypalSecret",
+        "type": "string | null"
+      },
+      {
+        "name": "paypalMode",
+        "type": "string"
+      },
+      {
+        "name": "paypalWebhookId",
+        "type": "string"
       }
     ],
     "source": "go",
