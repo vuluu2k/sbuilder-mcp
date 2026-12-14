@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 481,
+  "writeOperations": 485,
   "shaped": 386,
   "fromHandlers": 371,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4230
+  "structsRead": 4273
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -7045,6 +7045,19 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "autoSync",
         "type": "boolean"
+      },
+      {
+        "name": "recvStock",
+        "type": "boolean",
+        "note": "Reverse direction (POS only; any of them true on CRM is refused)."
+      },
+      {
+        "name": "recvOrderStatus",
+        "type": "boolean"
+      },
+      {
+        "name": "importPosOrders",
+        "type": "boolean"
       }
     ],
     "source": "go",
@@ -7097,6 +7110,19 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       },
       {
         "name": "autoSync",
+        "type": "boolean"
+      },
+      {
+        "name": "recvStock",
+        "type": "boolean",
+        "note": "Reverse direction (POS only; any of them true on CRM is refused)."
+      },
+      {
+        "name": "recvOrderStatus",
+        "type": "boolean"
+      },
+      {
+        "name": "importPosOrders",
         "type": "boolean"
       }
     ],

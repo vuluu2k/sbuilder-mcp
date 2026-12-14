@@ -3,7 +3,7 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1049,
+  "operations": 1054,
   "definitions": 485,
   "bodyCarrying": 491,
   "bodyUndescribed": 114,
@@ -1323,6 +1323,34 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Verification token"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/_wb/pancake/pos/{siteId}/{secret}",
+    "method": "POST",
+    "path": "/_wb/pancake/pos/{siteId}/{secret}",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Receive a Pancake POS webhook delivery",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "secret",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "the connection's webhook secret"
       }
     ],
     "bodyDescribed": false,
@@ -17402,6 +17430,111 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   },
   {
+    "id": "get:/api/sites/{siteId}/pancake/{provider}/inbound",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pancake/{provider}/inbound",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "List the records received from Pancake POS",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
+      },
+      {
+        "name": "entity",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "stock | order"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "pending | applied | failed | skipped | ignored"
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "1-based page (with limit; overrides offset)"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "page size, at most 100 (default 50)"
+      },
+      {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "offset"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/inbound/{entityType}/{remoteId}/retry",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/inbound/{entityType}/{remoteId}/retry",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Retry applying one record received from Pancake POS",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
+      },
+      {
+        "name": "entityType",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "stock | order"
+      },
+      {
+        "name": "remoteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Pancake POS variation or order id"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
     "id": "get:/api/sites/{siteId}/pancake/{provider}/links",
     "method": "GET",
     "path": "/api/sites/{siteId}/pancake/{provider}/links",
@@ -17507,6 +17640,34 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   },
   {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/rotate-webhook-secret",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/rotate-webhook-secret",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Rotate the Pancake POS webhook secret",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
     "id": "post:/api/sites/{siteId}/pancake/{provider}/shops",
     "method": "POST",
     "path": "/api/sites/{siteId}/pancake/{provider}/shops",
@@ -17549,6 +17710,34 @@ export const API_OPERATIONS: ApiOperation[] = [
       "pancake"
     ],
     "summary": "List the connected Pancake POS shop's warehouses",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/webhook-url",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/webhook-url",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Reveal the Pancake POS webhook URL",
     "params": [
       {
         "name": "siteId",
@@ -34772,8 +34961,18 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "entities": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_pancakesync.Entities"
       },
+      "importPosOrders": {
+        "type": "boolean"
+      },
       "locationId": {
         "type": "string"
+      },
+      "recvOrderStatus": {
+        "type": "boolean"
+      },
+      "recvStock": {
+        "description": "Reverse direction (POS only; any of them true on CRM is refused).\nRecvStock and Entities.Stock are mutually exclusive (D5).",
+        "type": "boolean"
       },
       "shopId": {
         "type": "string"
