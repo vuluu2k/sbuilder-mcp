@@ -4348,7 +4348,7 @@ export const CART_SEEDS: Record<string, OverlayDocument> = ${JSON.stringify(cart
     'utf8',
   );
   const appKeyConsts = new Map<string, string>();
-  for (const m of builtinAppsGo.matchAll(/\bKey(\w+)\s*=\s*"([a-z]+)"/g)) {
+  for (const m of builtinAppsGo.matchAll(/\bKey(\w+)\s*=\s*"([a-z][a-z-]*)"/g)) {
     appKeyConsts.set(m[1], m[2]);
   }
   const appRosterLine = /var Keys = \[\]string\{([^}]+)\}/.exec(builtinAppsGo);

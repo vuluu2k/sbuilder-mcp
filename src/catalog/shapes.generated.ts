@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 476,
-  "shaped": 382,
-  "fromHandlers": 367,
+  "writeOperations": 481,
+  "shaped": 386,
+  "fromHandlers": 371,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4131
+  "structsRead": 4230
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -6996,6 +6996,133 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     ],
     "source": "go",
     "goType": "(inline)"
+  },
+  "put:/api/sites/{siteId}/pancake/{provider}/connection": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "note": "\"\" keeps the stored key"
+      },
+      {
+        "name": "shopId",
+        "type": "string"
+      },
+      {
+        "name": "workspaceId",
+        "type": "string"
+      },
+      {
+        "name": "warehouseId",
+        "type": "string"
+      },
+      {
+        "name": "locationId",
+        "type": "string"
+      },
+      {
+        "name": "entities",
+        "type": "Entities",
+        "fields": [
+          {
+            "name": "products",
+            "type": "boolean"
+          },
+          {
+            "name": "customers",
+            "type": "boolean"
+          },
+          {
+            "name": "orders",
+            "type": "boolean"
+          },
+          {
+            "name": "stock",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "name": "autoSync",
+        "type": "boolean"
+      }
+    ],
+    "source": "go",
+    "goType": "pancakesync.ConnectInput"
+  },
+  "post:/api/sites/{siteId}/pancake/{provider}/connection/test": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "note": "\"\" keeps the stored key"
+      },
+      {
+        "name": "shopId",
+        "type": "string"
+      },
+      {
+        "name": "workspaceId",
+        "type": "string"
+      },
+      {
+        "name": "warehouseId",
+        "type": "string"
+      },
+      {
+        "name": "locationId",
+        "type": "string"
+      },
+      {
+        "name": "entities",
+        "type": "Entities",
+        "fields": [
+          {
+            "name": "products",
+            "type": "boolean"
+          },
+          {
+            "name": "customers",
+            "type": "boolean"
+          },
+          {
+            "name": "orders",
+            "type": "boolean"
+          },
+          {
+            "name": "stock",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "name": "autoSync",
+        "type": "boolean"
+      }
+    ],
+    "source": "go",
+    "goType": "pancakesync.ConnectInput"
+  },
+  "post:/api/sites/{siteId}/pancake/{provider}/shops": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "string"
+      }
+    ],
+    "source": "go",
+    "goType": "keyInput"
+  },
+  "post:/api/sites/{siteId}/pancake/{provider}/backfill": {
+    "fields": [
+      {
+        "name": "ordersSince",
+        "type": "string",
+        "note": "YYYY-MM-DD; \"\" = 30 days ago"
+      }
+    ],
+    "source": "go",
+    "goType": "backfillInput"
   },
   "put:/api/sites/{siteId}/payment-gateways/{provider}": {
     "fields": [

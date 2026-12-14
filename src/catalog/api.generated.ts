@@ -3,9 +3,9 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1040,
-  "definitions": 478,
-  "bodyCarrying": 487,
+  "operations": 1049,
+  "definitions": 485,
+  "bodyCarrying": 491,
   "bodyUndescribed": 114,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
@@ -6652,7 +6652,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "path",
         "required": true,
         "type": "string",
-        "description": "App key: mail | multilingual | agent | chat | booking | loyalty | payments | courses | shipping | pos | tickets"
+        "description": "App key: mail | multilingual | agent | chat | booking | loyalty | payments | courses | shipping | pos | tickets | pancake-pos | pancake-crm"
       }
     ],
     "bodyDescribed": false,
@@ -6680,7 +6680,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "path",
         "required": true,
         "type": "string",
-        "description": "App key: mail | multilingual | agent | chat | booking | loyalty | payments | courses | shipping | pos | tickets"
+        "description": "App key: mail | multilingual | agent | chat | booking | loyalty | payments | courses | shipping | pos | tickets | pancake-pos | pancake-crm"
       }
     ],
     "bodyDescribed": false,
@@ -17234,6 +17234,335 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "string",
         "description": "Version ID from the list"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/backfill",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/backfill",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Sync everything now",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "{ordersSince?: YYYY-MM-DD}"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "internal_pancakesync_rest.backfillInput",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/pancake/{provider}/connection",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pancake/{provider}/connection",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Read the store's Pancake connection",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "put:/api/sites/{siteId}/pancake/{provider}/connection",
+    "method": "PUT",
+    "path": "/api/sites/{siteId}/pancake/{provider}/connection",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Connect or reconfigure the store's Pancake connection",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "Connection"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_pancakesync.ConnectInput",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "delete:/api/sites/{siteId}/pancake/{provider}/connection",
+    "method": "DELETE",
+    "path": "/api/sites/{siteId}/pancake/{provider}/connection",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Disconnect the store from Pancake",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/connection/test",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/connection/test",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Test a Pancake API key against a shop or workspace",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "{apiKey, shopId | workspaceId}"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_pancakesync.ConnectInput",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/pancake/{provider}/links",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pancake/{provider}/links",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "List the sync status of each record (links)",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      },
+      {
+        "name": "entity",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "category | product | stock | customer | order"
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "pending | synced | failed | skipped"
+      },
+      {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "type": "string",
+        "description": "matches label, local id or external id"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "page size, at most 100 (default 50)"
+      },
+      {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "offset"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/links/{entityType}/{localId}/retry",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/links/{entityType}/{localId}/retry",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "Retry one record's sync now",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos | crm"
+      },
+      {
+        "name": "entityType",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "category | product | stock | customer | order"
+      },
+      {
+        "name": "localId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Local record id"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/pancake/{provider}/shops",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/pancake/{provider}/shops",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "List the Pancake POS shops an API key can see",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "{apiKey?}"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "internal_pancakesync_rest.keyInput",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/pancake/{provider}/warehouses",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/pancake/{provider}/warehouses",
+    "tags": [
+      "pancake"
+    ],
+    "summary": "List the connected Pancake POS shop's warehouses",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "provider",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "pos"
       }
     ],
     "bodyDescribed": false,
@@ -32161,6 +32490,27 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_billing.PaymentStatus": {
+    "type": "string",
+    "enum": [
+      "matched",
+      "unmatched",
+      "underpaid",
+      "overpaid",
+      "disputed",
+      "partially_refunded",
+      "reversed"
+    ],
+    "x-enum-varnames": [
+      "PaymentMatched",
+      "PaymentUnmatched",
+      "PaymentUnderpaid",
+      "PaymentOverpaid",
+      "PaymentDisputed",
+      "PaymentPartiallyRefunded",
+      "PaymentReversed"
+    ]
+  },
   "github_com_webbuilder_server_internal_blog.ArticleBodyType": {
     "type": "string",
     "enum": [
@@ -34406,6 +34756,50 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "count": {
         "type": "integer"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_pancakesync.ConnectInput": {
+    "type": "object",
+    "properties": {
+      "apiKey": {
+        "description": "\"\" keeps the stored key",
+        "type": "string"
+      },
+      "autoSync": {
+        "type": "boolean"
+      },
+      "entities": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_pancakesync.Entities"
+      },
+      "locationId": {
+        "type": "string"
+      },
+      "shopId": {
+        "type": "string"
+      },
+      "warehouseId": {
+        "type": "string"
+      },
+      "workspaceId": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_pancakesync.Entities": {
+    "type": "object",
+    "properties": {
+      "customers": {
+        "type": "boolean"
+      },
+      "orders": {
+        "type": "boolean"
+      },
+      "products": {
+        "type": "boolean"
+      },
+      "stock": {
+        "type": "boolean"
       }
     }
   },
@@ -40336,6 +40730,37 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "internal_billing_rest.paypalCaptured": {
+    "type": "object",
+    "properties": {
+      "payment": {
+        "$ref": "#/definitions/internal_billing_rest.paypalCapturedPayment"
+      },
+      "status": {
+        "type": "string"
+      }
+    }
+  },
+  "internal_billing_rest.paypalCapturedPayment": {
+    "type": "object",
+    "properties": {
+      "amountCents": {
+        "type": "integer"
+      },
+      "currency": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "invoiceId": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_billing.PaymentStatus"
+      }
+    }
+  },
   "internal_blog_rest.ArticleBody": {
     "type": "object",
     "properties": {
@@ -40856,6 +41281,23 @@ export const API_DEFINITIONS: Record<string, unknown> = {
     "properties": {
       "usage": {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_page.ThemeUsageResult"
+      }
+    }
+  },
+  "internal_pancakesync_rest.backfillInput": {
+    "type": "object",
+    "properties": {
+      "ordersSince": {
+        "description": "YYYY-MM-DD; \"\" = 30 days ago",
+        "type": "string"
+      }
+    }
+  },
+  "internal_pancakesync_rest.keyInput": {
+    "type": "object",
+    "properties": {
+      "apiKey": {
+        "type": "string"
       }
     }
   },
