@@ -3,9 +3,9 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1054,
-  "definitions": 485,
-  "bodyCarrying": 491,
+  "operations": 1059,
+  "definitions": 490,
+  "bodyCarrying": 493,
   "bodyUndescribed": 114,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
@@ -1971,7 +1971,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey). pricing is read-only and ignored."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: provider is microlink|toolvn; omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey); the key follows its provider, so a PUT that changes provider without a key clears the stored key. pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
@@ -1992,11 +1992,45 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey). pricing is read-only and ignored."
+        "description": "PUT only. build/edit are provider+model (both empty = the key's own model); prices maps a model id to a percent of its provider's rate, 1 to 10000, at most 50 entries; escalate (bool) re-runs a failed Edit-model turn once on Build, omitted = keep. referenceShots {enabled?, provider?, key?} is the reference-page screenshot setting: provider is microlink|toolvn; omitted fields keep, an empty key clears it, any other key is stored sealed and never returned (GET carries hasKey); the key follows its provider, so a PUT that changes provider without a key clears the stored key. pricing is read-only and ignored."
       }
     ],
     "bodyDescribed": true,
     "bodyRef": "github_com_webbuilder_server_internal_platformadmin.AIModelsView",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/admin/ai-voice",
+    "method": "GET",
+    "path": "/api/admin/ai-voice",
+    "tags": [
+      "admin"
+    ],
+    "summary": "Read the assistant's voice settings",
+    "params": [],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "put:/api/admin/ai-voice",
+    "method": "PUT",
+    "path": "/api/admin/ai-voice",
+    "tags": [
+      "admin"
+    ],
+    "summary": "Change the assistant's voice settings",
+    "params": [
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "apiKey absent keeps the saved key, empty clears it, a value is sealed."
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_platformadmin.AIVoiceInput",
     "credential": "siteScoped"
   },
   {
@@ -2680,6 +2714,68 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "object",
         "description": "id (the tool_request's own id, from the SSE event) and result (what the tool answered, as a string)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/ai/voice",
+    "method": "GET",
+    "path": "/api/ai/voice",
+    "tags": [
+      "ai"
+    ],
+    "summary": "Voice availability and prices",
+    "params": [],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/ai/voice/speak",
+    "method": "POST",
+    "path": "/api/ai/voice/speak",
+    "tags": [
+      "ai"
+    ],
+    "summary": "Read text aloud",
+    "params": [
+      {
+        "name": "body",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "text (≤ 2500 characters) and ISO 639-1 lang"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "internal_aivoice_rest.SpeakRequest",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/ai/voice/transcribe",
+    "method": "POST",
+    "path": "/api/ai/voice/transcribe",
+    "tags": [
+      "ai"
+    ],
+    "summary": "Transcribe a recording",
+    "params": [
+      {
+        "name": "audio",
+        "in": "formData",
+        "required": true,
+        "type": "file",
+        "description": "the recording"
+      },
+      {
+        "name": "lang",
+        "in": "formData",
+        "required": false,
+        "type": "string",
+        "description": "ISO 639-1 language"
       }
     ],
     "bodyDescribed": false,
@@ -32638,6 +32734,43 @@ export const API_OPERATIONS: ApiOperation[] = [
 ];
 
 export const API_DEFINITIONS: Record<string, unknown> = {
+  "github_com_webbuilder_server_internal_aivoice.Status": {
+    "type": "object",
+    "properties": {
+      "maxChars": {
+        "type": "integer"
+      },
+      "maxSeconds": {
+        "type": "integer"
+      },
+      "speak": {
+        "type": "boolean"
+      },
+      "sttCreditsPerMinute": {
+        "type": "integer"
+      },
+      "transcribe": {
+        "type": "boolean"
+      },
+      "ttsCreditsPer1kChars": {
+        "type": "integer"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_aivoice.Transcript": {
+    "type": "object",
+    "properties": {
+      "credits": {
+        "type": "integer"
+      },
+      "seconds": {
+        "type": "number"
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
   "github_com_webbuilder_server_internal_auth.DeviceRequest": {
     "type": "object",
     "properties": {
@@ -35297,6 +35430,61 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "output": {
         "type": "number"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.AIVoiceInput": {
+    "type": "object",
+    "properties": {
+      "apiKey": {
+        "type": "string"
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "sttCreditsPerMinute": {
+        "type": "integer"
+      },
+      "sttModel": {
+        "type": "string"
+      },
+      "ttsCreditsPer1kChars": {
+        "type": "integer"
+      },
+      "ttsModel": {
+        "type": "string"
+      },
+      "voiceId": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.AIVoiceView": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean"
+      },
+      "hasKey": {
+        "type": "boolean"
+      },
+      "sttCreditsPerMinute": {
+        "type": "integer"
+      },
+      "sttModel": {
+        "type": "string"
+      },
+      "ttsCreditsPer1kChars": {
+        "type": "integer"
+      },
+      "ttsModel": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "voiceId": {
+        "type": "string"
       }
     }
   },
@@ -40910,6 +41098,17 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "priceCents": {
         "type": "integer"
+      }
+    }
+  },
+  "internal_aivoice_rest.SpeakRequest": {
+    "type": "object",
+    "properties": {
+      "lang": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
       }
     }
   },

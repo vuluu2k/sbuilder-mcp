@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 485,
-  "shaped": 386,
-  "fromHandlers": 371,
+  "writeOperations": 488,
+  "shaped": 388,
+  "fromHandlers": 373,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4273
+  "structsRead": 4314
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -53,6 +53,20 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     ],
     "source": "go",
     "goType": "(inline)"
+  },
+  "post:/api/ai/voice/speak": {
+    "fields": [
+      {
+        "name": "text",
+        "type": "string"
+      },
+      {
+        "name": "lang",
+        "type": "string"
+      }
+    ],
+    "source": "go",
+    "goType": "SpeakRequest"
   },
   "post:/api/sites/{siteId}/api-keys": {
     "fields": [
@@ -7405,6 +7419,40 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     ],
     "source": "go",
     "goType": "platformadmin.AIModelsView"
+  },
+  "put:/api/admin/ai-voice": {
+    "fields": [
+      {
+        "name": "enabled",
+        "type": "boolean"
+      },
+      {
+        "name": "apiKey",
+        "type": "string | null"
+      },
+      {
+        "name": "voiceId",
+        "type": "string"
+      },
+      {
+        "name": "ttsModel",
+        "type": "string"
+      },
+      {
+        "name": "sttModel",
+        "type": "string"
+      },
+      {
+        "name": "ttsCreditsPer1kChars",
+        "type": "number"
+      },
+      {
+        "name": "sttCreditsPerMinute",
+        "type": "number"
+      }
+    ],
+    "source": "go",
+    "goType": "platformadmin.AIVoiceInput"
   },
   "put:/api/admin/functions": {
     "fields": [
