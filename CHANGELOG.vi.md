@@ -6,6 +6,20 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.141.0] - 2026-12-18
+
+### Added
+- `sb_api_find` và `sb_api_call` nay bao phủ các app đồng bộ Pancake POS và CRM, gồm các route webhook URL, xoay khóa và sự kiện đã nhận.
+- `sb_api_find` và `sb_api_call` nay bao phủ các route giọng nói AI (danh sách giọng, đọc, chuyển giọng nói thành văn bản và cài đặt giọng nói của admin) cùng tùy chọn nhà cung cấp ảnh chụp `referenceShots`.
+
+### Changed
+- Mô tả của mọi tool nay kết thúc bằng một dòng `Example:` hướng dẫn sử dụng và mọi tham số cấp cao nhất đều được mô tả.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.485, tổng cộng 1059 operation.
+- Runtime được nâng lên zod 4 và MCP SDK mới nhất, khắc phục một cảnh báo bảo mật của dependency.
+
+### Fixed
+- `sb_add` không còn để hai node được đặt chung một id khi spec lặp lại một child.
+
 ## [0.140.0] - 2026-12-13
 
 ### Changed

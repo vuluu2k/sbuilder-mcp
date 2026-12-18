@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.141.0] - 2026-12-18
+
+### Added
+- `sb_api_find` and `sb_api_call` now cover the Pancake POS and CRM sync apps, including the webhook URL, rotate and received-events routes.
+- `sb_api_find` and `sb_api_call` now cover the AI voice routes (voice list, speak, transcribe, and the admin voice settings) and the `referenceShots` screenshot provider option.
+
+### Changed
+- Every tool description now ends with one usage `Example:` line and every top-level parameter is described.
+- The bundled platform catalog is regenerated from web_builder v1.0.485, for 1059 operations.
+- The runtime is upgraded to zod 4 and the latest MCP SDK, which clears a known dependency advisory.
+
+### Fixed
+- `sb_add` no longer lets two placed nodes share an id when a spec repeats a child.
+
 ## [0.140.0] - 2026-12-13
 
 ### Changed
