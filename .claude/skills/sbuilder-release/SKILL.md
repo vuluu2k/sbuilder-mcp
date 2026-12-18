@@ -63,6 +63,13 @@ Three things the first live release cost, so nobody pays them twice:
   version with no second bump. Dispatching WITHOUT the tag would take the normal path and skip
   to the next patch. The tag push and the dispatch are the user's call — the auto-mode
   classifier refuses both as a CI bypass until the user says so.
+- **`E404 Not Found - PUT https://registry.npmjs.org/sbuilder-mcp` at "Publish to npm" is a dead
+  `NPM_ACCESS_TOKEN`, not a missing package** — npm answers an unauthorised PUT with 404.
+  Measured on v0.140.0/v0.141.0 (2026-12-17/18): two runs pushed their tag and died there. The
+  fix that worked: publish that tag from the laptop (`npm publish --access public` on the
+  release commit — no provenance, see above), create its GitHub Release by hand, and replace
+  the secret with the laptop's working publish token (`gh secret set NPM_ACCESS_TOKEN --env
+  prod`, piped from `~/.npmrc`, never echoed). The MCP Registry entry waits for the next CI release.
 - **Never re-run a failed release run.** It replays the OLD commit, whose `package.json`
   predates the release commit, so it bumps again. Dispatch a fresh run on `main` instead:
   resume mode sees the pushed tag and the missing npm version and publishes that version.
