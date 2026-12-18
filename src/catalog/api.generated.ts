@@ -3,7 +3,7 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1059,
+  "operations": 1061,
   "definitions": 490,
   "bodyCarrying": 493,
   "bodyUndescribed": 114,
@@ -5763,7 +5763,7 @@ export const API_OPERATIONS: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "question (required), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent), siteBuild (this request is a step of a live site build: it may run below zero down to one build's estimate) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
+        "description": "question (required), runId (32 lowercase hex, client-chosen: with Accept text/event-stream the turn runs DETACHED from this request — events carry id seq lines and are replayable from GET …/ai/runs/{runId}/events), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent), siteBuild (this request is a step of a live site build: it may run below zero down to one build's estimate) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
       }
     ],
     "bodyDescribed": false,
@@ -5792,6 +5792,69 @@ export const API_OPERATIONS: ApiOperation[] = [
         "required": true,
         "type": "object",
         "description": "provider (required), apiKey and baseUrl (optional — the stored key is used when apiKey is omitted)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/ai/runs/{runId}/cancel",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/ai/runs/{runId}/cancel",
+    "tags": [
+      "sites"
+    ],
+    "summary": "Stop a detached AI run",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "runId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "The runId the ask was sent with"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/ai/runs/{runId}/events",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/ai/runs/{runId}/events",
+    "tags": [
+      "sites"
+    ],
+    "summary": "Replay and follow a detached AI run",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "runId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "The runId the ask was sent with"
+      },
+      {
+        "name": "after",
+        "in": "query",
+        "required": false,
+        "type": "integer",
+        "description": "Skip events up to and including this seq (0 = from the start)"
       }
     ],
     "bodyDescribed": false,

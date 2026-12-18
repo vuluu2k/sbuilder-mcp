@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 488,
+  "writeOperations": 489,
   "shaped": 388,
   "fromHandlers": 373,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4314
+  "structsRead": 4331
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4184,6 +4184,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "siteBuild",
         "type": "boolean",
         "note": "SiteBuild: this request is a step of a live site build (editoragent."
+      },
+      {
+        "name": "runId",
+        "type": "string",
+        "note": "RunID asks for a DETACHED run (site route + stream only; see the package doc)."
       }
     ],
     "source": "go",
