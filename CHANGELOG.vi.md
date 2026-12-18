@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.141.2] - 2026-12-18
+
+### Added
+- `sb_api_find` và `sb_api_call` nay bao phủ các route chạy AI tách rời, gồm dừng một lần chạy và phát lại hoặc theo dõi các sự kiện của nó.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.488 và nay có từ 1060 thao tác trở lên.
+
+### Fixed
+- Catalog API được xuất theo từng phần để trình biên dịch TypeScript có thể định kiểu khi vượt quá 1060 thao tác.
+
 ## [0.141.1] - 2026-12-18
 
 ### Internal
