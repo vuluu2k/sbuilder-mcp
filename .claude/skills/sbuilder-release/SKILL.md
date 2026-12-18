@@ -29,6 +29,10 @@ offline path — no CI, or a secret mid-rotation — and it MUST keep writing th
 `## [x.y.z] - date` heading and the same commit subject, because the workflow prepends above
 the first `## [` line and matches the subject as its skip guard.
 
+**CI publishes with `--provenance`** (needs the job's `id-token: write`, already there for the
+registry). The offline path cannot attest, so a laptop-published version fails the provenance
+signal of the trust score while it is the latest — why that matters: `sbuilder-trust-score`.
+
 Three things the first live release cost, so nobody pays them twice:
 
 - **`gh workflow run` starts TWO runs**, observed both times it was used here. The second

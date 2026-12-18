@@ -205,10 +205,10 @@ export function registerSessionTools(server: McpServer, ctx: ToolContext): void 
     'sb_connect',
     {
       description:
-        'Call this first: what this install can reach, and the account\'s sites.',
+        'Call this first: what this install can reach, and the account\'s sites.\nExample: {}',
       inputSchema: {
-      email: z.string().optional(),
-      password: z.string().optional(),
+      email: z.string().optional().describe('default SB_EMAIL'),
+      password: z.string().optional().describe('default SB_PASSWORD'),
     },
       annotations: { readOnlyHint: true },
     },
@@ -219,7 +219,7 @@ export function registerSessionTools(server: McpServer, ctx: ToolContext): void 
     'sb_site_list',
     {
       description:
-        'List the sites this account can operate.',
+        'List the sites this account can operate.\nExample: {}',
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },

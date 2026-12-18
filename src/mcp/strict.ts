@@ -22,6 +22,25 @@ export function refuseUnknownArgs(server: McpServer): void {
 }
 
 /**
+ * Zod 4's JSON Schema spells out what JSON already guarantees: `.int()` gains
+ * ±MAX_SAFE_INTEGER bounds, every record `propertyNames:{type:string}` (an object
+ * key is a string), `additionalProperties:{}` is the default. ~2,100 characters
+ * of tools/list that constrain nothing.
+ */
+function dropDefaults(s: unknown): void {
+  if (!s || typeof s !== 'object') return;
+  if (Array.isArray(s)) return s.forEach(dropDefaults);
+  const o = s as Record<string, unknown>;
+  if (o.maximum === Number.MAX_SAFE_INTEGER) delete o.maximum;
+  if (o.minimum === Number.MIN_SAFE_INTEGER) delete o.minimum;
+  const pn = o.propertyNames as Record<string, unknown> | undefined;
+  if (pn && pn.type === 'string' && Object.keys(pn).length === 1) delete o.propertyNames;
+  const ap = o.additionalProperties;
+  if (ap && typeof ap === 'object' && !Object.keys(ap).length) delete o.additionalProperties;
+  Object.values(o).forEach(dropDefaults);
+}
+
+/**
  * TOOLS/LIST CARRIES NOTHING THE SPEC ALREADY SAYS BY DEFAULT.
  *
  * The SDK stamps every inputSchema with `"$schema":"…draft-07…"` and every tool
@@ -39,6 +58,7 @@ export function compactToolList(server: McpServer): void {
       const res = (await handler(...a)) as { tools: Array<Record<string, unknown>> };
       for (const t of res.tools) {
         delete (t.inputSchema as Record<string, unknown> | undefined)?.$schema;
+        dropDefaults(t.inputSchema);
         const ex = t.execution as { taskSupport?: string } | undefined;
         if (ex && (ex.taskSupport ?? 'forbidden') === 'forbidden' && Object.keys(ex).length <= 1) delete t.execution;
       }

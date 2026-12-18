@@ -659,35 +659,23 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
     'sb_store',
     {
       description:
-        'Run a store flow that must happen in a fixed order. action:"checkout" makes the order ' +
-        'form, configures it, saves its fields with this store\'s real payment and delivery ' +
-        'options, then creates and PUBLISHES the checkout page — /checkout 404s without all ' +
-        'four. action:"checkout_sync" re-reads the store\'s payment and delivery methods into ' +
-        'every existing order form and republishes the checkout page — run it after adding a ' +
-        'shipping method or switching on a gateway, since the form keeps the options it was ' +
-        'saved with. action:"form" seeds any of the platform\'s other form templates (login, ' +
-        'contact, booking, stay and more — settings merge into the record) with ' +
-        'its own field document, which is the part that cannot be guessed. action:"chrome" ' +
-        'gives every page ONE shared header (footer:true — footer) built on a real site menu of ' +
-        'page/category/product references: site name, desktop menu, mobile drawer, search, cart and account ' +
-        'icons — the gap sb_review reports as siteChrome. action:"menu" binds a menu node on the open page ' +
-        'to the site\'s menu and resolves its links, the way the editor does. ' +
-        'action:"overlay_attach" puts a pop-up on the open page (kind:"popup") or points a ' +
-        'list-dataset at a quick-view panel (kind:"quickview", list_id), creating either from ' +
-        'the platform\'s own seed when overlay_id is omitted, and re-reads the page afterwards ' +
-        'as the editor must. action:"cart" creates the site\'s cart drawer from the editor\'s ' +
-        'seed when it has none — without it every open_cart control opens nothing. action:"app" installs one of the platform\'s built-in apps ' +
-        '(app_key) and creates the pages it needs that installing it does not. action:"global_attach" puts an EXISTING shared section ' +
-        '(global_id) on the open page and action:"global_detach" takes it off, writing the ' +
-        'reference the platform reads and placing it in the band ROOT\'s child order demands — ' +
-        'the answer for a page that is missing the site\'s header, where action:"chrome" would ' +
-        'wrongly build a second one. action:"global_promote" turns a section on the open page ' +
-        '(node_id) into a NEW shared section (global_kind header|footer|custom, default custom) and ' +
-        'leaves the page referencing it; action:"template_save" saves one as a section template ' +
-        '(name; template_share sends one to the org\'s review; template_remove deletes one). site_template offers the whole site as its org\'s ' +
-        'template (org_id attaches first; site_template_remove withdraws). ' +
-        'action:"tracking": status + advice; text installs a snippet; provider+enabled|config ' +
-        '(extras, "" clears)|test. Dry run returns the plan.',
+        'Store flows that must happen in a fixed order. ' +
+        'checkout: the order form, configured, its fields with this store\'s real payment and delivery options, ' +
+        'and a PUBLISHED checkout page — /checkout 404s without all four. ' +
+        'checkout_sync: re-reads them into every order form and REPUBLISHES /checkout — after adding a shipping method ' +
+        'or gateway, since a form keeps the options it was saved with. ' +
+        'form: seeds a platform form template with its field document. ' +
+        'chrome: ONE shared header (footer:true — footer) on a real site menu; sb_review\'s siteChrome gap. ' +
+        'menu: binds a menu node to the site\'s menu and resolves its links. ' +
+        'overlay_attach: a pop-up, or a list-dataset\'s quick-view panel, seeded when overlay_id is omitted. ' +
+        'cart: the cart drawer — without it every open_cart control opens nothing. ' +
+        'app: installs app_key plus the pages it needs. ' +
+        'global_attach / global_detach: put an EXISTING shared section on or off the open page — for a page ' +
+        'missing the site\'s header, where chrome would wrongly build a second one. ' +
+        'global_promote: a section becomes a NEW shared section. ' +
+        'template_save / template_share (to the org\'s review) / template_remove: section templates; site_template(_remove): the whole ' +
+        'site as its org\'s template. tracking: status + advice; text installs a snippet; provider + enabled|config|test.' +
+        '\nExample: {"action":"checkout"}',
       inputSchema: {
         action: z.enum([
           'checkout',
@@ -707,35 +695,34 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           'template_remove',
           'template_share',
           'tracking',
-        ]),
-        site_id: z.string().optional(),
+        ]).describe('the flow to run'),
+        site_id: z.string().optional().describe('default: current site'),
         language: z.enum(['vi', 'en']).optional().describe('Copy language, default vi'),
-        page_name: z.string().optional(),
-        headline: z.string().optional(),
+        page_name: z.string().optional().describe('checkout/form: the new page\'s name'),
+        headline: z.string().optional().describe('checkout/form: heading above the form'),
         template: z
           .enum(FORM_TEMPLATE_KEYS)
           .optional()
-          .describe('action:"form" — which of the platform\'s own form templates to seed'),
+          .describe('form: which platform form template'),
         settings: z
-          .record(z.unknown())
+          .record(z.string(), z.unknown())
           .optional()
-          .describe('action:"form" {booking:{maxPerSlot:2}}'),
+          .describe('form: merged into the record, e.g. {booking:{maxPerSlot:2}}'),
         name: z
           .string()
           .optional()
           .describe(
-            'action:"form" — the form\'s name in the merchant\'s list. action:"overlay_attach" ' +
-              'with no overlay_id — the new pop-up/quick-view\'s name. "chrome" — the header\'s site name.',
+            'form: the form\'s name; overlay_attach with no overlay_id: the new overlay\'s; chrome: the site name shown',
           ),
         footer: z
           .boolean()
           .optional()
-          .describe('action:"chrome" — build a shared FOOTER instead of a header'),
+          .describe('chrome: build a shared FOOTER instead'),
         node_id: z
           .string()
           .optional()
-          .describe('action:"menu" — the menu node; "global_promote"/"template_save" — the section; "form" — a node of the open page to place it in'),
-        global_kind: z.enum(['header', 'footer', 'custom']).optional(),
+          .describe('menu: the menu node; global_promote/template_save: the section; form: where to place it'),
+        global_kind: z.enum(['header', 'footer', 'custom']).optional().describe('global_promote: default custom'),
         template_id: z.string().optional().describe('template_save overwrites its content; template_remove deletes it'),
         template_kind: z
           .enum(['section', 'block'])
@@ -749,47 +736,46 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext, session:
           .array(z.string())
           .optional()
           .describe('template_save/site_template: slugs from the dry run'),
-        org_id: z.string().optional(),
-        menu_id: z.string().optional(),
+        org_id: z.string().optional().describe('site_template: org to attach to first'),
+        menu_id: z.string().optional().describe('menu: which site menu, default the first'),
         kind: z
           .enum(['popup', 'quickview'])
           .optional()
-          .describe('action:"overlay_attach" — which kind of overlay to attach'),
+          .describe('overlay_attach: which kind'),
         overlay_id: z
           .string()
           .optional()
-          .describe('action:"overlay_attach" — an existing overlay; omit to create one from the seed'),
+          .describe('overlay_attach: an existing one; omit to create from the seed'),
         list_id: z
           .string()
           .optional()
-          .describe('action:"overlay_attach" kind:"quickview" — the list-dataset node on the open page'),
+          .describe('quickview: the list-dataset node on the open page'),
         app_key: z
           .enum(BUILTIN_APP_KEYS)
           .optional()
-          .describe('action:"app" — which built-in app to install'),
+          .describe('app: which built-in app'),
         global_id: z
           .string()
           .optional()
           .describe(
-            'action:"global_attach"/"global_detach" — the shared section; omitted on attach it ' +
-              'lists the site\'s own',
+            'global_attach/detach: the shared section; omitted on attach, lists the site\'s own',
           ),
         relocalize: z
           .boolean()
           .optional()
           .describe(
-            'action:"cart" — rewrite an EXISTING drawer\'s seed words that are in another language ' +
-              'to the site locale\'s (edited text untouched), and turn a gallery line thumbnail into a ' +
-              'single image; needs a page of the site open',
+            'cart: rewrite an EXISTING drawer\'s seed words in another language to the site ' +
+              'locale (edited text untouched), a gallery thumbnail to one image; needs a page open',
           ),
-        text: z.string().optional(),
+        text: z.string().optional().describe('tracking: a pasted vendor snippet'),
         provider: z
           .enum(Object.keys(TRACKING_FIELDS) as [string, ...string[]])
-          .optional(),
-        enabled: z.boolean().optional(),
-        config: z.record(z.string(), z.string()).optional(),
-        test: z.boolean().optional(),
-        dry_run: z.boolean().optional(),
+          .optional()
+          .describe('tracking: one tracker'),
+        enabled: z.boolean().optional().describe('tracking: switch the provider'),
+        config: z.record(z.string(), z.string()).optional().describe('tracking: provider extras, "" clears'),
+        test: z.boolean().optional().describe('tracking: send a test event'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },

@@ -470,31 +470,29 @@ export function registerThemeTools(server: McpServer, ctx: ToolContext): void {
     {
       description:
         "The site's palette and type scale — the layer every element's style preset resolves " +
-        'from, so one token repaints every page at once. Call it with nothing to read what the ' +
-        'site actually has. `colors` and `text_styles` PATCH the saved document: what you do not ' +
-        'name is kept, and so does `presets` (a preset\'s own literal outranks the text style). ' +
-        'A mobile/tablet/laptop object writes that breakpoint. `locale` sets the site\'s language (settings.locale, what <html lang> is ' +
-        'served from) — site-wide, every other setting kept. Looks: create_presets, preset_parts, ' +
-        'preset_ops (delete rename draft move duplicate from_node); the read gives their shapes.',
+        'from, so one token repaints every page at once. No arguments reads what the site has. ' +
+        '`colors`, `text_styles` and `presets` PATCH the saved document: what you do not name is ' +
+        'kept (a preset\'s own literal outranks the text style). A mobile/tablet/laptop object ' +
+        'writes that breakpoint.\nExample: {"colors":{"primary":"#E8557A"}}',
       inputSchema: {
-        site_id: z.string().optional(),
+        site_id: z.string().optional().describe('default: current site'),
         colors: z
-          .record(z.string())
+          .record(z.string(), z.string())
           .optional()
           .describe('Token id -> CSS colour, e.g. { "heading": "#2E2A3B", "primary": "#E8557A" }'),
         text_styles: z
-          .record(z.record(z.union([z.string(), z.record(z.string())])))
+          .record(z.string(), z.record(z.string(), z.union([z.string(), z.record(z.string(), z.string())])))
           .optional()
           .describe('Slug -> declarations, e.g. { "heading-3": { "fontSize": "20px", "mobile": { "fontSize": "18px" } } }'),
         presets: z
-          .record(z.record(z.union([z.string(), z.record(z.string())])))
+          .record(z.string(), z.record(z.string(), z.union([z.string(), z.record(z.string(), z.string())])))
           .optional()
           .describe('Preset id -> declarations, e.g. { "heading-default": { "fontFamily": "Inter" } }'),
-        create_presets: z.array(z.record(z.unknown())).optional(),
-        preset_parts: z.record(z.record(z.unknown())).optional(),
-        preset_ops: z.array(z.record(z.unknown())).optional(),
-        locale: z.string().optional().describe('Site language tag, e.g. "vi" or "en"'),
-        dry_run: z.boolean().optional(),
+        create_presets: z.array(z.record(z.string(), z.unknown())).optional().describe('new looks; the read gives the shape'),
+        preset_parts: z.record(z.string(), z.record(z.string(), z.unknown())).optional().describe('look parts; the read gives the shape'),
+        preset_ops: z.array(z.record(z.string(), z.unknown())).optional().describe('delete rename draft move duplicate from_node'),
+        locale: z.string().optional().describe('Site language (<html lang>), e.g. "vi"; site-wide'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },

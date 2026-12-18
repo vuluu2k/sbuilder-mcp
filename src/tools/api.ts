@@ -924,16 +924,16 @@ export function registerApiTools(server: McpServer, ctx: ToolContext): void {
       description:
         'Find API operations by intent (query), or get a call sheet (id): parameters, ' +
           'credential, body fields and handler caveats. ' +
-          `Reaches all ${SWAGGER_SOURCE.operations} operations.`,
+          `Reaches all ${SWAGGER_SOURCE.operations} operations.\nExample: {"query":"list orders"}`,
       inputSchema: {
       query: z
         .string()
         .optional()
-        .describe('What you want to do, in words: "create a menu", "list orders", "upload media"'),
+        .describe('Intent in words, e.g. "list orders"'),
       id: z
         .string()
         .optional()
-        .describe('An id from a previous search — returns that operation\'s full call sheet'),
+        .describe('An id from a search: its full call sheet'),
       tag: z.string().optional().describe('Narrow to one tag, e.g. "menus", "products", "theme"'),
       limit: z.number().int().min(1).max(50).optional().describe('Default 8'),
     },
@@ -969,29 +969,28 @@ export function registerApiTools(server: McpServer, ctx: ToolContext): void {
     'sb_api_call',
     {
       description:
-        'Call an operation from sb_api_find (id), or a route the catalog lacks (method+path); ' +
-          'dry run by default. pick selects fields, max_items caps lists, item_offset skips items. ' +
-          'Lists over 60 KB say so.',
+        'Call an operation from sb_api_find (id), or a route the catalog lacks (method+path). ' +
+          'Lists over 60 KB say so.\nExample: {"id":"get:/api/sites/{siteId}/products","max_items":20,"dry_run":false}',
       inputSchema: {
       id: z
         .string()
         .optional()
-        .describe('Operation id from sb_api_find, e.g. "get:/api/sites/{siteID}/menus"'),
+        .describe('Operation id from sb_api_find'),
       method: z.string().optional().describe('With path, when id is absent: GET|HEAD|POST|PUT|PATCH|DELETE'),
       path: z
         .string()
         .optional()
         .describe('Bare platform path, e.g. "/api/sites/{siteId}/published"; {siteId} defaults to SB_SITE'),
-      site_id: z.string().optional(),
-      path_params: z.record(z.string()).optional(),
-      query: z.record(z.string()).optional(),
-      body: z.unknown().optional(),
-      dry_run: z.boolean().optional().describe('Defaults to true. Pass false to actually send.'),
+      site_id: z.string().optional().describe('default: current site'),
+      path_params: z.record(z.string(), z.string()).optional().describe('{name} values in the path'),
+      query: z.record(z.string(), z.string()).optional().describe('query string'),
+      body: z.unknown().optional().describe('JSON request body'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
       pick: z
         .array(z.string())
         .optional()
         .describe('Fields per list item or in a {"product":{…}} answer; dotted: "variants.id"'),
-      max_items: z.number().int().min(1).optional(),
+      max_items: z.number().int().min(1).optional().describe('cap a list answer'),
       item_offset: z.number().int().min(0).optional().describe('Offset within this response, after API paging. Reads only.'),
       if_match: z.union([z.string(), z.number()]).optional().describe('If-Match version; shipping-config reads it itself'),
       merge: z.boolean().optional().describe('PUT: deep-merge body over the current record (arrays replace)'),

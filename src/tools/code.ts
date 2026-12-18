@@ -93,23 +93,21 @@ export function registerCodeTools(server: McpServer, ctx: ToolContext): void {
     {
       description:
         'The site\'s custom code files — tracking pixels, analytics, chat widgets, site-wide CSS — ' +
-        'injected at head, body_start or body_end of every page (no page_id) or one page. ' +
-        'Create infers language from the extension, placement from the language. scss/typescript compile ' +
+        'injected into every page (no page_id) or one page. scss/typescript compile ' +
         'on write (compile_error). json/text: placement "none" only; an enabled site-wide "none" file is served at its url. ' +
-        'action:"list" | "set" (no id creates; with id merges the named fields over the stored row) ' +
-        '| "remove". Not the custom-code element.',
+        'Not the custom-code element.\nExample: {"action":"set","name":"chat.html","content":"<script>…</script>"}',
       inputSchema: {
-        action: z.enum(['list', 'set', 'remove']),
-        site_id: z.string().optional(),
-        id: z.string().optional(),
+        action: z.enum(['list', 'set', 'remove']).describe('set: no id creates; an id merges over the row'),
+        site_id: z.string().optional().describe('default: current site'),
+        id: z.string().optional().describe('file id from list'),
         page_id: z.string().optional().describe('list: that page\'s files plus site-wide; set: scope to it ("" = site-wide)'),
-        name: z.string().optional(),
-        language: z.enum(LANGUAGES).optional(),
-        placement: z.enum(PLACEMENTS).optional(),
-        content: z.string().optional(),
-        enabled: z.boolean().optional(),
-        position: z.number().int().min(0).optional(),
-        dry_run: z.boolean().optional(),
+        name: z.string().optional().describe('file name, e.g. chat.html'),
+        language: z.enum(LANGUAGES).optional().describe('default: from the extension'),
+        placement: z.enum(PLACEMENTS).optional().describe('default: from the language'),
+        content: z.string().optional().describe('file source'),
+        enabled: z.boolean().optional().describe('default true on create'),
+        position: z.number().int().min(0).optional().describe('order within placement, default 0'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },

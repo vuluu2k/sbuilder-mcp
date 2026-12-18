@@ -22,17 +22,16 @@ export function registerPageVersionTools(server: McpServer, ctx: ToolContext, se
     {
       description:
         'A page\'s platform recovery points, everyone\'s edits included (sb_undo covers this ' +
-        'process only). action:"list" — named versions and autosave history; "save" {label} — ' +
-        'snapshot the current draft; "restore" {version_id | history_id} — put the draft back. ' +
-        'Writes are dry runs by default.',
+        'process only): list named versions and autosave history, save a snapshot, restore one into the draft.' +
+        '\nExample: {"action":"save","label":"before redesign"}',
       inputSchema: {
-        action: z.enum(['list', 'save', 'restore']),
-        site_id: z.string().optional(),
+        action: z.enum(['list', 'save', 'restore']).describe('restore rewrites the draft'),
+        site_id: z.string().optional().describe("default: the open page's site"),
         page_id: z.string().optional().describe('Defaults to the open page'),
-        label: z.string().optional(),
-        version_id: z.string().optional(),
-        history_id: z.string().optional(),
-        dry_run: z.boolean().optional(),
+        label: z.string().optional().describe('save: version name'),
+        version_id: z.string().optional().describe('restore: a named version'),
+        history_id: z.string().optional().describe('restore: an autosave entry'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: true },
     },

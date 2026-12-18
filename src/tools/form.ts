@@ -155,13 +155,13 @@ export function registerFormTools(server: McpServer, ctx: ToolContext): void {
     'sb_form',
     {
       description:
-        'Forms: list; create (blank, or fields → custom form); settings (merged one level over the stored ones: notify, afterSubmit, collectionId…); ' +
-        'submissions (paged responses). Fields of an existing form: sb_page_open form_id.',
+        'Forms: list; create (blank, or fields → custom form); settings (notify, afterSubmit, collectionId…); ' +
+        'submissions (paged responses). Fields of an existing form: sb_page_open form_id.\nExample: {"action":"submissions","form_id":"form_1","unread":true}',
       inputSchema: {
-        action: z.enum(['list', 'create', 'settings', 'submissions']),
-        site_id: z.string().optional(),
-        form_id: z.string().optional(),
-        name: z.string().optional(),
+        action: z.enum(['list', 'create', 'settings', 'submissions']).describe('list, create, settings or submissions'),
+        site_id: z.string().optional().describe('default: current site'),
+        form_id: z.string().optional().describe('from list'),
+        name: z.string().optional().describe('create: form name'),
         fields: z
           .array(
             z
@@ -174,18 +174,19 @@ export function registerFormTools(server: McpServer, ctx: ToolContext): void {
               })
               .strict(),
           )
-          .optional(),
-        settings: z.record(z.string(), z.unknown()).optional(),
-        limit: z.number().int().optional(),
-        offset: z.number().int().optional(),
-        status: z.string().optional(),
-        q: z.string().optional(),
-        from: z.string().optional(),
-        to: z.string().optional(),
-        field: z.string().optional(),
-        value: z.string().optional(),
-        unread: z.boolean().optional(),
-        dry_run: z.boolean().optional(),
+          .optional()
+          .describe('create: custom form fields'),
+        settings: z.record(z.string(), z.unknown()).optional().describe('merged one level over the stored'),
+        limit: z.number().int().optional().describe('submissions page size, default 20'),
+        offset: z.number().int().optional().describe('paging start'),
+        status: z.string().optional().describe('submission status filter'),
+        q: z.string().optional().describe('text search'),
+        from: z.string().optional().describe('date, e.g. 2026-11-01'),
+        to: z.string().optional().describe('date, inclusive'),
+        field: z.string().optional().describe('posted field name, with value'),
+        value: z.string().optional().describe('answer to match, with field'),
+        unread: z.boolean().optional().describe('only unread'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       // ONE tool, so one annotation set: create and settings write. Neither destroys —
       // the only DELETE is create's rollback of the form it just made.

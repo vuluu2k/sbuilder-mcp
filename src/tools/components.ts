@@ -172,10 +172,10 @@ export function registerComponentTools(server: McpServer, ctx: ToolContext): voi
     {
       description:
         "The site's code components (its own React, pushed by `sb site push`): name, latest and its props " +
-        'schema; with name, every version and its schema — what a code-component node may pin and set.',
+        'schema; with name, every version and its schema — what a code-component node may pin and set.\nExample: {"name":"HeroBanner"}',
       inputSchema: {
-        site_id: z.string().optional(),
-        name: z.string().optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        name: z.string().optional().describe('one component; omit to list all'),
       },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },

@@ -437,10 +437,8 @@ export function registerLiveTools(
     {
       description:
         "Join the site's live-edit room as a visible peer: every write then appears in any open " +
-          'editor as it happens, with the agent shown by the API key\'s own name rather than a ' +
-          "person's. Always yields, so it is safe beside a human. Works with SB_TOKEN or with " +
-          'SB_EMAIL / SB_PASSWORD.',
-      inputSchema: { site_id: z.string().optional() },
+          'editor as it happens. Always yields, so it is safe beside a human.\nExample: {}',
+      inputSchema: { site_id: z.string().optional().describe('default: current site') },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
     async ({ site_id: given }) => {
@@ -460,21 +458,21 @@ export function registerLiveTools(
         "Save, render through the platform's own renderer, and return screenshots at desktop, " +
           'tablet and mobile widths, measured boxes for the bands and their children, and any ' +
           'layout defect measured on the render (overflow, overlap, unreadable text). node_id ' +
-          'frames one element. Judge your work from these, not from memory.',
+          'frames one element.\nExample: {"node_id":"sec_1"}',
       inputSchema: {
-      widths: z.array(z.number().int().min(320).max(2560)).optional(),
-      with_boxes: z.boolean().optional(),
+      widths: z.array(z.number().int().min(320).max(2560)).optional().describe('default [1440,768,390]'),
+      with_boxes: z.boolean().optional().describe('measured boxes, default true'),
       box_depth: z
         .number()
         .int()
         .min(1)
         .max(8)
         .optional()
-        .describe('Boxes down to this depth in the tree (default 2: bands and their children)'),
+        .describe('default 2: bands and their children'),
       node_id: z
         .string()
         .optional()
-        .describe('Frame just this node instead of the whole page — how a designer looks at one card'),
+        .describe('Frame just this node instead of the whole page'),
       url: z
         .string()
         .optional()
@@ -482,7 +480,7 @@ export function registerLiveTools(
       format: z
         .enum(['jpeg', 'png'])
         .optional()
-        .describe('jpeg (default) is smaller and faster; png for pixel-exact colour'),
+        .describe('default jpeg; png for exact colour'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
@@ -678,14 +676,13 @@ export function registerLiveTools(
     'sb_media_list',
     {
       description:
-        "The site's media library. Reuse an image before adding another; search by name, filter " +
-          'by type, page with limit/offset.',
+        "The site's media library. Reuse an image before adding another." + '\nExample: {"search":"logo","limit":20}',
       inputSchema: {
-      site_id: z.string().optional(),
-      search: z.string().optional(),
+      site_id: z.string().optional().describe('default: current site'),
+      search: z.string().optional().describe('by file name'),
       media_type: z.string().optional().describe('e.g. "image"'),
-      limit: z.number().int().min(1).max(200).optional(),
-      offset: z.number().int().min(0).optional(),
+      limit: z.number().int().min(1).max(200).optional().describe('page size'),
+      offset: z.number().int().min(0).optional().describe('paging start'),
     },
       annotations: { readOnlyHint: true },
     },
@@ -711,23 +708,22 @@ export function registerLiveTools(
     {
       description:
         'Put an image into the media library and get its URL back, ready for sb_set. Takes a ' +
-          'local path, a URL, or a SEARCH — `query` returns real photographs with their own ' +
-          'descriptions, and `pick` uploads the one you chose, or several at once to stock a ' +
-          'site you just built. The only way to add an image.',
+          'local path, a URL, or a SEARCH: `query` returns real photographs with their own ' +
+          'descriptions, then `pick` uploads. The only way to add an image.\nExample: {"query":"linen shirt flat lay","orientation":"square"}',
       inputSchema: {
-      site_id: z.string().optional(),
+      site_id: z.string().optional().describe('default: current site'),
       path: z.string().optional().describe('A file on this machine'),
       paths: z.array(z.string()).optional().describe('Several files; one failing does not stop the rest'),
       url: z.string().optional().describe('Fetched, then uploaded'),
       query: z.string().optional().describe('Search real photographs; read the descriptions, then pick'),
-      orientation: z.enum(['landscape', 'portrait', 'square']).optional(),
+      orientation: z.enum(['landscape', 'portrait', 'square']).optional().describe('query: photo shape'),
       pick: z
         .union([z.number().int(), z.array(z.number().int())])
         .optional()
-        .describe('The id of the search result to upload — or several ids, which stocks a site in one call'),
-      name: z.string().optional(),
-      folder_id: z.string().optional(),
-      dry_run: z.boolean().optional(),
+        .describe('Search result id to upload, or several ids'),
+      name: z.string().optional().describe('stored file name'),
+      folder_id: z.string().optional().describe('media folder'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -915,16 +911,16 @@ export function registerLiveTools(
     {
       description:
         'Give a node a click action — open the cart, go to a page, open a pop-up. A purchase ' +
-        'is not one: use sb_bind action.',
+        'is not one: use sb_bind action.\nExample: {"id":"btn_1","action":"open_cart"}',
       inputSchema: {
-        id: z.string(),
+        id: z.string().describe('node id'),
         action: z
           .string()
           .describe('An action this element allows, or "none" to clear. A wrong one is refused with the list'),
         trigger: z.string().optional().describe('Default "click"'),
-        payload: z.record(z.unknown()).optional(),
-        dry_run: z.boolean().optional(),
-        force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+        payload: z.record(z.string(), z.unknown()).optional().describe('action args, e.g. {pageId}'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
+        force: z.boolean().optional().describe('Override a render-inference guard'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -973,9 +969,9 @@ export function registerLiveTools(
     {
       description:
         'Bind a node to real store data so the page shows actual products, not placeholder ' +
-          'text. action makes a button a purchase control.',
+          'text. action makes a button a purchase control.\nExample: {"id":"txt_1","source":"product.title","field":"specials.text"}',
       inputSchema: {
-      id: z.string(),
+      id: z.string().describe('node id'),
       source: z
         .string()
         .describe(
@@ -989,8 +985,8 @@ export function registerLiveTools(
         .enum(['add_to_cart', 'buy_now'])
         .optional()
         .describe('Pass product.id + specials.boundProductId'),
-      dry_run: z.boolean().optional(),
-      force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
+      force: z.boolean().optional().describe('Override a render-inference guard'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },

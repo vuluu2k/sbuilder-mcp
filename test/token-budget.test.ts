@@ -259,7 +259,36 @@ describe('token budget — a diet without a scale comes back', () => {
     // page and `handed_over` ride existing params and answers; no description grew.
     // STOP: this ceiling is not raised again for a new capability — the next one pays for its
     // tokens by cutting elsewhere in tools/list first.
-    expect(wire.length).toBeLessThan(43_300);
+    //
+    // 43,300 -> 48,500, measured 48,114 (from 42,839). No capability: this buys the agent
+    // a description on EVERY top-level parameter (102 of 295 -> 295 of 295) and one
+    // `Example:` line per tool (0 -> 43) — sbuilder-trust-score rules 7-9, and the
+    // cheapest disambiguation there is (which id, which shape, which default). Gross
+    // ~8,000; paid down ~2,750 by cutting what the new parameter text now says
+    // (sb_store 2,531 -> ~1,230 chars, sb_theme / sb_code / sb_function / sb_translate /
+    // sb_page_version per-action recitals) and rationale that lives in docs/tools.md
+    // (sb_page_state's hydrate mechanics, sb_live_join's credentials, sb_outline's "why
+    // not raw"). Load-bearing warnings (cascades, 404s, the blank canvas, open_cart
+    // opening nothing, chrome building a second header) all stayed. The four asserts
+    // after this one keep the coverage from eroding and the estimate from creeping.
+    expect(wire.length).toBeLessThan(48_500);
+    for (const t of tools) {
+      const props = (t.inputSchema.properties ?? {}) as Record<string, { description?: string; enum?: unknown[] }>;
+      // ONE example, LAST, as compact JSON the tool would accept: every key a real
+      // parameter, every enum value a real member. A drifted example teaches a wrong call.
+      expect(t.description?.match(/\nExample: /g)?.length, `${t.name} has no single Example: line`).toBe(1);
+      const ex = /\nExample: (\{.*\})$/.exec(t.description ?? '');
+      expect(ex, `${t.name}: Example must close the description as {…}`).not.toBeNull();
+      for (const [k, v] of Object.entries(JSON.parse(ex![1]) as Record<string, unknown>)) {
+        expect(props[k], `${t.name} Example names unknown param ${k}`).toBeDefined();
+        if (props[k].enum) expect(props[k].enum, `${t.name} Example ${k}`).toContain(v);
+      }
+      for (const [k, p] of Object.entries(props)) expect(p.description?.trim(), `${t.name}.${k} has no description`).toBeTruthy();
+    }
+    // VerifyMCP's footprint estimate (sbuilder-trust-score): (description + JSON inputSchema) / 5.3
+    // per tool, summed. Measured 8,097 (from 7,147), 188 per tool.
+    const estimate = tools.reduce((n, t) => n + ((t.description ?? '').length + JSON.stringify(t.inputSchema).length) / 5.3, 0);
+    expect(estimate).toBeLessThan(8_250);
     for (const t of tools) expect(t.description, t.name).not.toMatch(/vanishes on publish/);
     const instructions = client.getInstructions() ?? '';
     expect(instructions.length).toBeGreaterThan(200);

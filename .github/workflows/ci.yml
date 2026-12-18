@@ -15,6 +15,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The published package's production tree, as a user's install resolves it. A
+      # fixable advisory there is what the trust scorers count (a critical one zeroes the
+      # whole score) — see .claude/skills/sbuilder-trust-score.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - run: npm test
       - run: npm run smoke

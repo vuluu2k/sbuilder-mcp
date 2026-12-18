@@ -58,23 +58,24 @@ export function registerPageUpdateTools(server: McpServer, ctx: ToolContext): vo
     'sb_page_update',
     {
       description:
-        "Edit a page's name, slug, home flag, order, SEO (merged key by key) or members_only. " +
-        'Reads the page first and merges `settings`, so keys it does not name survive. On a ' +
+        "Edit a page's name, slug, home flag, order, SEO or members_only; keys it does not name " +
+        'survive. On a ' +
         'template page (any type with a {slug} route): default_template makes it the ' +
-        'type\'s default, render_for/render_default move entities onto it or back to the default.',
+        'type\'s default, render_for/render_default move entities onto it or back to the default.' +
+        '\nExample: {"page_id":"pg_1","seo":{"title":"Linen shirts","noIndex":false}}',
       inputSchema: {
-        site_id: z.string().optional(),
-        page_id: z.string(),
-        name: z.string().optional(),
-        slug: z.string().optional(),
-        is_homepage: z.boolean().optional(),
-        sort_order: z.number().int().optional(),
-        seo: SEO.optional(),
-        members_only: z.boolean().optional(),
-        default_template: z.literal(true).optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        page_id: z.string().describe('page to edit'),
+        name: z.string().optional().describe('page name'),
+        slug: z.string().optional().describe('URL path, no leading slash'),
+        is_homepage: z.boolean().optional().describe('make it the home page'),
+        sort_order: z.number().int().optional().describe('position in the page list'),
+        seo: SEO.optional().describe('merged key by key'),
+        members_only: z.boolean().optional().describe('only signed-in members see it'),
+        default_template: z.literal(true).optional().describe("template page: the type's default"),
         render_for: z.array(z.string()).optional().describe('entity ids that should render through this page'),
         render_default: z.array(z.string()).optional().describe('entity ids to return to the type default'),
-        dry_run: z.boolean().optional(),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },

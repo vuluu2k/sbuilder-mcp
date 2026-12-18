@@ -30,7 +30,10 @@ One group per file under `src/tools/*.ts`, exporting `registerXTools(server, ctx
    `WB_REPO=/path/to/web_builder npm run codegen` (see `sbuilder-codegen`).
 6. **Register with MCP annotations** — `readOnlyHint` for a read, `destructiveHint` where a
    write destroys.
-7. **Say a directive once per process through `ctx.notices.once(...)`**, never inline in
+7. **One `Example:` line in the description, a `.describe()` on every parameter, and the
+   growth paid for elsewhere in tools/list** — the why, the measurement and the trust-score
+   side are `sbuilder-trust-score`; `test/token-budget.test.ts` enforces all three.
+7a. **Say a directive once per process through `ctx.notices.once(...)`**, never inline in
    every result — `test/token-budget.test.ts` is the scale, and a repeated notice is the
    shape that drifts.
 8. **A local path or a URL in a tool argument is HOSTILE INPUT.** The agent can be

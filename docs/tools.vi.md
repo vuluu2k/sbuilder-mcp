@@ -9,14 +9,21 @@ Mọi kết quả đều là **JSON nén** — không thụt lề, vì người 
 `boxes_format`) chỉ nói **một lần mỗi process**, sau đó trường ấy đơn giản là vắng mặt: một
 chỉ dẫn lặp lại ở mọi lần gọi thì tới lần thứ ba là bị đọc lướt. Mọi tool đều mang MCP
 annotation — `readOnlyHint` trên mười hai tool chỉ đọc, `destructiveHint` trên `sb_remove`,
-`sb_api_call` và `sb_page_create` nhận `name` cùng `type`, `slug`, `is_homepage` và `settings`. **TYPE CHÍNH LÀ
+`sb_api_call` và `sb_publish` — nên client nào tôn trọng chúng sẽ thôi hỏi người dùng xác
+nhận một lần đọc.
+
+`sb_page_create` nhận `name` cùng `type`, `slug`, `is_homepage` và `settings`. **TYPE CHÍNH LÀ
 ĐƯỜNG ĐI** với vài loại trang: `checkout`, `product`, `category`, `post` và `course` được
 định tuyến theo type chứ không theo slug, nên `/checkout` và `/products/{slug}` trả 404 cho
 tới khi có một trang loại đó ĐƯỢC PUBLISH. Bỏ trống thì đọc từ tên — "Giới thiệu", "Liên hệ", chính sách, hỏi đáp thành `about`, `contact`, `policy`, `faq` (icon riêng, slug riêng, mở sẵn layout cùng tên) — còn lại là `page`. Loại mà nền tảng không biết bị TỪ CHỐI kèm danh sách: nền tảng sẽ lặng lẽ lưu nó thành `page` (`type:"home"` tạo một trang thường ở `/home`; trang chủ là `is_homepage:true`). Thiếu tham số này thì agent có
 thể dựng một cửa hàng không ai mua được — đúng khoảng trống đầu tiên mà `sb_review` báo.
 
-`sb_publish` — nên client nào tôn trọng chúng sẽ thôi hỏi người dùng xác
-nhận một lần đọc.
+Mô tả của mỗi tool kết thúc bằng ĐÚNG MỘT dòng `Example:` — object tham số ngắn nhất mà thực tế
+sẽ gửi, viết dạng JSON nén — và mọi tham số cấp cao nhất đều có vài chữ nói nó là gì cùng giá trị
+mặc định mà schema không thể hiện (`dry_run` → "default true: preview only", `site_id` →
+"default: current site", tức `SB_SITE` hoặc site `sb_site_use` đã chọn). Lý do đằng sau mỗi tool
+nằm ở trang này chứ không nằm trong tools/list của mọi phiên; `test/token-budget.test.ts` cân cả
+hai và kiểm tra mỗi example chỉ dùng tham số và giá trị enum có thật.
 
 ---
 
@@ -495,6 +502,9 @@ Tìm trong chính AI hints của nền tảng trên cả 125 element. Mỗi kế
 khi đúng — bốn trường để **chọn**. Bản thân các hint, do đội nền tảng viết đúng cho mục đích
 này, đi kèm `sb_traits_for` của element đã chọn, hoặc kèm mọi kết quả khi `detail: true`;
 hint của mười kết quả từng tốn 7 KB cho một lựa chọn vốn chỉ dựa vào description.
+
+Bỏ trống `query` thì duyệt mọi type, nhóm theo đúng palette của editor — cách duy nhất để gặp
+một element mà bạn sẽ không nghĩ ra để tìm.
 
 Kết quả được xếp hạng theo tầng: trùng khớp type, rồi trùng khớp nhãn (không phân biệt hoa
 thường và dấu), rồi type bắt đầu bằng từ khoá, rồi từ nguyên vẹn trong type, nhãn,

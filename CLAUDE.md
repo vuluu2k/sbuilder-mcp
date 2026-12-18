@@ -129,6 +129,7 @@ Load the skill BEFORE starting the work, not after you're stuck.
 | `src/vision/**`, `sb_look`, `sb_import`, `sb_import_site`, the fidelity harness | `sbuilder-vision-import` |
 | DESIGNING or building a site with the `sb_*` tools (not editing this repo) | `sbuilder-site-design` |
 | Releasing, the auto-release workflow, npm tokens | `sbuilder-release` |
+| A dependency, `package.json`, `SECURITY.md`, a tool's description/params, or the VerifyMCP trust score | `sbuilder-trust-score` |
 | Verifying before "done" | agent `mcp-verifier` (read-only) |
 
 Code comments that say "CLAUDE.md records X" predate the split into skills; X now lives in

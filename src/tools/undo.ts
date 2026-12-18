@@ -217,12 +217,12 @@ export function registerUndoTools(server: McpServer, ctx: ToolContext, pages: Pa
         'Put back what a write replaced — a page or form edit made here (sb_add, sb_set, ' +
         'sb_duplicate …), or a PUT through sb_api_call. An undo records what IT replaced, so ' +
         'the newest entry right after one is its redo. A page is refused if anyone else saved ' +
-        'it since. IN THIS PROCESS ONLY, capped; the platform\'s own page history (GET ' +
-        '.../pages/{pageId}/history) survives a restart. No argument lists what is undoable.',
+        'it since. IN THIS PROCESS ONLY, capped; sb_page_version survives a restart. No argument ' +
+        'lists what is undoable.\nExample: {"index":1}',
       inputSchema: {
         index: z.number().int().min(1).optional().describe('1 is the most recent write'),
         all: z.boolean().optional().describe('Every page, not just the open one'),
-        dry_run: z.boolean().optional(),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     },

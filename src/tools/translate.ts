@@ -65,23 +65,25 @@ export function registerTranslateTools(server: McpServer, ctx: ToolContext, sess
     'sb_translate',
     {
       description:
-        'Multilingual, as the editor does it. status | locales (add/remove) | page (rows: missing, done, ' +
-        'outdated) | write (node id+field+value; registry fields only) | auto (machine-fill missing) | review (approve).',
+        'Multilingual, as the editor does it: page lists rows missing, done or outdated; write takes ' +
+        'registry fields only; auto machine-fills the missing; review approves.' +
+        '\nExample: {"action":"page","locale":"en","page_id":"pg_1"}',
       inputSchema: {
-        action: z.enum(['status', 'locales', 'page', 'write', 'auto', 'review']),
-        site_id: z.string().optional(),
-        locale: z.string().optional(),
-        page_id: z.string().optional(),
-        add: z.array(z.string()).optional(),
-        remove: z.array(z.string()).optional(),
+        action: z.enum(['status', 'locales', 'page', 'write', 'auto', 'review']).describe('status first'),
+        site_id: z.string().optional().describe('default: current site'),
+        locale: z.string().optional().describe('target language, e.g. en'),
+        page_id: z.string().optional().describe('page: whose rows'),
+        add: z.array(z.string()).optional().describe('locales: languages to enable'),
+        remove: z.array(z.string()).optional().describe('locales: languages to drop'),
         entries: z
           .array(z.object({ entity_id: z.string(), field: z.string(), value: z.string().optional(), entity_type: z.string().optional() }))
-          .optional(),
-        all: z.boolean().optional(),
-        source: z.enum(['human', 'machine']).optional(),
-        from: z.string().optional(),
-        offset: z.number().int().min(0).optional(),
-        dry_run: z.boolean().optional(),
+          .optional()
+          .describe('write/review rows, max 500'),
+        all: z.boolean().optional().describe('review: the whole queue'),
+        source: z.enum(['human', 'machine']).optional().describe('write: default machine'),
+        from: z.string().optional().describe('auto: source language, default the site\'s'),
+        offset: z.number().int().min(0).optional().describe('page: paging start'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },

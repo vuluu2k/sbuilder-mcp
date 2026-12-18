@@ -253,11 +253,11 @@ export function registerImportTools(
       description:
         'Read a page from any public URL and add its structure and content to the OPEN page as ' +
         'real elements, styled with this page\'s own tokens. Not a clone: the source\'s layout ' +
-        'and CSS are not copied. Dry run returns what was found.',
+        'and CSS are not copied.\nExample: {"url":"https://example.com/about"}',
       inputSchema: {
         url: z.string().describe('The page to read'),
-        site_id: z.string().optional(),
-        max_sections: z.number().int().min(1).max(60).optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        max_sections: z.number().int().min(1).max(60).optional().describe('Default 24'),
         max_images: z
           .number()
           .int()
@@ -271,7 +271,7 @@ export function registerImportTools(
           .min(5_000)
           .max(120_000)
           .optional()
-          .describe('How long to wait for a page to answer at all. Default 30000; raise it for a slow origin'),
+          .describe('Default 30000; raise it for a slow origin'),
         max_nodes: z
           .number()
           .int()
@@ -282,7 +282,7 @@ export function registerImportTools(
           .boolean()
           .optional()
           .describe('Copy the images into this site\'s media library, default true'),
-        dry_run: z.boolean().optional(),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
@@ -429,15 +429,14 @@ export function registerImportTools(
     {
       description:
         'Read a WHOLE site from one URL — its sitemap, or the links on that page — and give each ' +
-        'page found its own DRAFT page here, built from this site\'s tokens. Not a clone. Dry run ' +
-        'returns the page list before anything is created.',
+        'page found its own DRAFT page here, built from this site\'s tokens. Not a clone.\nExample: {"url":"https://example.com","max_pages":8}',
       inputSchema: {
         url: z.string().describe('Any page of the site'),
-        site_id: z.string().optional(),
+        site_id: z.string().optional().describe('default: current site'),
         max_pages: z.number().int().min(1).max(60).optional().describe('Default 12'),
         depth: z.number().int().min(0).max(3).optional().describe('No sitemap: link depth, default 1'),
         include: z.array(z.string()).optional().describe('Path substrings to keep'),
-        exclude: z.array(z.string()).optional(),
+        exclude: z.array(z.string()).optional().describe('Path substrings to drop'),
         max_images: z.number().int().min(0).max(200).optional().describe('Default 24, whole import'),
         max_nodes: z
           .number()
@@ -451,8 +450,8 @@ export function registerImportTools(
           .min(5_000)
           .max(120_000)
           .optional()
-          .describe('How long to wait for a page to answer at all. Default 30000; raise it for a slow origin'),
-        upload_images: z.boolean().optional(),
+          .describe('Default 30000; raise it for a slow origin'),
+        upload_images: z.boolean().optional().describe('Copy images to the media library, default true'),
         homepage: z.boolean().optional().describe("Entry into this site's home page, default true"),
         nav: z.boolean().optional().describe('Shared header linking the new pages, default true'),
         theme: z
@@ -462,7 +461,7 @@ export function registerImportTools(
             "Patch this site's theme from the entry page's colours and type scale, default " +
               'true — SITE-WIDE, affecting pages outside this import too',
           ),
-        dry_run: z.boolean().optional(),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },

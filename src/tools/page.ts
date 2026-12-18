@@ -1266,19 +1266,20 @@ function formDocPath(siteId: string, formId: string): string {
 // wrong everywhere else. An unknown key is now a refusal. `states` stays out:
 // a hover's home differs per element (config.stateHover on a button), which
 // sb_set routes and a raw spec slot would not.
-const slotSchema = z.object({ style: z.record(z.unknown()).optional(), config: z.record(z.unknown()).optional() }).strict();
+const slotSchema = z.object({ style: z.record(z.string(), z.unknown()).optional(), config: z.record(z.string(), z.unknown()).optional() }).strict();
 const specSchema: z.ZodType<NodeSpec> = z.lazy(() =>
-  z
-    .object({
+  z.strictObject(
+    {
       type: z.string(),
       name: z.string().optional(),
-      style: z.record(z.unknown()).optional(),
-      config: z.record(z.unknown()).optional(),
-      specials: z.record(z.unknown()).optional(),
-      responsive: z.record(z.enum(['desktop', 'laptop', 'tablet', 'mobile']), slotSchema).optional(),
+      style: z.record(z.string(), z.unknown()).optional(),
+      config: z.record(z.string(), z.unknown()).optional(),
+      specials: z.record(z.string(), z.unknown()).optional(),
+      responsive: z.partialRecord(z.enum(['desktop', 'laptop', 'tablet', 'mobile']), slotSchema).optional(),
       children: z.array(specSchema).optional(),
-    })
-    .strict('spec keys are type, name, style, config, specials, responsive, children — a click is sb_event, data sb_bind, a hover sb_set with state'),
+    },
+    { error: (iss) => (iss.code === 'unrecognized_keys' ? 'spec keys are type, name, style, config, specials, responsive, children — a click is sb_event, data sb_bind, a hover sb_set with state' : undefined) },
+  ),
 );
 
 /**
@@ -1456,12 +1457,12 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     {
       description:
         'Open a page for editing and return its outline. Call before any sb_add / sb_set / ' +
-          'sb_move / sb_remove. Find page ids with sb_api_find "list pages". Or form_id: edit that ' +
-          "form's field document (fields, specials.formRules on its root).",
+          'sb_move / sb_remove. Or form_id: edit that ' +
+          "form's field document (fields, specials.formRules on its root).\nExample: {\"page_id\":\"pg_1\"}",
       inputSchema: {
-        site_id: z.string().optional(),
-        page_id: z.string().optional(),
-        form_id: z.string().optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        page_id: z.string().optional().describe('from sb_page_list'),
+        form_id: z.string().optional().describe('or a form document, not both'),
       },
       annotations: { readOnlyHint: true },
     },
@@ -1541,11 +1542,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'Rename a page root that is not "ROOT" (sppro_1, rt_<hex> — left by older seeds) to ROOT, ' +
           'for one page or, without page_id, every page on the site. Draft only; a published page ' +
-          'is listed for re-publishing. dry_run (default true) lists what would change.',
+          'is listed for re-publishing.\nExample: {}',
       inputSchema: {
-        site_id: z.string().optional(),
-        page_id: z.string().optional(),
-        dry_run: z.boolean().optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        page_id: z.string().optional().describe('default: every page'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
@@ -1624,10 +1625,9 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     {
       description:
         'The open page as a compressed tree — id, type, name, child count, band, and whether a ' +
-          'node is a shared global or a site overlay. Never the raw document: a real page is ' +
-          'hundreds of KB of JSON.',
+          'node is a shared global or a site overlay.\nExample: {"depth":3}',
       inputSchema: {
-        depth: z.number().int().min(1).max(6).optional(),
+        depth: z.number().int().min(1).max(6).optional().describe('tree levels, default 1'),
         chrome: z.boolean().optional().describe('Expand shared chrome and overlays (default one line each)'),
       },
       annotations: { readOnlyHint: true },
@@ -1639,8 +1639,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_node_read',
     {
       description:
-        'One node in full — style, config, specials, per-breakpoint overrides, bindings.',
-      inputSchema: { id: z.string() },
+        'One node in full — style, config, specials, per-breakpoint overrides, bindings.\nExample: {"id":"sec_1"}',
+      inputSchema: { id: z.string().describe('node id from sb_outline') },
       annotations: { readOnlyHint: true },
     },
     async ({ id }) => {
@@ -1672,11 +1672,10 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_catalog_search',
     {
       description:
-        'Find an element type by what it does — or OMIT query to browse every type, the only ' +
-          'way to meet one you would not have searched for. detail:true adds the AI hints, as ' +
-          'does sb_traits_for. query "icon:<word>" lists icon names.',
+        'Find an element type by what it does — or OMIT query to browse every type. ' +
+          'query "icon:<word>" lists icon names.\nExample: {"query":"product grid"}',
       inputSchema: {
-      query: z.string().optional(),
+      query: z.string().optional().describe('what it does; omit to browse all'),
       limit: z.number().int().min(1).max(60).optional().describe('Default 8'),
       detail: z.boolean().optional().describe('Include useWhen / avoidWhen / contentTips per match'),
     },
@@ -1716,9 +1715,9 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         "This element's INSPECTOR, as a person sees it: tabs, groups, and every control name — " +
           'with what each DECLARED control writes, and the AI hints for using the element. Read ' +
-          'this before styling an element; pass control to read one control in full.',
+          'this before styling an element.\nExample: {"type":"list-dataset"}',
       inputSchema: {
-      type: z.string(),
+      type: z.string().describe('element type from sb_catalog_search'),
       control: z.string().optional().describe('Narrow to one control, e.g. "font_size"'),
     },
       annotations: { readOnlyHint: true },
@@ -1743,22 +1742,26 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     {
       description:
         'Add an element — or a whole NESTED subtree — under a parent. One call builds a complete ' +
-          'section: pass children rather than calling this once per node.',
+          'section: pass children rather than calling this once per node.\nExample: {"parent_id":"ROOT","spec":{"type":"flex-section","children":[{"type":"text"}]}}',
       inputSchema: {
-      parent_id: z.string(),
-      spec: specSchema,
-      index: z.number().int().min(0).optional(),
+      parent_id: z.string().describe('ROOT or a container id'),
+      spec: specSchema.describe('the node, children nested'),
+      index: z.number().int().min(0).optional().describe('default last; on ROOT, before the footer'),
       menu_item_id: z
         .string()
         .min(1)
         .optional()
         .describe('Mega panel: the menuItems row id whose dropdown it becomes (menu parent, menu-panel spec)'),
-      dry_run: z.boolean().optional(),
-      force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
+      force: z.boolean().optional().describe('Override a render-inference guard'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
-    async ({ parent_id, spec, index, menu_item_id, dry_run, force }) => {
+    async ({ parent_id, spec: given, index, menu_item_id, dry_run, force }) => {
+      // ONE NODE PER SPEC OCCURRENCE: ids are keyed by spec identity (idOf), and zod 4 hands an
+      // in-process caller's repeated child back as the same object, so two placed children would
+      // share one id. A JSON round trip is what the stdio wire already does.
+      const spec = JSON.parse(JSON.stringify(given)) as NodeSpec;
       const d = session.current();
       // A CODE COMPONENT IS CHECKED AGAINST WHAT THE SITE PUSHED before anything
       // is placed: an unknown name, version or prop stores a blank box, and only
@@ -1883,14 +1886,13 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_set',
     {
       description:
-        'Write style, config or specials keys on one node, or on many through edits (one ' +
-          'save, one live frame). Per BREAKPOINT by default; base:true writes the fallback ' +
+        'Write style, config or specials keys on one node, or on many through edits. Per BREAKPOINT by default; base:true writes the fallback ' +
           'layer, right for a value that should not vary. stylePreset clears seeds hiding the look ' +
-          '(preset_apply); a form placement takes none.',
+          '(preset_apply); a form placement takes none.\nExample: {"id":"txt_1","namespace":"style","keys":{"fontSize":"18px"},"breakpoint":"mobile"}',
       inputSchema: {
-        id: z.string().optional(),
-        namespace: z.enum(['style', 'config', 'specials']).optional(),
-        keys: z.record(z.unknown()).optional(),
+        id: z.string().optional().describe('node id'),
+        namespace: z.enum(['style', 'config', 'specials']).optional().describe('which key set'),
+        keys: z.record(z.string(), z.unknown()).optional().describe('key -> value'),
         unset: z
           .array(z.string())
           .optional()
@@ -1898,8 +1900,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             'Keys to REMOVE from the same slot — the only way to undo a write. Setting null ' +
               'is not the same: null is a stored value, so the override still counts as present.',
           ),
-        breakpoint: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
-        base: z.boolean().optional(),
+        breakpoint: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional().describe('default desktop'),
+        base: z.boolean().optional().describe('write the fallback layer instead'),
         state: z
           .string()
           .optional()
@@ -1913,20 +1915,21 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             z.object({
               id: z.string(),
               namespace: z.enum(['style', 'config', 'specials']),
-              keys: z.record(z.unknown()).optional(),
+              keys: z.record(z.string(), z.unknown()).optional(),
               breakpoint: z.enum(['desktop', 'laptop', 'tablet', 'mobile']).optional(),
               base: z.boolean().optional(),
               state: z.string().optional(),
               unset: z.array(z.string()).optional(),
             }),
           )
-          .optional(),
+          .optional()
+          .describe('many writes, one save'),
         pin_wider: z
           .boolean()
           .optional()
           .describe('Default ON: a narrow-only style key gets a base pin so it does not fall back up to wider widths (see pinned). false writes the narrow slot alone'),
-        dry_run: z.boolean().optional(),
-        force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
+        force: z.boolean().optional().describe('Override a render-inference guard'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -2301,13 +2304,13 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_move',
     {
       description:
-        'Move a node to another parent at an index.',
+        'Move a node to another parent at an index.\nExample: {"id":"card_2","parent_id":"grid_1","index":0}',
       inputSchema: {
-      id: z.string(),
-      parent_id: z.string(),
-      index: z.number().int().min(0),
-      dry_run: z.boolean().optional(),
-      force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+      id: z.string().describe('node to move'),
+      parent_id: z.string().describe('new parent'),
+      index: z.number().int().min(0).describe('position among its children'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
+      force: z.boolean().optional().describe('Override a render-inference guard'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -2329,11 +2332,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_remove',
     {
       description:
-        'Remove a node and its whole subtree.',
+        'Remove a node and its whole subtree.\nExample: {"id":"sec_1"}',
       inputSchema: {
-        id: z.string(),
-        dry_run: z.boolean().optional(),
-        force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+        id: z.string().describe('node id'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
+        force: z.boolean().optional().describe('Override a render-inference guard'),
       },
       annotations: { readOnlyHint: false, destructiveHint: true },
     },
@@ -2375,8 +2378,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'What a VISITOR would meet on the open page (blank band, placeholder, dead binding) AND ' +
           "what stands between this store and a paid order (checkout page, gateway, delivery, a " +
-          'cart link). Run it before calling a page done; page_id: only that page.',
-      inputSchema: { page_id: z.string().optional() },
+          'cart link). Run it before calling a page done.\nExample: {}',
+      inputSchema: { page_id: z.string().optional().describe('must be the open page') },
       annotations: { readOnlyHint: true },
     },
     async ({ page_id }) => {
@@ -2458,19 +2461,17 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_duplicate',
     {
       description:
-        'Copy a node and everything under it, under fresh ids, right after the original. The ' +
-          'move a designer makes constantly — build one card, duplicate it twice. to_page_id ' +
-          '(and to_site_id) pastes the copy onto another page instead, as the editor\'s copy/paste ' +
-          'does: a cross-site copy has its images copied into the target library and references ' +
-          'that cannot travel blanked and listed; the open page becomes the target.',
+        'Copy a node and everything under it, under fresh ids, right after the original. to_page_id ' +
+          '(and to_site_id) pastes the copy onto another page instead: a cross-site copy has its images copied into the target library and references ' +
+          'that cannot travel blanked and listed; the open page becomes the target.\nExample: {"id":"card_1"}',
       inputSchema: {
-        id: z.string(),
-        to_page_id: z.string().optional(),
-        to_site_id: z.string().optional(),
+        id: z.string().describe('node to copy'),
+        to_page_id: z.string().optional().describe('paste onto this page instead'),
+        to_site_id: z.string().optional().describe('with to_page_id; default this site'),
         parent_id: z.string().optional().describe('with to_page_id: where on that page; default ROOT, before a footer'),
-        index: z.number().int().min(0).optional(),
-        dry_run: z.boolean().optional(),
-        force: z.boolean().optional().describe('Override a render-inference guard; reported as forced'),
+        index: z.number().int().min(0).optional().describe('with to_page_id: position'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
+        force: z.boolean().optional().describe('Override a render-inference guard'),
       },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -2592,11 +2593,10 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_templates',
     {
       description:
-        "The store's saved section templates — designed sections a person starts from rather " +
-          'than assembling one. Use sb_template_use to drop one into the open page. kind:block = saved components.',
+        "The store's saved section templates and the built-in layouts; sb_template_use drops one into a page.\nExample: {}",
       inputSchema: {
-        site_id: z.string().optional(),
-        kind: z.enum(['section', 'block']).optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        kind: z.enum(['section', 'block']).optional().describe('block = saved components; default both'),
       },
       annotations: { readOnlyHint: true },
     },
@@ -2636,16 +2636,17 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'Add a section template to a page, above the footer — a sb_templates row (another site\'s is copied in first) or ' +
           'one of the BUILT-IN layouts sb_templates lists, which are composed against this ' +
-          "page's own tokens rather than copied.",
+          "page's own tokens rather than copied.\nExample: {\"template_id\":\"sb_hero_split\",\"page_id\":\"pg_1\"}",
       inputSchema: {
-      site_id: z.string().optional(),
-      template_id: z.string(),
-      page_id: z.string(),
+      site_id: z.string().optional().describe('default: current site'),
+      template_id: z.string().describe('a sb_templates id or built-in'),
+      page_id: z.string().describe('page it lands on'),
       kind: z
         .enum(['section', 'block'])
-        .optional(),
-      parent_id: z.string().optional(),
-      dry_run: z.boolean().optional(),
+        .optional()
+        .describe('block = saved component, needs parent_id'),
+      parent_id: z.string().optional().describe('block: the container'),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -2875,8 +2876,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_page_list',
     {
       description:
-        "Every page on the site, with its slug and whether it is live.",
-      inputSchema: { site_id: z.string().optional() },
+        "Every page on the site, with its slug and whether it is live.\nExample: {}",
+      inputSchema: { site_id: z.string().optional().describe('default: current site') },
       annotations: { readOnlyHint: true },
     },
     async ({ site_id: given }) => {
@@ -2955,22 +2956,22 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         `A store type (${seededTypes().join(', ')}) arrives with the document the editor ` +
           'gives a merchant — product carries the whole bound buy box; seed:false for blank. ' +
           'Any other type is empty and sb_page_open seeds its ROOT. TYPE is the route: ' +
-          '/checkout and /products/{slug} need a PUBLISHED page of that type or they 404.',
+          '/checkout and /products/{slug} need a PUBLISHED page of that type or they 404.\nExample: {"name":"About us"}',
       inputSchema: {
-      site_id: z.string().optional(),
-      name: z.string(),
+      site_id: z.string().optional().describe('default: current site'),
+      name: z.string().describe('page name'),
       type: z
         .string()
         .optional()
         .describe('omit: inferred from the name (about/contact/policy/faq), else page; sb_page_list lists every type'),
-      slug: z.string().optional(),
-      is_homepage: z.boolean().optional(),
-      settings: z.record(z.unknown()).optional(),
+      slug: z.string().optional().describe('URL path, no leading slash'),
+      is_homepage: z.boolean().optional().describe('true adopts an existing home page'),
+      settings: z.record(z.string(), z.unknown()).optional().describe('page settings record'),
       seed: z.boolean().optional().describe('Default true; false creates a blank page.'),
       chrome: z.boolean().optional().describe("Carry the site's header and footer, default true"),
       locale: z.string().optional().describe("vi or en — a store seed's wording; defaults to the site's language, else vi."),
       headline: z.string().optional().describe("The complete page's thank-you line."),
-      dry_run: z.boolean().optional(),
+      dry_run: z.boolean().optional().describe('default true: preview only'),
     },
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
@@ -3253,16 +3254,15 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
     'sb_publish',
     {
       description:
-        'Compile the draft into the live page, and report which revision went live (id, ' +
-          'publishedAt, fromVersionId). PUBLISH CASCADES to every page sharing a changed global ' +
-          'section or overlay; the dry run lists them (would_cascade) and warns FIRST when it ' +
-          'would ship shared edits nobody published. verify:true then fetches the live page and says ' +
-          'whether the origin is serving that revision yet — the storefront caches for 60s, so ' +
-          'a reload showing the old page is that, not a failed publish.',
+        'Compile the draft into the live page, and report which revision went live. PUBLISH ' +
+          'CASCADES to every page sharing a changed global section or overlay; the dry run lists ' +
+          'them (would_cascade) and warns FIRST when it would ship shared edits nobody published. ' +
+          'The storefront caches for 60s, so a reload showing the old page is that, not a failed publish.' +
+          '\nExample: {"page_id":"pg_1","verify":true}',
       inputSchema: {
-        site_id: z.string().optional(),
-        page_id: z.string(),
-        dry_run: z.boolean().optional(),
+        site_id: z.string().optional().describe('default: current site'),
+        page_id: z.string().describe('page to publish'),
+        dry_run: z.boolean().optional().describe('default true: preview only'),
         verify: z
           .boolean()
           .optional()
@@ -3574,12 +3574,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'Which of this page\'s three copies is which: the DRAFT the editor canvas shows, the ' +
         'PUBLISHED row the storefront serves, and what this session holds. Says whether the ' +
-        'editor will render the canvas BLANK (its hydrate gate discards a document whose root ' +
-        'is missing and shows an empty ROOT, silently — the Go renderer has no such gate, ' +
-        'which is how "the live page has data but the canvas is empty" happens), whether the ' +
-        'draft has changes the live page does not, and where the recovery points are.',
+        'editor will render the canvas BLANK while the live page shows data (a missing root; a ' +
+        'save from that canvas stores the blank), whether the draft has changes the live page ' +
+        'does not, and where the recovery points are.\nExample: {}',
       inputSchema: {
-        site_id: z.string().optional(),
+        site_id: z.string().optional().describe("default: the open page's site"),
         page_id: z.string().optional().describe('Defaults to the open page'),
       },
       annotations: { readOnlyHint: true },

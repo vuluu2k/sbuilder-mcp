@@ -207,8 +207,8 @@ export function registerLoginTools(server: McpServer, ctx: ToolContext, version:
       description:
         'Sign in to the whole account in the browser, no password. The first call returns a code ' +
         'to type on the page it opens; call again to wait for the approval. Remembered on this ' +
-        'machine. action:"logout" signs out.',
-      inputSchema: { action: z.enum(['start', 'logout']).optional() },
+        'machine. action:"logout" signs out.\nExample: {}',
+      inputSchema: { action: z.enum(['start', 'logout']).optional().describe('default start') },
       annotations: { openWorldHint: true },
     },
     async (args) => text(await login(ctx, args, version)),
@@ -217,8 +217,8 @@ export function registerLoginTools(server: McpServer, ctx: ToolContext, version:
     'sb_site_use',
     {
       description:
-        'Switch the site every tool defaults to (needs the sb_login account login).',
-      inputSchema: { site_id: z.string() },
+        'Switch the site every tool defaults to (needs the sb_login account login).\nExample: {"site_id":"site_1"}',
+      inputSchema: { site_id: z.string().describe('from sb_site_list') },
       // NOT read-only: it moves where every later write lands, so a client that
       // auto-approves read-only tools must still ask before it.
       annotations: { readOnlyHint: false, idempotentHint: true },

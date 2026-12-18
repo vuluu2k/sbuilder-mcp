@@ -12,6 +12,13 @@ annotations — `readOnlyHint` on the twelve read tools, `destructiveHint` on `s
 `sb_api_call` and `sb_publish` — so a client that honours them stops asking a person to
 confirm a read.
 
+Every tool description ends with ONE `Example:` line — the shortest realistic argument object,
+as compact JSON — and every top-level parameter carries a few words naming what it is and any
+default the schema cannot show (`dry_run` → "default true: preview only", `site_id` → "default:
+current site", i.e. `SB_SITE` or the one `sb_site_use` chose). The why behind a tool lives on
+this page rather than in every session's tools/list; `test/token-budget.test.ts` weighs both and
+checks each example names only real parameters and enum values.
+
 ---
 
 ## `sb_connect`
@@ -502,6 +509,9 @@ only when true — four fields to **choose** by. The hints themselves, written b
 team for exactly this purpose, come with `sb_traits_for` for the element chosen, or on every
 match with `detail: true`; ten matches' worth of hints was 7 KB for a choice made from the
 description.
+
+Omitting `query` browses every type, grouped as the editor's palette groups them — the only
+way to meet an element you would not have thought to search for.
 
 Results are ranked in tiers: exact type, then exact label (ignoring case and diacritics), then
 a type that starts with the query, then whole words in the type, the label,
