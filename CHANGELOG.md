@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.141.1] - 2026-12-18
+
+### Internal
+- Documents how to recover a release that fails with an E404 on the npm publish step, which means the npm access token is no longer valid.
+
 ## [0.141.0] - 2026-12-18
 
 ### Added

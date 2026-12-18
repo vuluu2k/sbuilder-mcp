@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.141.1] - 2026-12-18
+
+### Internal
+- Bổ sung tài liệu hướng dẫn khôi phục một bản phát hành bị lỗi E404 ở bước publish lên npm, nguyên nhân là token truy cập npm không còn hợp lệ.
+
 ## [0.141.0] - 2026-12-18
 
 ### Added
