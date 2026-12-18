@@ -10,7 +10,7 @@ export const SWAGGER_SOURCE = {
   "generatedFrom": "server/docs/swagger.json"
 } as const;
 
-export const API_OPERATIONS: ApiOperation[] = [
+const API_OPERATIONS_0: ApiOperation[] = [
   {
     "id": "get:/_wb/account/addresses",
     "method": "GET",
@@ -10247,7 +10247,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     "bodyDescribed": true,
     "bodyRef": "internal_deliveryapps_rest.connectionInput",
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_1: ApiOperation[] = [
   {
     "id": "delete:/api/sites/{siteId}/delivery-apps/{app}/connections/{connectionId}",
     "method": "DELETE",
@@ -24048,7 +24051,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_2: ApiOperation[] = [
   {
     "id": "get:/api/sites/{siteId}/published",
     "method": "GET",
@@ -32795,6 +32801,8 @@ export const API_OPERATIONS: ApiOperation[] = [
     "credential": "siteScoped"
   }
 ];
+
+export const API_OPERATIONS: ApiOperation[] = [...API_OPERATIONS_0, ...API_OPERATIONS_1, ...API_OPERATIONS_2];
 
 export const API_DEFINITIONS: Record<string, unknown> = {
   "github_com_webbuilder_server_internal_aivoice.Status": {
