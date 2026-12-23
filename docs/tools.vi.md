@@ -2263,7 +2263,14 @@ Windsurf, VS Code, Codex. `--client cursor,codex` để chỉ định; `--dry-ru
 Khác với chuyện trang có lưu được hay không: một tài liệu lưu được hoàn hảo vẫn có thể
 publish ra một cái hộp rỗng. Trả về `{ page, findings, fixes, findings_notice? }`, theo thứ tự
 tài liệu. `page` là trang đã được review; truyền `page_id` để từ chối mọi trang khác — client có thể
-gửi một `sb_page_open` gọi song song tới SAU review, và review khi đó chấm trang trước đó:
+gửi một `sb_page_open` gọi song song tới SAU review, và review khi đó chấm trang trước đó.
+
+**Nền tảng cũng review.** Bên cạnh các kiểm tra của chính nó, `sb_review` gửi tài liệu đang mở tới
+`POST /api/sites/{siteId}/ai/review` (platform v1.0.522; chỉ báo, không ghi gì) và gộp những gì
+nền tảng thấy vào cùng các danh sách, bỏ trùng theo code + node id. Mỗi finding mang `source`:
+`local`, `server` hoặc `both`. Key không có `pages.write` (403), nền tảng chưa có endpoint (404) hay
+một lần gọi lỗi thì review chỉ chạy cục bộ và nói rõ trong MỘT dòng `server_review` — các finding
+cục bộ luôn được liệt kê:
 
 | Mã | Khiếm khuyết |
 | --- | --- |

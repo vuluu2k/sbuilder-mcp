@@ -2312,7 +2312,14 @@ Cursor, Windsurf, VS Code, Codex. `--client cursor,codex` names them; `--dry-run
 Distinct from whether the page saves: a perfectly storable document can publish as an empty
 box. Returns `{ page, findings, fixes, findings_notice? }`, in document order. `page` is the page
 it reviewed; pass `page_id` to refuse any other — a client can deliver a batched `sb_page_open`
-AFTER the review, which then reviews the previous page:
+AFTER the review, which then reviews the previous page.
+
+**The platform reviews it too.** Beside its own checks, `sb_review` sends the open document to
+`POST /api/sites/{siteId}/ai/review` (platform v1.0.522; report-only, nothing is written) and
+merges what it finds into the same lists, deduped by code + node id. Every finding carries
+`source`: `local`, `server` or `both`. A key without `pages.write` (403), a platform without the
+endpoint (404) or a failed call leaves the review local-only and says so in ONE line,
+`server_review` — the local findings are always listed:
 
 | Code | The defect |
 | --- | --- |

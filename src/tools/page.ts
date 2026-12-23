@@ -123,6 +123,79 @@ export function reviewField(
   };
 }
 
+/** A finding as `POST /api/sites/{siteId}/ai/review` answers it (web_builder sitereview.Finding). */
+type ServerFinding = { code: string; nodeId?: string; type?: string; problem?: string; fix?: string };
+
+/**
+ * What the PLATFORM's review (web_builder v1.0.522) says about this document, or
+ * the one sentence why it said nothing. Report-only on the server: nothing is
+ * written. A key without pages.write (403) or an older platform (404) leaves the
+ * review local-only — said, never hidden.
+ */
+export async function askServerReview(ctx: ToolContext, siteId: string, doc: PageDoc): Promise<ServerFinding[] | string> {
+  try {
+    const got = (await request({
+      base: ctx.base,
+      method: 'POST',
+      path: `/api/sites/${encodeURIComponent(siteId)}/ai/review`,
+      token: siteToken(ctx),
+      body: { document: doc.doc },
+      fetchImpl: ctx.fetchImpl,
+    })) as { findings?: unknown };
+    if (!Array.isArray(got?.findings)) return 'the platform review answered no findings list; local checks only.';
+    return (got.findings as ServerFinding[]).filter((f) => f && typeof f.code === 'string');
+  } catch (e) {
+    const status = e instanceof ApiError ? e.status : 0;
+    if (status === 403) return 'the platform review needs pages.write, which this key lacks; local checks only.';
+    if (status === 404) return 'this platform has no review endpoint yet; local checks only.';
+    return `the platform review failed (${status ? `http ${status}` : 'unreachable'}); local checks only.`;
+  }
+}
+
+/**
+ * Local + server findings as ONE list, deduped by code + node id, each tagged
+ * with its `source` (local | server | both). A server finding the local walk
+ * dropped as an already-said global master's (`global-finding:` notice) stays
+ * dropped — the same once-per-process rule.
+ */
+export function mergeServerReview(
+  ctx: ToolContext,
+  field: Record<string, unknown>,
+  server: ServerFinding[] | string,
+): Record<string, unknown> {
+  type Tagged = { code: string; nodeId?: string; source?: string };
+  const key = (f: { code: string; nodeId?: string }) => `${f.code}:${f.nodeId ?? ''}`;
+  const tag = (list: unknown) => ((list as Tagged[] | undefined) ?? []).map((f) => ({ ...f, source: 'local' }));
+  const findings = tag(field.findings);
+  const advice = tag(field.advice);
+  const fixes = { ...((field.fixes as Record<string, string> | undefined) ?? {}) };
+  if (typeof server === 'string') {
+    return { ...field, ...(findings.length ? { findings } : {}), ...(advice.length ? { advice } : {}), server_review: server };
+  }
+  const local = new Map([...findings, ...advice].map((f) => [key(f), f]));
+  for (const f of server) {
+    const known = local.get(key(f));
+    if (known) {
+      known.source = 'both';
+      continue;
+    }
+    if (ctx.notices.peek(`global-finding:${f.code}:${f.nodeId}`, '1') === undefined) continue;
+    const { fix, ...rest } = f;
+    if (fix && !fixes[f.code]) fixes[f.code] = fix;
+    const added = { ...rest, source: 'server' };
+    findings.push(added);
+    local.set(key(f), added);
+  }
+  const { findings: _f, advice: _a, fixes: _x, ...other } = field;
+  void _f, void _a, void _x;
+  return {
+    ...(findings.length ? { findings } : {}),
+    ...(advice.length ? { advice } : {}),
+    ...other,
+    ...(Object.keys(fixes).length ? { fixes } : {}),
+  };
+}
+
 /**
  * The one open page.
  *
@@ -2378,7 +2451,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       description:
         'What a VISITOR would meet on the open page (blank band, placeholder, dead binding) AND ' +
           "what stands between this store and a paid order (checkout page, gateway, delivery, a " +
-          'cart link). Run it before calling a page done.\nExample: {}',
+          'cart link). Also asks the platform review and merges it (each finding tagged source). Run it before calling a page done.\nExample: {}',
       inputSchema: { page_id: z.string().optional().describe('must be the open page') },
       annotations: { readOnlyHint: true },
     },
@@ -2445,7 +2518,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       } catch {
         // A theme that cannot be read is a finding nobody gets, never a failed review.
       }
-      const field = reviewField(ctx, doc, formTypes, pageType, session.formType(), formRedirects, siteLocale, fonts, siteOwn);
+      const field = mergeServerReview(
+        ctx,
+        reviewField(ctx, doc, formTypes, pageType, session.formType(), formRedirects, siteLocale, fonts, siteOwn),
+        await askServerReview(ctx, session.site(), doc),
+      );
       // Clean = no finding a visitor meets; `advice` (maintenance) rides beside the verdict.
       const clean = !field.findings;
       return text({
