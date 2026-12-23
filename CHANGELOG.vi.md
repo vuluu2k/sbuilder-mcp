@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.142.0] - 2026-12-23
+
+### Added
+- `sb_review` nay còn gửi tài liệu của trang đang mở tới review của nền tảng và gộp hai kết quả không trùng lặp, gắn cho mỗi finding một `source` là `local`, `server` hoặc `both`, và chỉ dùng các kiểm tra cục bộ kèm ghi chú `server_review` khi review của nền tảng không khả dụng.
+
 ## [0.141.2] - 2026-12-18
 
 ### Added

@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.142.0] - 2026-12-23
+
+### Added
+- `sb_review` now also sends the open page document to the platform review and merges both results without duplicates, tagging each finding with a `source` of `local`, `server` or `both`, and falls back to local checks with a `server_review` note when the platform review is unavailable.
+
 ## [0.141.2] - 2026-12-18
 
 ### Added
