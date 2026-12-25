@@ -123,7 +123,8 @@ giá, nên một product gửi lên không kèm `variants[]` là một mục cat
 **Slug trùng bị ĐỔI TÊN, không bị từ chối** — lệnh ghi vẫn trả 200/201, nên chạy lại một lần
 import không báo lỗi mà nhân đôi catalogue trong im lặng. **Ảnh có thể lấy trực tiếp từ
 URL**: `POST /api/media/{siteId}/from-url` chạy đúng luồng ingest mà cửa upload dùng, đi một
-chặng thay vì tải xuống rồi upload lại.
+chặng thay vì tải xuống rồi upload lại. `name` trong body cũng là tên tệp được lưu nên hiện trong
+địa chỉ công khai; phần đuôi lấy từ tệp tải về.
 
 ### Bán vé sự kiện
 

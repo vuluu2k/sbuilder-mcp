@@ -120,7 +120,8 @@ no price column, so a product posted with no `variants[]` is a catalogue entry n
 buy. **A colliding slug is renamed, not refused** — the write still answers 200/201, so
 re-running an import does not error, it doubles the catalogue in silence. **An image can be
 ingested from a URL**: `POST /api/media/{siteId}/from-url` runs the same ingest the upload
-door does, one hop instead of downloading and re-uploading it.
+door does, one hop instead of downloading and re-uploading it. A `name` in the body also names
+the stored file, so it is visible in the public address; the extension comes from the fetched file.
 
 ### Selling event tickets
 
