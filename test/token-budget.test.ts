@@ -324,7 +324,11 @@ describe('token budget — a diet without a scale comes back', () => {
     //     tag is never a list source — the one rule that stops a whole-catalogue
     //     list under a tag's name; +22 is `page_tag` in two vocabularies. Nothing
     //     here is dilution, so the headroom is restored instead.
-    expect(chars(traits)).toBeLessThan(17_000);
+    //   - the fourth, at 19,514: the platform's looks (web_builder eea6c4c20). All of
+    //     it is list-dataset's own ai.ts: what a look's card and its nested list of
+    //     pieces may bind, and the "focus" layout (panel, dimming, loop), whose
+    //     every miss is silent. The second read still says none of it again.
+    expect(chars(traits)).toBeLessThan(21_000);
     // The SECOND read says the hints, the animation vocabulary and the two notes
     // once (TTG gap #52): ~15.8 KB first, measured 7,960 after.
     const again = await client.callTool({ name: 'sb_traits_for', arguments: { type: 'list-dataset' } });

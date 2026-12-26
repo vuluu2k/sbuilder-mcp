@@ -154,6 +154,23 @@ with a `codeComponentRender` warning (it comes back as `render_warnings`); a pro
 version does not declare, or a css prop sent in `props`, is DROPPED in silence and the
 node renders with its default.
 
+**7c. A LOOKBOOK ("shop the look") IS DATA FIRST, THEN ONE BUILT-IN.** A look is a photo with
+numbered pins, the products in it and one discount for the whole set. In this order:
+
+1. Products: `status: "active"`, a price on each variant, real sizes in `attributes` AND in the
+   variants (step 2). The shopper picks a size for each piece inside the look.
+2. Looks: `sb_api_find query:"looks"`, then one `POST /api/sites/{siteId}/looks` per outfit with
+   `status: "published"`. Pins are 0..1000, so the middle is 500, not 50. Make three or more, or
+   the carousel cannot go round.
+3. `sb_page_create`, then `sb_template_use template_id:"sb_look_carousel"`.
+4. Write the shop's own heading over the example one. It is an h2: if the page has no other
+   title, set `specials.htmlTag: "h1"` on it.
+5. `sb_review`: read `looks` as well as the findings. Then `sb_look` at three widths, then publish.
+
+Do not write it as custom code, do not keep the outfits in a Collection, and do not build the
+carousel by hand. Only a look list supplies the pins, the set price and "Buy the look"; outside
+its card each of them publishes and does nothing (`look_no_card`).
+
 **8. The purchase controls.** `sb_bind` with `action: "add_to_cart"` on the buy
 button — a purchase is a BINDING. `sb_event` with `open_cart` on a standalone
 cart control in the header — that one is an EVENT. Getting these two backwards

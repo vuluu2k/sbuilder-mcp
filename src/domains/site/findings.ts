@@ -161,6 +161,12 @@ export const FIX: Record<string, string> = {
     'post, blog). A cartLine field goes inside a cart-order instead; a record field inside a ' +
     'list-dataset with datasetSource "record". Off those it renders its ' +
     'placeholder for ever.',
+  look_no_card:
+    'Put it in the card of a list-dataset with config.datasetSource "look" (sb_move); a piece number goes in the ' +
+    'nested list of pieces, "buy the look" beside that list. sb_template_use "sb_look_carousel" places the whole block.',
+  focus_panel_dead:
+    'sb_set id "<id>", namespace config, keys { "focusPanelId": "<a direct child of the card>" } — ' +
+    'the block with the title, pieces, price and buy button; leave the photo in the card.',
   card_source_unset:
     'sb_set id "<id>", namespace config, keys { "datasetSource": "<key>" } — the card re-derives its bindings from the list\'s entity.',
   record_list_unsourced:

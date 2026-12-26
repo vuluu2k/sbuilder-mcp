@@ -1,4 +1,7 @@
-import type { NodeSpec } from './builder.js';
+import type { Patch } from '../../core/patch.js';
+import { LOOK_LIST_BLOCK } from '../../catalog/lookblock.generated.js';
+import { addSubtree, copyNodeInto, heldTree, type NodeSpec } from './builder.js';
+import { PageDoc } from './document.js';
 import { toSpecs, type Captured, type PageTokens } from './importmap.js';
 
 /**
@@ -40,6 +43,30 @@ export interface LayoutPattern {
    */
   images?: number;
   build: (t: PageTokens, pool?: MediaPick[]) => NodeSpec | null;
+  /**
+   * A block the EDITOR composes, captured whole at codegen and copied in under
+   * the band's own children. For a shape a NodeSpec cannot say: its nodes carry
+   * bindings, purchase targets and pointers to each other.
+   */
+  tree?: (t: PageTokens) => CapturedTree;
+  /** What the merchant's data must hold before this band shows anything. */
+  needs?: string;
+}
+
+type CapturedTree = { root_node_id: string; nodes: Record<string, unknown> };
+
+/**
+ * Put a built pattern on a page. With a `tree`, the band is composed on a
+ * scratch page first and copied over whole, so the caller gets one batch.
+ */
+export function placePattern(target: PageDoc, spec: NodeSpec, index: number, tree?: CapturedTree): { patches: Patch[]; ids: string[] } {
+  if (!tree) return addSubtree(target, target.doc.root_node_id, spec, index);
+  const scratch = PageDoc.from({ schema_version: 2, root_node_id: '', nodes: {} });
+  const band = addSubtree(scratch, scratch.doc.root_node_id, spec);
+  scratch.apply(band.patches);
+  const inner = scratch.node(band.ids[0]).data.nodes[0];
+  scratch.apply(copyNodeInto(heldTree(tree.root_node_id, tree.nodes), tree.root_node_id, scratch, inner, scratch.node(inner).data.nodes.length).patches);
+  return copyNodeInto(scratch, band.ids[0], target, target.doc.root_node_id, index);
 }
 
 /** One image the site already owns. */
@@ -612,6 +639,20 @@ export const LAYOUT_PATTERNS: LayoutPattern[] = [
     name: 'Dải danh mục',
     use: 'Các danh mục của cửa hàng dưới dạng ô ảnh + tên, lấy tự động từ danh mục thật — không phải ô tĩnh',
     build: (t) => withRepeater(section([h('Danh mục sản phẩm', 2)], t), datasetShelf('category')),
+  },
+  {
+    id: 'sb_look_carousel',
+    name: 'Lookbook — bán cả set đồ',
+    use: 'Các set đồ (look) của cửa hàng: ảnh có ghim ở giữa, set bên cạnh mờ đi, bảng từng món để chọn size, tổng tiền, nút "Mua cả set đồ"',
+    needs:
+      'It shows the site\'s PUBLISHED looks, three or more to go round. Make them first: products, then POST ' +
+      '/api/sites/{siteId}/looks per outfit (sb_api_find "looks").',
+    build: (t) => section([h('Mua theo set đồ', 2, 'center')], t),
+    // The editor's own "Look list" block. Its ink is a literal there; here it is the page's.
+    tree: (t) =>
+      JSON.parse(
+        JSON.stringify(LOOK_LIST_BLOCK).replaceAll('"color":"#111111"', `"color":${JSON.stringify(t.headingColor ?? '#111111')}`),
+      ) as CapturedTree,
   },
   {
     id: 'sb_brand_wall',

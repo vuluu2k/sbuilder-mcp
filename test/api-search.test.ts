@@ -377,6 +377,15 @@ describe('the product-write call sheet', () => {
     expect(sheetFor('get:/api/sites/{siteId}/products').product_traps).toBeUndefined();
   });
 
+  it('says a look pin is tenths of a percent, on the two look writes alone', () => {
+    for (const id of ['post:/api/sites/{siteId}/looks', 'put:/api/sites/{siteId}/looks/{id}']) {
+      expect((sheetFor(id).look_traps as Record<string, string>)?.pins, id).toMatch(/0\.\.1000/);
+    }
+    for (const id of ['get:/api/sites/{siteId}/looks', 'put:/api/sites/{siteId}/looks/order']) {
+      expect(sheetFor(id).look_traps, id).toBeUndefined();
+    }
+  });
+
   it('does not attach the note to a DELETE, an import, or an unrelated write', () => {
     for (const id of [
       'delete:/api/sites/{siteId}/products/{id}',

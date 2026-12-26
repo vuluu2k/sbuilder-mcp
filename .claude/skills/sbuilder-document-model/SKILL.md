@@ -578,9 +578,18 @@ repo over a number here, and fix the line when you catch one stale.
   one commit. `sb_add` makes exactly that exception, keyed on `menu_item_id`; a panel with no row
   pointer renders nowhere (both renderers resolve the panel FROM the row — `panelChild`), so the
   bare child stays refused. `sb_remove` clears the row (`removeMenuRowPanel`); the re-bind keeps
-  it (`preservePanels` in `src/tools/menu.ts`). Not mirrored, like the editor: `sb_duplicate` of a
-  menu copies the panel under a new id while the copy's row still names the original's, so the
-  copy's dropdown degrades to links. `test/mega-panel.test.ts`.
+  it (`preservePanels` in `src/tools/menu.ts`). `sb_duplicate` of the PANEL alone is refused (no
+  row would name the copy); of the whole MENU it works, and the copy's row names the copy's own
+  panel. This used to say the copied row kept the original's id and fell back to links; that
+  ended with `followCopy` (next entry). `test/mega-panel.test.ts`.
+
+- **A POINTER INSIDE A COPIED SUBTREE FOLLOWS THE COPY** (`followCopy` in `builder.ts`, the
+  editor's `cloneTree`). Fresh ids alone left `focusPanelId`, an event's `targetId`, a filter's
+  `filterTargets` and a menu row's `panelId` naming the ORIGINAL, so the copy drove the original
+  with nothing reporting it. `copyNodeInto` now rewrites them in `specials`, `config`,
+  `responsive`, `states` and `events`, also inside a JSON string (`formRules`) and in the list id
+  of an `hrefParams` name. Only a string EQUAL to a copied id moves: a link that leaves the
+  subtree is deliberate, and text that mentions an id is text. `test/looks.test.ts`.
 
 ## The five traps
 
@@ -789,6 +798,17 @@ platform treats an unproven guard as indistinguishable from an absent one.
   never rich; `sb_bind` reads the reference's `refCollectionId` fields as a second fetch. Review
   still fetches nothing, so it cannot check a hrefParams field's collection, a target page's
   `urlParam`, or that `filterMatch: "all"` sits on a tags axis.
+
+- **A LOOK IS SUPPLIED BY ONE THING: the card of a `list-dataset` with `datasetSource: "look"`.**
+  No page type and no pin supplies it, so everything else saves, publishes and shows nothing.
+  `look_no_card` (`looks.ts`) goes by the NEAREST list, because `Scope.ForItem` hands a card its
+  list's row IN PLACE of the one around it: a product list inside a look has no look, and a piece's
+  card has only its product, its number and its "from". `focus_panel_dead` names a `focus` list whose
+  `focusPanelId` is not a DIRECT child of the card (`FocusPanelID`, `list-dataset/read.go`). Under
+  any other layout the pointer is a leftover the editor keeps on purpose, so it is not reported.
+  `focusPanelId` and `focusLoop` are BASE-ONLY because they decide markup, which has no
+  breakpoint; `sb_set` routes them. How many looks are published is not in the document, so
+  `sb_review` fetches it and says it beside the findings as `looks`, never as a finding.
 
 - **AN OPT-IN SATELLITE COULD NOT BE CREATED, and the remedy named a call that did nothing.**
   `readiness`' `cartCount` fix said `sb_set {cartCountId}` "mints one"; it writes a string and

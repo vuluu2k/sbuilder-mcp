@@ -1116,3 +1116,22 @@ above today's measurement gets raised again without anybody looking.
   set is closed: `site.Role` and `Permission` have consts and none, and their consts are a SUBSET
   (custom `role_…` ids, runtime `<domain>.read|write`), so they stay a bare name. Measured at
   8243d5180: article status/bodyType, product status, form type, returns, reviews, submissions.
+- **`lookblock.generated.ts` IS THE EDITOR'S LOOK LIST BLOCK, CAPTURED WHOLE** (the `look-list`
+  preset in `pickerPresets.ts`, focus layout). A tree and not a spec, because its nodes carry
+  bindings and point at each other; ids are renamed `look_1…` so the file does not change on
+  every run, and it is always copied in, never stored as it is. Codegen exits 1 unless the list's source
+  is `look`, `focusPanelId` is a direct child of the card, and the photo (`look-image`), the list
+  of pieces (`look_items`) and the `buy_look` button are all there: a block missing one of them
+  still places and publishes, and cannot sell.
+- **THE BASE-ONLY READER ALSO READS `list-dataset/read.go`** for the `focus…` keys taken off
+  `baseConfig(n)` (`focusPanelId`, `focusLoop`). The platform's ledger lists only keys some
+  default seeds per breakpoint, and nothing seeds these, so `sb_set` would have written them where
+  the renderer never looks. Exits 1 if `focusPanelId` is read any other way.
+- **A TRANSLATABLE FIELD'S `when` TAKES SEVERAL VALUES AND A NAMESPACE** (`ns: 'config'`; without
+  it, `specials`). `text-dataset`'s `countFormat` is gated on `config.datasetSource` being `list`
+  or `look`. The reader dropped the namespace, the collector looked in `specials`, and the field
+  was never sent for translation. An unknown namespace or a value that is not a string exits 1.
+- **BINDING SOURCES INCLUDE THE KEYS A LIST STAMPS ON ITS OWN ROWS.** `list-dataset/html.go` numbers
+  a look's pieces with `rows[i]["look.pinNumber"], rows[i]["look.looseNumber"] = …`, which is in
+  no context function, so `sb_review` called two correct bindings dead on the first live look
+  page (2026-12-26). Exits 1 if `look.pinNumber` is in the file but not on such a line.

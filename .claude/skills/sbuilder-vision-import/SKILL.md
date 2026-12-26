@@ -1119,6 +1119,26 @@ how the committed baseline above is kept current.
   position, not mid-slide (cart drawer `transform .25s`). Known gap, custom-code only: a
   reveal chained to ANOTHER element's `transitionend` stays at its start (the browser fires
   `transitioncancel` instead); web_builder's runtime never listens for `transitionend`.
+- **THE CAMERA MOVES A CAROUSEL, so `holdTracks` stands it still first.** A full-page capture of a
+  page taller than the window changes `vh` for a moment. The focus list sizes its cards by it, so the
+  track was clamped from 2072 to 133 and put back, and its script heard the scroll: about one shot
+  in four showed look 2's pieces under "1 / 4" (2026-12-26), on a page that is right in a browser. A
+  real resize moves nothing, and switching off scroll snap does not help. The offset becomes a
+  `translate` on each card, by how far IT moved (a stuck column does not ride), and no scroll event gets past the window. When a picture disagrees with
+  itself, trace `scroll` and `resize` around the capture before blaming the page.
+- **A CARD WAITING IN A CAROUSEL IS NOT A DEFECT (`Box.inTrack`).** One correct look list gave ten
+  false `off_canvas` findings, then twelve false `overlap`, at every width (2026-12-26). `inTrack`
+  is the nearest box around it that scrolls sideways: its span (`x`, `w`) and its reach
+  (`from`..`to`), set only when that scroller is itself on the screen. `measure` skips both width
+  checks for a box within that reach that fits the track (skipping every box in a track hid a 600px
+  card in a 390px one, and a centred row whose start no scrolling shows). `overlap` judges
+  only the part of the card the track shows: a waiting card lies "over" the panel beside the track
+  and is painted nowhere.
+  The walk in `shoot` goes up the CONTAINING blocks (`offsetParent` from an absolute box, else the
+  parent), because a scroller between an absolute box and its positioned ancestor does not clip it.
+  It stops before `body`, whose sideways scroll IS the defect. `overflow:hidden` / `clip` never
+  counts: what it cuts off cannot be reached, so it is still reported. `test/vision.test.ts`
+  (`SB_BROWSER_TEST=1`).
 - **`tokensFromPage` READ A HERO'S PHOTO AS A LIGHT GROUND** (TTG gap #64, 2026-10-29): its white h1
   and 620px copy column became every later pattern's ink and width — white on #f7f9fb, a 4-card shelf
   at 137px. A band whose `groundOf` is a picture is inverted like a dark colour; with the site theme a

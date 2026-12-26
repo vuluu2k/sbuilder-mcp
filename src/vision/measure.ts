@@ -73,7 +73,23 @@ export function measureShot(shot: Shot, skip: ReadonlySet<string> = new Set(), d
     // has none, and a 24px padding hides most of it in the picture. Out of the
     // flow nothing shrinks it, so the fix is a cap, said with the widths. A
     // HIDDEN one is not seen at all; what it costs is the scroll (off_canvas).
+    // A CARD WAITING IN A CAROUSEL is past the edge by design: ten findings on one
+    // correct look list, at every width (`Box.inTrack`). Not when no scrolling shows it
+    // whole: before the track's start, or itself wider than the track. A wide box with
+    // two that fit side by side is the row they stand in, and they are judged one by one.
+    const t = b.inTrack;
+    const row = (): boolean => {
+      const fit = shot.boxes.filter((k) => k !== b && k.w > 0 && k.w <= t!.w + SLOP && contains(b, k));
+      return fit.some((k) => fit.some((l) => l.x >= k.x + k.w - SLOP));
+    };
     if (
+      t &&
+      b.x >= t.from - SLOP &&
+      b.x + b.w <= t.to + SLOP &&
+      (b.w <= t.w + SLOP || row())
+    ) {
+      /* reached by scrolling its own track */
+    } else if (
       !b.hidden &&
       (b.position === 'fixed' || b.position === 'sticky' || b.position === 'absolute') &&
       (b.x < -1 || b.x + b.w > shot.width + 1)
@@ -135,9 +151,16 @@ export function measureShot(shot: Shot, skip: ReadonlySet<string> = new Set(), d
   // definition, and an absolutely-positioned decoration over a band is a design
   // choice — but two elements in the same flow row sitting on top of each other
   // is one of them being unreadable.
-  for (const a of shot.boxes) {
+  // A carousel's card is judged by what its track SHOWS of it: waiting past the
+  // edge, it sits "over" whatever stands beside the track and is painted nowhere.
+  const shown = shot.boxes.map((b) => {
+    if (!b.inTrack) return b;
+    const x = Math.max(b.x, b.inTrack.x);
+    return { ...b, x, w: Math.max(0, Math.min(b.x + b.w, b.inTrack.x + b.inTrack.w) - x) };
+  });
+  for (const a of shown) {
     if (skip.has(a.id)) continue;
-    for (const b of shot.boxes) {
+    for (const b of shown) {
       if (a.id >= b.id || a.id === 'ROOT' || b.id === 'ROOT') continue;
       // Same reason as above, and it needs saying twice because the pair loop is
       // its own pass: a drawer parked off-screen overlaps whatever the page has

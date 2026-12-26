@@ -33,7 +33,7 @@ import {
 import { splitBaseOnly, splitBaseOnlyKeys } from './baseonly.js';
 import { genId } from './ids.js';
 import { soft, type GuardOpts } from './guard.js';
-import type { PageDoc } from './document.js';
+import { PageDoc } from './document.js';
 
 export type Breakpoint = 'desktop' | 'laptop' | 'tablet' | 'mobile';
 
@@ -934,8 +934,64 @@ export function copyNodeInto(
   };
 
   const rootId = copy(id, parentId);
+  // A REFERENCE TO A NODE INSIDE THE COPY FOLLOWS THE COPY — the editor's
+  // `cloneTree` (stores/node.ts). A look list's `focusPanelId`, an event's
+  // `targetId`, a filter's `filterTargets`, a form's JSON `formRules`: left
+  // verbatim, the copy drives the ORIGINAL. Only a string EQUAL to a copied id
+  // moves, so a deliberate link to a node outside the subtree is kept.
+  for (const p of patches) {
+    if (p.op !== 'set' || p.path.length !== 2) continue;
+    const bag = p.value as Record<string, unknown>;
+    for (const ns of ['specials', 'config', 'responsive', 'states', 'events']) {
+      if (bag[ns] !== undefined) bag[ns] = followCopy(bag[ns], map, true);
+    }
+    const params = (bag.specials as { hrefParams?: unknown } | undefined)?.hrefParams;
+    if (Array.isArray(params)) {
+      // `f.record.<fld>~<list id>`: the one place an id is part of a string.
+      for (const q of params as Array<{ name?: unknown }>) {
+        const [key, list] = typeof q?.name === 'string' ? q.name.split('~') : [];
+        if (list && map[list]) q.name = `${key}~${map[list]}`;
+      }
+    }
+  }
   patches.push({ op: 'insert', path: ['nodes', parentId, 'data', 'nodes'], index, value: rootId });
   return { patches, ids, map };
+}
+
+/** `value` with every string equal to a copied id replaced; JSON held in a string is walked too, and rewritten only if it changed. */
+function followCopy(value: unknown, map: Record<string, string>, json: boolean): unknown {
+  if (typeof value === 'string') {
+    if (Object.hasOwn(map, value)) return map[value];
+    if (!json || !/^\s*[[{]/.test(value)) return value;
+    try {
+      const parsed: unknown = JSON.parse(value);
+      const before = JSON.stringify(parsed);
+      const after = JSON.stringify(followCopy(parsed, map, false));
+      return after === before ? value : after;
+    } catch {
+      return value;
+    }
+  }
+  if (Array.isArray(value)) return value.map((v) => followCopy(v, map, json));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, followCopy(v, map, json)]));
+  }
+  return value;
+}
+
+/**
+ * A foreign subtree as a document `copyNodeInto` can read: a holder root over
+ * it, so the copy re-mints every id and strips the shared-master stamps.
+ */
+export function heldTree(rootId: string, nodes: Record<string, unknown>): PageDoc {
+  const holder = '__held';
+  const rn = structuredClone(nodes) as Record<string, { data: { parent: string | null } }>;
+  rn[rootId].data.parent = holder;
+  return PageDoc.from({
+    schema_version: 2,
+    root_node_id: holder,
+    nodes: { ...rn, [holder]: { id: holder, data: { type: 'root', parent: null, nodes: [rootId] } } },
+  });
 }
 
 /**

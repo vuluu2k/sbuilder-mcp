@@ -132,7 +132,7 @@ export function sourceHash(text: string): string {
  * A MIRROR of the editor's `collectPageEntries` (pageFill.ts) — same rows, same
  * field grammar, same skips — because the appliers on both renderers only
  * address rows of that grammar. Base config for `config.<key>`; `when` gates a
- * field on a sibling special; lists expand per item (by base text, or by the
+ * field on a sibling special (or base config, `ns: 'config'`); lists expand per item (by base text, or by the
  * item's own id with nested `items` walked); only non-blank strings travel;
  * `machine` drops html fields, which a fill must leave to a human.
  */
@@ -146,7 +146,10 @@ export function collectPageEntries(nodes: Record<string, TrNode>, opts: { machin
     const type = node.data?.type ?? '';
     for (const f of TRANSLATABLE_CONFIG[type] ?? []) push(id, CONFIG_FIELD_PREFIX + f.key, node.config?.[f.key]);
     for (const f of TRANSLATABLE_FIELDS[type] ?? []) {
-      if (f.when && node.specials?.[f.when.key] !== f.when.equals) continue;
+      if (f.when) {
+        const holder = f.when.ns === 'config' ? node.config : node.specials;
+        if (![f.when.equals].flat().includes(holder?.[f.when.key] as string)) continue;
+      }
       if (opts.machine && f.html) continue;
       const value = node.specials?.[f.key];
       if (!f.list) {

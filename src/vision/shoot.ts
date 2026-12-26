@@ -37,6 +37,9 @@ declare function getComputedStyle(el: unknown): {
   visibility: string;
   color: string;
   backgroundColor: string;
+  overflowX: string;
+  direction: string;
+  translate: string;
   backgroundImage: string;
 };
 declare const window: {
@@ -95,6 +98,13 @@ export interface Box {
    * and only that pair is exempt from the width checks (TTG gap #60).
    */
   inFixed?: true;
+  /**
+   * The box around it that scrolls sideways and is itself on the screen (a
+   * carousel's track): its span, and `from`..`to`, how far its scrolling reaches
+   * from here. What waits in that reach is no page overflow. `hidden`/`clip` does
+   * NOT count: what it cuts off is lost.
+   */
+  inTrack?: { x: number; w: number; from: number; to: number };
   /**
    * TEXT ELEMENTS ONLY (heading, text, button, text-dataset): the computed ink
    * and the ground it actually reads on — every translucent background up to
@@ -672,6 +682,49 @@ async function settleAnimations(page: Page): Promise<void> {
   );
 }
 
+/**
+ * STAND EVERY SCROLLED CAROUSEL STILL, or the camera moves it.
+ *
+ * A full-page capture of a page taller than the window changes `vh` for a
+ * moment. Cards sized by it collapse, the track is clamped off its position and
+ * put back, and the scroll event reaches the page: a carousel that marks the card in the middle marked its NEIGHBOUR, and
+ * was photographed showing look 2's pieces under "1 / 4" (measured 2026-12-26,
+ * about one shot in four; a real window resize moves nothing). So the offset
+ * becomes a `translate` on the cards, the scroller has no position left to
+ * lose, and no scroll event gets past the window. After measuring, last thing.
+ */
+async function holdTracks(page: Page): Promise<void> {
+  await soft(
+    page.evaluate(() => {
+      const win = window as unknown as {
+        addEventListener(t: string, f: (e: { stopImmediatePropagation(): void }) => void, capture: boolean): void;
+      };
+      for (const t of ['scroll', 'scrollend']) win.addEventListener(t, (e) => e.stopImmediatePropagation(), true);
+      type Track = { scrollLeft: number; children: Iterable<Styled> } & Styled;
+      type Styled = { getBoundingClientRect(): { x: number }; style: { setProperty(k: string, v: string, p: string): void } };
+      for (const el of document.querySelectorAll('body *') as unknown as Iterable<Track>) {
+        const x = el.scrollLeft;
+        if (!x) continue;
+        el.style.setProperty('scroll-snap-type', 'none', 'important');
+        el.style.setProperty('scroll-behavior', 'auto', 'important');
+        // By how far each one MOVED, not by the offset: a stuck column and a box placed
+        // from outside the track do not ride it.
+        const stood = [...el.children].map((c) => ({ c, x: c.getBoundingClientRect().x }));
+        el.scrollLeft = 0;
+        for (const { c, x: was } of stood) {
+          const by = was - c.getBoundingClientRect().x;
+          if (!by) continue;
+          const { translate } = getComputedStyle(c);
+          const [across, ...rest] = translate === 'none' ? ['0px'] : translate.split(' ');
+          c.style.setProperty('translate', [`calc(${across} + ${by}px)`, ...rest].join(' '), 'important');
+        }
+      }
+    }),
+    'hold the carousels',
+    undefined,
+  );
+}
+
 async function shootOne(
   page: Page,
   url: string,
@@ -785,6 +838,31 @@ async function shootOne(
           if (!e.id && !anon.has(e)) anon.set(e, `@${anon.size}`);
           layer = e.id || anon.get(e);
         }
+        // Up the CONTAINING blocks: an absolute child is not clipped by a scroller
+        // between it and its positioned ancestor.
+        let inTrack: { x: number; w: number; from: number; to: number } | undefined;
+        for (let e: DomEl | null = inFixed ? null : el; e; ) {
+          // Inline on purpose: a named helper here is a `__name` call in the browser.
+          e = getComputedStyle(e).position === 'absolute' ? (e as unknown as { offsetParent: DomEl | null }).offsetParent : e.parentElement;
+          if (!e?.parentElement?.parentElement) break; // body scrolls the page, not a track
+          if (!['auto', 'scroll'].includes(getComputedStyle(e).overflowX)) continue;
+          const track = e as unknown as {
+            scrollLeft: number;
+            scrollWidth: number;
+            clientLeft: number;
+            clientWidth: number;
+            getBoundingClientRect(): { x: number; width: number };
+          };
+          const t = track.getBoundingClientRect();
+          if (t.x >= -1 && t.x + t.width <= window.innerWidth + 1) {
+            // Right to left the scroll starts at the right edge and counts down from 0.
+            const rtl = getComputedStyle(e).direction === 'rtl';
+            const from = t.x + track.clientLeft + (rtl ? track.clientWidth - track.scrollLeft - track.scrollWidth : -track.scrollLeft);
+            inTrack = { x: Math.round(t.x), w: Math.round(t.width), from: Math.round(from), to: Math.round(from + track.scrollWidth) };
+            break;
+          }
+          // Off the screen itself: a scrolling box in a card that waits. Its track is further up.
+        }
         return {
           id: el.id,
           type: wb ? wb.slice(3) : '',
@@ -798,6 +876,7 @@ async function shootOne(
           ...(layer ? { layer } : {}),
           ...(cs.visibility !== 'visible' ? { hidden: true } : {}),
           ...(inFixed ? { inFixed: true } : {}),
+          ...(inTrack ? { inTrack } : {}),
           ...(ink ?? {}),
           ...(overImage ? { overImage: true } : {}),
         };
@@ -831,6 +910,8 @@ async function shootOne(
       height: box.h + pad * 2,
     };
   }
+
+  await holdTracks(page);
 
   // `fullPage` STAYS ON WITH A CLIP, and dropping it was a real bug: without it
   // the screenshot is of the VIEWPORT, so a clip is only satisfiable inside the
