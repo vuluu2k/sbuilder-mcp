@@ -2,9 +2,9 @@
 // Source: <WB_REPO>/schema/src/elements/translatableFields.ts
 
 export const TRANSLATION_SOURCE = {
-  "elements": 69,
-  "pairs": 215,
-  "neverKeys": 203,
+  "elements": 70,
+  "pairs": 216,
+  "neverKeys": 206,
   "entityTypes": 14
 } as const;
 
@@ -374,6 +374,9 @@ export const TRANSLATABLE_SPECIALS: Record<string, string[]> = {
     "heading",
     "quantitySeparator"
   ],
+  "look-image": [
+    "alt"
+  ],
   "search-keywords": [
     "keywordItems"
   ],
@@ -414,6 +417,7 @@ export const NEVER_TRANSLATED: string[] = [
   "bookMinDays",
   "bookSlots",
   "bookingHost",
+  "boundAlt",
   "boundBundleItems",
   "boundCompareCents",
   "boundHref",
@@ -421,6 +425,7 @@ export const NEVER_TRANSLATED: string[] = [
   "boundImage",
   "boundModel",
   "boundMoneyOverride",
+  "boundPins",
   "boundPriceCents",
   "boundProductURL",
   "boundTags",
@@ -533,6 +538,7 @@ export const NEVER_TRANSLATED: string[] = [
   "patternPreset",
   "payload",
   "picker",
+  "pinStyle",
   "poster",
   "posterUrl",
   "prefillValue",
@@ -612,8 +618,8 @@ export interface TranslatableFieldSpec {
    * object form `<key>.<item id>.<textKey>` (nested `items` walked too).
    */
   list?: 'strings' | 'labels' | 'attributes' | { itemIdKey: string; textKey: string | string[] };
-  /** Translatable only while `specials[when.key] === when.equals`. */
-  when?: { key: string; equals: string };
+  /** Translatable only while `specials[when.key]` (base `config` for `ns: 'config'`) is `equals`, or one of them. */
+  when?: { key: string; equals: string | string[]; ns?: 'config' };
 }
 
 /** Every translatable special per element, with its shape. */
@@ -628,7 +634,11 @@ export const TRANSLATABLE_FIELDS: Record<string, TranslatableFieldSpec[]> = {
       "key": "countFormat",
       "when": {
         "key": "datasetSource",
-        "equals": "list"
+        "equals": [
+          "list",
+          "look"
+        ],
+        "ns": "config"
       }
     }
   ],
@@ -1427,6 +1437,11 @@ export const TRANSLATABLE_FIELDS: Record<string, TranslatableFieldSpec[]> = {
     },
     {
       "key": "quantitySeparator"
+    }
+  ],
+  "look-image": [
+    {
+      "key": "alt"
     }
   ],
   "search-keywords": [

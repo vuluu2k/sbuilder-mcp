@@ -701,6 +701,13 @@ export const PAGE_LAYOUT_SEEDS: Record<string, { schema_version: number; root_no
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -740,7 +747,9 @@ export const PAGE_LAYOUT_SEEDS: Record<string, { schema_version: number; root_no
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },
@@ -3043,6 +3052,13 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -3082,7 +3098,9 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },
@@ -3767,6 +3785,13 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -3806,7 +3831,9 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },
@@ -4658,6 +4685,13 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -4697,7 +4731,9 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },
@@ -5503,6 +5539,13 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -5542,7 +5585,9 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },
@@ -6238,6 +6283,13 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "listNavButtonWidth": 32,
           "listNavButtonHeight": 32,
           "listNavButtonBg": "#ffffff",
+          "focusCardWidth": 35,
+          "focusOpacity": 60,
+          "focusScale": 80,
+          "focusBlur": 2,
+          "focusPanelWidth": 380,
+          "focusPanelPosition": "side",
+          "paginationPosition": "bottom",
           "paginationItemWidth": 8,
           "paginationItemHeight": 8,
           "paginationItemGap": 4,
@@ -6277,7 +6329,9 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
               "gap": "16px"
             },
             "config": {
-              "itemsPerRow": 1
+              "itemsPerRow": 1,
+              "focusCardWidth": 62,
+              "focusPanelPosition": "below"
             }
           }
         },

@@ -3,7 +3,7 @@
 import type { CatalogElement, NodeSeed, SatelliteRule, TraitDescription, ValueVocabulary, WritePrecondition } from './element-types.js';
 
 export const ELEMENT_SOURCE = {
-  "count": 125,
+  "count": 126,
   "docSchemaVersion": 2
 } as const;
 
@@ -957,7 +957,8 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "quick_view",
         "close_quick_view",
         "toggle_record_favorite",
-        "show_record_favorites"
+        "show_record_favorites",
+        "buy_look"
       ]
     },
     "bindingEvents": {
@@ -1252,6 +1253,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundBundleItems"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-bundle-items",
+          "source": "product.bundleItems",
+          "field": "specials.boundBundleItems"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-bundle-items",
@@ -1412,6 +1420,287 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "product",
       "commerce",
       "list"
+    ]
+  },
+  "look-image": {
+    "type": "look-image",
+    "label": "Look photo",
+    "category": "store",
+    "isContainer": false,
+    "isRootOnly": false,
+    "locked": false,
+    "hideInLayer": false,
+    "childAllows": [],
+    "defaults": {
+      "style": {
+        "width": "100%",
+        "--wb-pin-size": "28px",
+        "--wb-pin-bg": "#111111"
+      },
+      "specials": {
+        "alt": "",
+        "pinStyle": "number"
+      },
+      "bindings": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ]
+    },
+    "bindingsFor": {
+      "product|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "category|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "article|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "blogCategory|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "course|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "review|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "brand|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "look|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "productTag|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "blogTag|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ],
+      "record|title": [
+        {
+          "id": "bind-look-image",
+          "source": "look.image",
+          "field": "specials.boundImage"
+        },
+        {
+          "id": "bind-look-pins",
+          "source": "look.pins",
+          "field": "specials.boundPins"
+        }
+      ]
+    },
+    "inspector": [
+      {
+        "tab": "general",
+        "groups": [
+          {
+            "key": "size",
+            "label": "Size",
+            "controls": [
+              "width_select",
+              "size_bounds"
+            ]
+          },
+          {
+            "key": "image",
+            "label": "Image",
+            "controls": [
+              "image_alt"
+            ]
+          },
+          {
+            "key": "pins",
+            "label": "Pins",
+            "controls": [
+              "look_pin_style",
+              "look_pin_size",
+              "look_pin_bg"
+            ]
+          },
+          {
+            "key": "shape",
+            "label": "Shape",
+            "controls": [
+              "border",
+              "corner",
+              "shadow"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "advanced",
+        "groups": [
+          {
+            "key": "state",
+            "label": "state",
+            "controls": []
+          },
+          {
+            "key": "spacing",
+            "label": "Spacing",
+            "controls": [
+              "margin"
+            ]
+          },
+          {
+            "key": "display",
+            "label": "Display",
+            "controls": [
+              "display"
+            ]
+          },
+          {
+            "key": "animation",
+            "label": "Animation",
+            "controls": [
+              "animation"
+            ]
+          },
+          {
+            "key": "class_css",
+            "label": "Class",
+            "controls": [
+              "class_css"
+            ]
+          }
+        ]
+      }
+    ],
+    "controls": [
+      "width_select",
+      "size_bounds",
+      "image_alt",
+      "look_pin_style",
+      "look_pin_size",
+      "look_pin_bg",
+      "border",
+      "corner",
+      "shadow",
+      "margin",
+      "display",
+      "animation",
+      "class_css"
+    ],
+    "description": "A look's photo with a clickable pin on each pinned piece. Binds look.image and look.pins; clicking a pin scrolls to and highlights that piece's card in the same look card.",
+    "useWhen": [
+      "Inside a card of a list whose data source is look, beside a nested product list of kind look_items showing the pieces."
+    ],
+    "avoidWhen": [
+      "Outside a look card: there is no photo and no pins, so the published page shows nothing.",
+      "You want an ordinary picture: that is the image element."
+    ],
+    "contentTips": [
+      "Keep the look_items list in the same card, otherwise a pin has no piece to point at.",
+      "The photo keeps its own shape and is never cropped, so pins stay on their pieces; size it by width.",
+      "Pin positions belong to the look itself (set where looks are managed), not to this element."
+    ],
+    "semantics": [
+      "look",
+      "lookbook",
+      "shop-the-look",
+      "hotspot",
+      "image",
+      "commerce"
     ]
   },
   "image": {
@@ -10680,6 +10969,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.payload"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-payload",
+          "source": "site.moneySwitch",
+          "field": "specials.payload"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-payload",
@@ -10874,6 +11170,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         }
       ],
       "brand|title": [
+        {
+          "id": "bind-payload",
+          "source": "site.localeSwitch",
+          "field": "specials.payload"
+        }
+      ],
+      "look|title": [
         {
           "id": "bind-payload",
           "source": "site.localeSwitch",
@@ -15958,6 +16261,33 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundProductURL"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-image",
+          "source": "product.image",
+          "field": "specials.boundImage",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "media"
+          }
+        },
+        {
+          "id": "bind-images",
+          "source": "product.images",
+          "field": "specials.boundImages"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        },
+        {
+          "id": "bind-product-url",
+          "source": "product.url",
+          "field": "specials.boundProductURL"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-image",
@@ -16432,6 +16762,23 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundProductId"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-images",
+          "source": "product.images",
+          "field": "specials.boundImages",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "media"
+          }
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-images",
@@ -16769,6 +17116,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         }
       ],
       "brand|title": [
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "quantity"
+          }
+        }
+      ],
+      "look|title": [
         {
           "id": "bind-product-id",
           "source": "product.id",
@@ -17604,6 +17963,33 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         }
       ],
       "brand|title": [
+        {
+          "id": "bind-attributes",
+          "source": "product.attributes",
+          "field": "specials.boundAttributes",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "variants"
+          }
+        },
+        {
+          "id": "bind-variations",
+          "source": "product.variations",
+          "field": "specials.boundVariations"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        },
+        {
+          "id": "bind-colors",
+          "source": "site.variantColors",
+          "field": "specials.boundColors"
+        }
+      ],
+      "look|title": [
         {
           "id": "bind-attributes",
           "source": "product.attributes",
@@ -27106,6 +27492,1264 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundProductId"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "title"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|vendor": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "vendor"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|description": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "description"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|summary": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "summary"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|content": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "content"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|author": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "author"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|date": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "date"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|image": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "image"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|price": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "price"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|prices": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "prices"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|url": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "url"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|name": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "name"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|product_general": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "product_general"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|category_general": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "category_general"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|product_list": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "product_list"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|collection_list": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "collection_list"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|media": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "media"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|variants": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "variants"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|quantity": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "quantity"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|compare_price": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "compare_price"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|rating": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "rating"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|stars": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "stars"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|reply": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "reply"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|verified": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "verified"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|tags": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "tags"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|categories": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "categories"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|instructorTitle": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "instructorTitle"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|instructorBio": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "instructorBio"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|rating_count": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "rating_count"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|level": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "level"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|lessons": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "lessons"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|students": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "students"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|duration": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "duration"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
+      "look|sku": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "sku"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-price",
@@ -31331,6 +32975,33 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundProductId"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "prices"
+          }
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-tags",
+          "source": "product.tags",
+          "field": "specials.boundTags"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-price-cents",
@@ -31900,6 +33571,43 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundProductId"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-price",
+          "source": "product.price",
+          "field": "specials.boundPrice",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "prices"
+          }
+        },
+        {
+          "id": "bind-compare",
+          "source": "product.compareAtPrice",
+          "field": "specials.boundCompare"
+        },
+        {
+          "id": "bind-price-cents",
+          "source": "product.priceCents",
+          "field": "specials.boundPriceCents"
+        },
+        {
+          "id": "bind-compare-cents",
+          "source": "product.compareAtCents",
+          "field": "specials.boundCompareCents"
+        },
+        {
+          "id": "bind-price-mo",
+          "source": "product.moneyOverride",
+          "field": "specials.boundMoneyOverride"
+        },
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId"
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-price",
@@ -32292,6 +34000,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           }
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-product-id",
+          "source": "product.id",
+          "field": "specials.boundProductId",
+          "target": {
+            "type": "product",
+            "id": "",
+            "kind": "product_general"
+          }
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-product-id",
@@ -32631,6 +34351,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundImage",
           "target": {
             "type": "brand",
+            "id": "",
+            "kind": "media"
+          }
+        }
+      ],
+      "look|title": [
+        {
+          "id": "bind-image",
+          "source": "look.image",
+          "field": "specials.boundImage",
+          "target": {
+            "type": "look",
             "id": "",
             "kind": "media"
           }
@@ -35736,6 +37468,414 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           }
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "title"
+          }
+        }
+      ],
+      "look|vendor": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "title"
+          }
+        }
+      ],
+      "look|description": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "description"
+          }
+        }
+      ],
+      "look|summary": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "summary"
+          }
+        }
+      ],
+      "look|content": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "content"
+          }
+        }
+      ],
+      "look|author": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "author"
+          }
+        }
+      ],
+      "look|date": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "date"
+          }
+        }
+      ],
+      "look|image": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "image"
+          }
+        }
+      ],
+      "look|price": [
+        {
+          "id": "bind-text",
+          "source": "look.price",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "price"
+          }
+        }
+      ],
+      "look|prices": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "prices"
+          }
+        }
+      ],
+      "look|url": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "url"
+          }
+        }
+      ],
+      "look|name": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "name"
+          }
+        }
+      ],
+      "look|product_general": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "product_general"
+          }
+        }
+      ],
+      "look|category_general": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "category_general"
+          }
+        }
+      ],
+      "look|product_list": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "product_list"
+          }
+        }
+      ],
+      "look|collection_list": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "collection_list"
+          }
+        }
+      ],
+      "look|media": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "media"
+          }
+        }
+      ],
+      "look|variants": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "variants"
+          }
+        }
+      ],
+      "look|quantity": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "quantity"
+          }
+        }
+      ],
+      "look|compare_price": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "compare_price"
+          }
+        }
+      ],
+      "look|rating": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "rating"
+          }
+        }
+      ],
+      "look|stars": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "stars"
+          }
+        }
+      ],
+      "look|reply": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "reply"
+          }
+        }
+      ],
+      "look|verified": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "verified"
+          }
+        }
+      ],
+      "look|tags": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "tags"
+          }
+        }
+      ],
+      "look|categories": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "categories"
+          }
+        }
+      ],
+      "look|instructorTitle": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "instructorTitle"
+          }
+        }
+      ],
+      "look|instructorBio": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "instructorBio"
+          }
+        }
+      ],
+      "look|rating_count": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "rating_count"
+          }
+        }
+      ],
+      "look|level": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "level"
+          }
+        }
+      ],
+      "look|lessons": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "lessons"
+          }
+        }
+      ],
+      "look|students": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "students"
+          }
+        }
+      ],
+      "look|duration": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "duration"
+          }
+        }
+      ],
+      "look|sku": [
+        {
+          "id": "bind-text",
+          "source": "look.title",
+          "field": "specials.boundText",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "sku"
+          }
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-text",
@@ -37048,6 +39188,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             "label": "Data",
             "controls": [
               "data_source",
+              "count_format",
               "kind",
               "productId",
               "categoryId",
@@ -37232,9 +39373,9 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "moreButtonEnabled",
       "collection",
       "article",
+      "count_format",
       "record_field",
       "record_format",
-      "count_format",
       "description_display",
       "width_select",
       "height_select",
@@ -37280,6 +39421,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Style per state (default / hover / active) via the state switcher",
       "In a record list on a number/integer field, set config.recordFormat to \"money\" to print it in the site currency (record.money.<fieldId>)",
       "RESULT COUNT: config.datasetSource \"list\" + config.kind \"count\" prints specials.countFormat with \"{count}\" replaced by how many products the PAGE's product list holds (the first product list on the page; filters and the category page narrow it). Place it outside the list, e.g. beside the sort select; no bindings",
+      "LOOK VALUE: inside a card of a look list, config.datasetSource \"look\" + config.kind \"saving\" (or any look kind) prints specials.countFormat with \"{value}\" replaced by the look's value (\"Tiết kiệm {value}\"); a look with no saving draws no element at all",
       "TAG PAGE: config.datasetSource \"productTag\" (a product-tag page, /product-tags/{slug}) or \"blogTag\" (a blog-tag page, /blog-tags/{slug}) with config.kind \"title\" or \"description\" prints the routed tag's name or description; a collection-media tile on the same datasetSource shows the tag's image",
       "CART LINE VARIANT: config.datasetSource \"cartLine\" + config.kind \"variant\", placed INSIDE a cart-item row (under the product title). It prints the chosen variant of each line (\"Trắng / S\") and hides itself on a line with none (a product without variants, or a line saved before labels existed). config.textValue is only the canvas placeholder (\"Color / Size\"); outside a cart row it never fills"
     ],
@@ -37412,6 +39554,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             "type": "brand",
             "id": "",
             "kind": "brand_general"
+          }
+        }
+      ],
+      "look|title": [
+        {
+          "id": "bind-rating",
+          "source": "product.ratingAverage",
+          "field": "specials.boundRating",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "look_general"
           }
         }
       ],
@@ -37765,6 +39919,23 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundImage",
           "target": {
             "type": "brand",
+            "id": "",
+            "kind": "media"
+          }
+        },
+        {
+          "id": "bind-images",
+          "source": "product.images",
+          "field": "specials.boundImages"
+        }
+      ],
+      "look|title": [
+        {
+          "id": "bind-image",
+          "source": "product.image",
+          "field": "specials.boundImage",
+          "target": {
+            "type": "look",
             "id": "",
             "kind": "media"
           }
@@ -39089,6 +41260,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           "field": "specials.boundHrefLabel"
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-target",
+          "source": "",
+          "field": "",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "look_general"
+          }
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-target",
@@ -39373,7 +41556,9 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             "gap": "16px"
           },
           "config": {
-            "itemsPerRow": 1
+            "itemsPerRow": 1,
+            "focusCardWidth": 62,
+            "focusPanelPosition": "below"
           }
         }
       },
@@ -39406,6 +41591,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "listNavButtonWidth": 32,
         "listNavButtonHeight": 32,
         "listNavButtonBg": "#ffffff",
+        "focusCardWidth": 35,
+        "focusOpacity": 60,
+        "focusScale": 80,
+        "focusBlur": 2,
+        "focusPanelWidth": 380,
+        "focusPanelPosition": "side",
+        "paginationPosition": "bottom",
         "paginationItemWidth": 8,
         "paginationItemHeight": 8,
         "paginationItemGap": 4,
@@ -39528,6 +41720,18 @@ export const ELEMENTS: Record<string, CatalogElement> = {
           }
         }
       ],
+      "look|title": [
+        {
+          "id": "bind-target",
+          "source": "",
+          "field": "",
+          "target": {
+            "type": "look",
+            "id": "",
+            "kind": "look_list"
+          }
+        }
+      ],
       "productTag|title": [
         {
           "id": "bind-target",
@@ -39622,6 +41826,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
               "listNavButtonWidth",
               "listNavButtonHeight",
               "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
               "paginationBg",
               "paginationItemWidth",
               "paginationItemHeight",
@@ -39665,6 +41878,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
               "listNavButtonWidth",
               "listNavButtonHeight",
               "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
               "paginationBg",
               "paginationItemWidth",
               "paginationItemHeight",
@@ -39687,6 +41909,58 @@ export const ELEMENTS: Record<string, CatalogElement> = {
             "controls": [
               "brand_link_page",
               "brandLinkPageId"
+            ]
+          },
+          {
+            "key": "look_layout",
+            "label": "Look layout",
+            "controls": [
+              "product_layout",
+              "gap",
+              "padding",
+              "margin",
+              "list_dataset_nav",
+              "list_dataset_dots",
+              "layout",
+              "quantity",
+              "recordCollectionId",
+              "recordSortField",
+              "recordSortDesc",
+              "recordFilterField",
+              "recordFilterValue",
+              "recordRelationField",
+              "recordAggregates",
+              "itemsPerRow",
+              "listNavIcon",
+              "listNavPosition",
+              "listNavIconSize",
+              "listNavIconColor",
+              "listNavButtonWidth",
+              "listNavButtonHeight",
+              "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
+              "paginationBg",
+              "paginationItemWidth",
+              "paginationItemHeight",
+              "paginationItemGap",
+              "paginationItemBg",
+              "paginationItemBorderColor",
+              "paginationItemBorderWidth",
+              "paginationItemBorderStyle",
+              "paginationItemBorderRadius",
+              "paginationItemActiveBg",
+              "paginationItemActiveBorderColor",
+              "paginationItemActiveBorderWidth",
+              "paginationItemActiveBorderStyle",
+              "paginationItemActiveBorderRadius"
             ]
           },
           {
@@ -39716,6 +41990,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
               "listNavButtonWidth",
               "listNavButtonHeight",
               "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
               "paginationBg",
               "paginationItemWidth",
               "paginationItemHeight",
@@ -39769,6 +42052,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
               "listNavButtonWidth",
               "listNavButtonHeight",
               "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
               "paginationBg",
               "paginationItemWidth",
               "paginationItemHeight",
@@ -39812,6 +42104,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
               "listNavButtonWidth",
               "listNavButtonHeight",
               "listNavButtonBg",
+              "focusPanelId",
+              "focusLoop",
+              "focusCardWidth",
+              "focusOpacity",
+              "focusScale",
+              "focusBlur",
+              "focusPanelWidth",
+              "focusPanelPosition",
+              "paginationPosition",
               "paginationBg",
               "paginationItemWidth",
               "paginationItemHeight",
@@ -40001,6 +42302,15 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "listNavButtonWidth",
       "listNavButtonHeight",
       "listNavButtonBg",
+      "focusPanelId",
+      "focusLoop",
+      "focusCardWidth",
+      "focusOpacity",
+      "focusScale",
+      "focusBlur",
+      "focusPanelWidth",
+      "focusPanelPosition",
+      "paginationPosition",
       "paginationBg",
       "paginationItemWidth",
       "paginationItemHeight",
@@ -40102,16 +42412,17 @@ export const ELEMENTS: Record<string, CatalogElement> = {
       "Product lists: config.collectionType \"page_collection\" renders THE COLLECTION THE PAGE IS (the one /collections/{slug} named) so a single collection template serves every collection, \"all_products\" renders the whole catalog and narrows to the page collection on a collection template, \"collection\" renders the one named by config.collectionId, \"related\" renders the PAGE PRODUCT's neighbours — the products sharing one of its collections, minus itself",
       "Tag templates: on a product-tag page (/product-tags/{slug}) a product list with config.collectionType \"page_tag\" renders THE PRODUCT TAG THE PAGE IS, and on a blog-tag page (/blog-tags/{slug}) an article list with config.articleSourceType \"page_tag\" renders THE ARTICLE TAG THE PAGE IS — off those templates they show the whole catalog / the whole blog. Tags are single-item sources only: never set config.datasetSource to \"productTag\" or \"blogTag\" on a list-dataset",
       "Article lists: config.articleSourceType \"page_category\" renders THE BLOG CATEGORY THE PAGE IS (the one /blog-categories/{slug} named) so a single blog template serves every category — off a blog template it shows every article; \"category\" filters by config.articleCategoryId (the \"all_articles\" sentinel means no filter, and on a blog template it narrows to the page category anyway); \"slot\" renders a curated shelf, the rows filed by hand under config.relationSlotKey",
+      "Look lists: config.datasetSource \"look\" renders one card per merchant-curated look (outfit), the card's text-dataset kinds being \"title\" (default), \"discountPercent\", \"piecesTotal\", \"price\", \"priceFrom\" (the price again, only when a piece costs more in another option), \"saving\" and \"compareAtPrice\" (only when the look saves something; an empty one draws nothing), \"soldOut\" (the names of its sold-out pieces, which its amounts leave out) and \"savingHeld\" (the percent off that such a piece holds back), both only while some pieces are sold out, its photo a collection-media with datasetSource \"look\". A text-dataset (datasetSource \"look\") in a card of the nested look_items list has kind \"pinNumber\", the number the piece's pin shows, or \"looseNumber\", the number of a piece with no pin, and \"priceFrom\" there is the piece's own price, only when another of its options costs more. A look has no page, so the card links nowhere, and the list is never paged",
       "Use \"related\" for a cross-sell shelf on a product page (\"Sản phẩm liên quan\" / \"You may also like\"). It reads no collectionId — its axis is whatever collections the page product is filed under — and it renders nothing on a page that names no product, so pair it with an emptyStateId if the section must never be blank",
       "Collection lists: config.collectionListType \"page_collections\" renders THE SUB-COLLECTIONS OF THE COLLECTION THE PAGE IS (the one /collections/{slug} named), so a single collection template draws every collection's browse grid; on a LEAF collection it lists its siblings (the parent's children) — off a collection template it shows every collection instead; \"all_collections\" renders every collection; \"custom_collections\" renders specials.collectionIds, in that order",
       "config.quantity caps how many records render and, under a loadingMode, is the PAGE SIZE; it is BASE-only — one value for every breakpoint, never per-breakpoint. A Data list (datasetSource \"record\") pages at most 50 records per page. config.itemsPerRow is the row size (grid columns / slide page size) and style.gap is the space between cards — both are per-breakpoint",
       "A Data list (datasetSource \"record\") nested inside another Data list's row can show ONLY the child records pointing at that row: set config.recordRelationField to the field id (fld_<16hex>) of a \"reference\" field in the nested list's own collection (e.g. RoomType.hotel inside a Hotels list). BASE-only. Such a list is never paged (loadingMode is ignored), its card may also bind the enclosing row's fields, and outside a record-list row it shows its empty state, never all records",
       "A Data list can carry config.recordAggregates (BASE-only, ≤4): [{key, recordCollectionId (child collection), recordRelationField (child reference field → this collection), op \"min\"|\"max\"|\"count\", recordField (child number/integer field, \"\" for count), where: [{recordField, op:\"gte\", param, per?}], whenNone \"hide\"|\"show\"}]. Each row then binds record.agg.<key> / record.money.agg.<key> (e.g. a hotel's cheapest room that fits: min nightly price where capacity × rooms ≥ guests). Visitors send params as f.record.param.<name>=<int>, filter as f.record.agg.<key>=..3000000, sort as s.<node>=agg.<key>_asc. Not availability",
-      "config.layout \"grid\" for a multi-row grid, \"slide\" for row-by-row carousel behaviour",
-      "Navigation and pagination only matter when layout is \"slide\". The arrows exist while config.listNavIcon names an icon (clearing it turns them off); the dots exist while paginationItemWidth and paginationItemHeight are both above 0",
+      "config.layout \"grid\" for a multi-row grid, \"slide\" for row-by-row carousel behaviour, \"focus\" for a track with ONE card in focus and its neighbours beside it, stepped with previous / next buttons and a \"1 / N\" count (looks, lookbooks, a few large cards). In \"focus\" config.itemsPerRow is ignored and config.listNavIcon still names the buttons' glyph; clearing it removes the buttons and keeps the count. config.focusCardWidth is the card's share of the track in percent (15-100); focusOpacity (0-100, percent), focusScale (50-100, percent) and focusBlur (0-20, px) dim its neighbours. All four are per-breakpoint: 35 suits a desktop and 62 a phone, which has less room beside the card. config.focusPanelId (BASE-only) is the id of ONE direct child of the card template to lift out of the cards into a detail panel, drawn for the card in focus alone; put the title, price, pieces and buy button in that block and leave the photo in the card, or each card is a column of everything. Any other id, or none, lifts nothing. config.focusPanelPosition places the panel \"side\" (beside the track) or \"below\", per-breakpoint: \"below\" on tablet and mobile, which have no room beside. config.focusPanelWidth is its width in px at the side (200-800, 380 by default), per-breakpoint. config.paginationPosition \"top\" puts the buttons and the count above the track; it is per-breakpoint, for a card taller than a phone screen. config.focusLoop true (BASE-only, off unless set) goes round: past the last card comes the first, so both sides are always filled; it needs three cards or more",
+      "Slide arrows and pagination dots only matter when layout is \"slide\". The arrows exist while config.listNavIcon names an icon (clearing it turns them off); the dots exist while paginationItemWidth and paginationItemHeight are both above 0. config.paginationPosition \"top\" puts the dots above the card instead of over its bottom edge; it is per-breakpoint, for a card taller than a phone screen",
       "config.loadingMode is how a GRID list offers the REST of its feed once config.quantity rows are on screen: \"none\" (the default — those rows and nothing more), \"pagination\" (a numbered pager, each page its own URL), \"load_more\" (a button that appends the next page in place) or \"scroll_more\" (the same append, triggered by reaching the end). Set it whenever the listing is a real catalogue rather than a fixed shelf of featured rows",
       "With any loadingMode but \"none\", config.quantity stops meaning \"the cap\" and becomes the PAGE SIZE — the same number doing a different job, so a paginated grid wants a full page of rows (8-12) rather than the 4 a featured shelf shows",
-      "loadingMode is ignored when layout is \"slide\": a carousel already pages through its feed with its arrows and dots, so setting both is two mechanisms over one feed",
+      "loadingMode is ignored when layout is \"slide\" or \"focus\": a carousel already pages through its feed with its own controls, so setting both is two mechanisms over one feed",
       "specials.loadMoreLabel is the words on the \"load more\" button and is read by a SHOPPER, so write it in the store's language (\"Xem thêm\", \"Load more\"). It only renders when loadingMode is \"load_more\"",
       "The pager and the button carry their own look, all per-breakpoint: pagerAlign / pagerSpacing / pagerItemGap / pagerItemWidth / pagerItemHeight / pagerItemBg / pagerItemColor / pagerItemBorder* plus the pagerItemActive* and pagerItemHover* families; moreAlign / moreSpacing / moreHeight / morePaddingX / moreBg / moreColor / moreBorder* plus moreHover*. Leave them unset to inherit the plain default look",
       "Fill the template with dataset fields (media-dataset, text-dataset title, pricing-dataset, add-to-cart button) so each card shows real store data",
@@ -41140,6 +43451,21 @@ export const BINDING_SOURCES: string[] = [
   "course.tags",
   "course.title",
   "course.url",
+  "look.compareAtPrice",
+  "look.discountPercent",
+  "look.id",
+  "look.image",
+  "look.imageRatio",
+  "look.looseNumber",
+  "look.piecesTotal",
+  "look.pinNumber",
+  "look.pins",
+  "look.price",
+  "look.priceFrom",
+  "look.saving",
+  "look.savingHeld",
+  "look.soldOut",
+  "look.title",
   "product.attributes",
   "product.brandLogo",
   "product.brandUrl",
@@ -41210,6 +43536,8 @@ export const SINGLE_ITEM_SOURCES: Record<string, string> = {
 export const PRESENT_ONLY_SOURCES: string[] = [
   "course.ratingAverage",
   "course.ratingCount",
+  "look.imageRatio",
+  "look.pins",
   "product.attributes",
   "product.brandLogo",
   "product.brandUrl",
@@ -41260,6 +43588,11 @@ export const BOUND_SPECIALS: Record<string, string[]> = {
     "boundMoneyOverride",
     "boundPrice",
     "boundPriceCents"
+  ],
+  "look-image": [
+    "boundAlt",
+    "boundImage",
+    "boundPins"
   ],
   "media-dataset": [
     "boundImage",
@@ -42667,6 +45000,40 @@ export const TRAIT_WRITES: Record<string, TraitDescription> = {
         "target": "specials",
         "writeKey": "quantitySeparator",
         "type": "string"
+      }
+    ]
+  },
+  "look_pin_style": {
+    "key": "look_pin_style",
+    "label": "Pin style",
+    "writes": [
+      {
+        "target": "specials",
+        "writeKey": "pinStyle",
+        "type": "string"
+      }
+    ]
+  },
+  "look_pin_size": {
+    "key": "look_pin_size",
+    "label": "Size",
+    "writes": [
+      {
+        "target": "style",
+        "writeKey": "--wb-pin-size",
+        "type": "number",
+        "unit": "px"
+      }
+    ]
+  },
+  "look_pin_bg": {
+    "key": "look_pin_bg",
+    "label": "Color",
+    "writes": [
+      {
+        "target": "style",
+        "writeKey": "--wb-pin-bg",
+        "type": "color"
       }
     ]
   },
@@ -44430,6 +46797,49 @@ export const SATELLITE_RULES: Record<string, SatelliteRule[]> = {
             }
           ]
         },
+        "look": {
+          "type": "list-empty",
+          "children": [
+            {
+              "type": "icon",
+              "style": {
+                "color": "#d4d4d4"
+              },
+              "config": {
+                "iconSize": 32
+              },
+              "specials": {
+                "name": "ImageLine"
+              }
+            },
+            {
+              "type": "heading",
+              "style": {
+                "width": "auto",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "color": "#171717",
+                "textAlign": "center"
+              },
+              "specials": {
+                "htmlTag": "h3",
+                "text": "No looks yet"
+              }
+            },
+            {
+              "type": "text",
+              "style": {
+                "width": "auto",
+                "fontSize": "14px",
+                "color": "#737373",
+                "textAlign": "center"
+              },
+              "specials": {
+                "text": "New looks will show up here. Check back soon."
+              }
+            }
+          ]
+        },
         "review": {
           "type": "list-empty",
           "children": [
@@ -44840,6 +47250,7 @@ export const STATIC_SIZING: Record<string, string[]> = {
     "height"
   ],
   "dataset-block": [
+    "height",
     "maxWidth",
     "width"
   ],
@@ -44998,6 +47409,11 @@ export const STATIC_SIZING: Record<string, string[]> = {
   "list-loading": [],
   "locale-switcher": [
     "height",
+    "width"
+  ],
+  "look-image": [
+    "height",
+    "maxHeight",
     "width"
   ],
   "media-dataset": [
@@ -45342,6 +47758,7 @@ export const CONFIG_VALUES: Record<
       "all_products",
       "collection",
       "featured",
+      "look_items",
       "page_brand",
       "page_collection",
       "page_tag",
@@ -46439,6 +48856,17 @@ export const ELEMENT_VALUES: Record<string, Record<string, ValueVocabulary>> = {
       "readBy": "anchored_placement (editor picker)"
     }
   },
+  "look-image": {
+    "look_pin_style": {
+      "target": "specials",
+      "writeKey": "pinStyle",
+      "values": [
+        "number",
+        "dot"
+      ],
+      "readBy": "look_pin_style (editor picker)"
+    }
+  },
   "search-keywords": {
     "keyword_action": {
       "target": "specials",
@@ -46553,6 +48981,8 @@ export const BASE_ONLY_CONFIG: string[] = [
   "clampTitle",
   "showAttributes",
   "pickAction",
+  "focusLoop",
+  "focusPanelId",
   "optionSource",
   "recordAggregates",
   "recordCollectionId",

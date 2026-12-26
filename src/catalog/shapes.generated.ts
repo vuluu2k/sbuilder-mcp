@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 489,
-  "shaped": 388,
-  "fromHandlers": 373,
+  "writeOperations": 493,
+  "shaped": 392,
+  "fromHandlers": 377,
   "fromSwaggerOnly": 15,
-  "withReadOnly": 29,
-  "structsRead": 4331
+  "withReadOnly": 31,
+  "structsRead": 4439
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4096,6 +4096,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     "source": "go",
     "goType": "(inline)"
   },
+  "post:/api/sites/{siteId}/ai/review": {
+    "fields": [
+      {
+        "name": "document",
+        "type": "object"
+      }
+    ],
+    "source": "go",
+    "goType": "(inline)"
+  },
   "post:/api/sites/{siteId}/ai/messages": {
     "fields": [
       {
@@ -4145,7 +4155,7 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "auto",
         "type": "boolean",
-        "note": "Auto says the author turned the autonomous mode on for this turn."
+        "note": "Auto says this turn belongs to a site-build chain."
       },
       {
         "name": "manage",
@@ -4179,6 +4189,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "readShopper",
         "type": "boolean",
         "note": "ReadShopper: the chain has read shopper-written data (editoragent."
+      },
+      {
+        "name": "copyRights",
+        "type": "boolean",
+        "note": "CopyRights: the author ticked \"I have the right to use this page's content\" (editoragent."
       },
       {
         "name": "siteBuild",
@@ -5631,6 +5646,160 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       "updatedAt"
     ]
   },
+  "post:/api/sites/{siteId}/looks": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "image",
+        "type": "string"
+      },
+      {
+        "name": "imageWidth",
+        "type": "number | null"
+      },
+      {
+        "name": "imageHeight",
+        "type": "number | null"
+      },
+      {
+        "name": "status",
+        "type": "Status"
+      },
+      {
+        "name": "discountPercent",
+        "type": "number"
+      },
+      {
+        "name": "position",
+        "type": "number"
+      },
+      {
+        "name": "items",
+        "type": "Item[]",
+        "fields": [
+          {
+            "name": "productId",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "number"
+          },
+          {
+            "name": "pinX",
+            "type": "number | null"
+          },
+          {
+            "name": "pinY",
+            "type": "number | null"
+          }
+        ]
+      },
+      {
+        "name": "createdAt",
+        "type": "string (RFC3339)"
+      },
+      {
+        "name": "updatedAt",
+        "type": "string (RFC3339)"
+      }
+    ],
+    "source": "go",
+    "goType": "looks.Look",
+    "readOnly": [
+      "id",
+      "position"
+    ]
+  },
+  "put:/api/sites/{siteId}/looks/{id}": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "image",
+        "type": "string"
+      },
+      {
+        "name": "imageWidth",
+        "type": "number | null"
+      },
+      {
+        "name": "imageHeight",
+        "type": "number | null"
+      },
+      {
+        "name": "status",
+        "type": "Status"
+      },
+      {
+        "name": "discountPercent",
+        "type": "number"
+      },
+      {
+        "name": "position",
+        "type": "number"
+      },
+      {
+        "name": "items",
+        "type": "Item[]",
+        "fields": [
+          {
+            "name": "productId",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "number"
+          },
+          {
+            "name": "pinX",
+            "type": "number | null"
+          },
+          {
+            "name": "pinY",
+            "type": "number | null"
+          }
+        ]
+      },
+      {
+        "name": "createdAt",
+        "type": "string (RFC3339)"
+      },
+      {
+        "name": "updatedAt",
+        "type": "string (RFC3339)"
+      }
+    ],
+    "source": "go",
+    "goType": "looks.Look",
+    "readOnly": [
+      "id",
+      "position"
+    ]
+  },
+  "put:/api/sites/{siteId}/looks/order": {
+    "fields": [
+      {
+        "name": "ids",
+        "type": "string[]"
+      }
+    ],
+    "source": "go",
+    "goType": "orderBody"
+  },
   "put:/api/sites/{siteId}/loyalty": {
     "fields": [
       {
@@ -6203,7 +6372,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "discountCents",
         "type": "number",
-        "note": "resolved from DiscountCode on create"
+        "note": "the look saving + what DiscountCode (or an automatic) resolved to on create"
+      },
+      {
+        "name": "lookDiscountCents",
+        "type": "number",
+        "note": "LookDiscountCents is the part of DiscountCents that complete looks saved, never an amount beside it; LookDiscountLabel is what the shopper was shown for it (\"Gallery Opening -10%\")."
+      },
+      {
+        "name": "lookDiscountLabel",
+        "type": "string"
       },
       {
         "name": "shippingCents",
@@ -6587,7 +6765,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "discountCents",
         "type": "number",
-        "note": "resolved from DiscountCode on create"
+        "note": "the look saving + what DiscountCode (or an automatic) resolved to on create"
+      },
+      {
+        "name": "lookDiscountCents",
+        "type": "number",
+        "note": "LookDiscountCents is the part of DiscountCents that complete looks saved, never an amount beside it; LookDiscountLabel is what the shopper was shown for it (\"Gallery Opening -10%\")."
+      },
+      {
+        "name": "lookDiscountLabel",
+        "type": "string"
       },
       {
         "name": "shippingCents",
@@ -12846,6 +13033,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "type": "string"
       },
       {
+        "name": "slugFromName",
+        "type": "boolean",
+        "note": "SlugFromName: a Builder AI build naming the site after its brand — the address follows the name when RenameFromBrand finds it safe."
+      },
+      {
         "name": "subdomainRedirect",
         "type": "boolean | null",
         "note": "Pointer, not bool: `false` is a MEANINGFUL value here (\"serve the built-in address directly\"), and a plain bool cannot be told apart from \"field omitted\" — a rename would silently switch redirecting off on every site."
@@ -12873,6 +13065,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "slug",
         "type": "string"
+      },
+      {
+        "name": "slugFromName",
+        "type": "boolean",
+        "note": "SlugFromName: a Builder AI build naming the site after its brand — the address follows the name when RenameFromBrand finds it safe."
       },
       {
         "name": "subdomainRedirect",
