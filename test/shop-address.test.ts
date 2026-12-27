@@ -38,6 +38,13 @@ describe('sb_publish verify joins the page onto the shop address, path included'
     expect(r.live.url).toBe('https://ao-dep.sbuilder.site/gioi-thieu');
   });
 
+  it('a page of nothing but muted bands says nothing was checked', async () => {
+    const document = { root_node_id: 'ROOT', nodes: { ROOT: { data: { type: 'root', nodes: ['code'] } }, code: { data: { type: 'custom-code', nodes: [] } } } };
+    const r = await run(PATH_SHOP, { slug: 'x', document }, '');
+    expect(r.live).toMatchObject({ checked: 0 });
+    expect((r.live as { note?: string }).note).toMatch(/nothing on this page can be checked/i);
+  });
+
   it('a band the shared host never renders is not reported missing', async () => {
     const node = (type: string, specials = {}) => ({ data: { type, nodes: [] }, specials });
     const document = {
@@ -138,12 +145,18 @@ describe('elements that do not run on a free address', () => {
   });
 
   it('sb_function says once that functions need an own domain; silent with no page open', async () => {
-    const { open, call, close } = await session(link(PATH_SHOP), 'key');
+    const { open, call, close, reads } = await session(link(PATH_SHOP), 'key');
     const list = () => call('sb_function', { action: 'list', site_id: 's1' });
     expect((await list()).json.free_address).toBeUndefined();
     await open();
+    const dry = () => call('sb_function', { action: 'set', site_id: 's1', slug: 'x', content: 'y' });
+    expect((await dry()).json.free_address).toMatch(/own domain/);
     expect((await list()).json.free_address).toMatch(/own domain/);
     expect((await list()).json.free_address).toBeUndefined();
+    const minted = reads.length;
+    await list();
+    await dry();
+    expect(reads.length, 'a link was minted after the note was said').toBe(minted);
     await close();
   });
 });

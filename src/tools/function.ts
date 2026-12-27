@@ -121,11 +121,11 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext, pages
         explained(request({ base: ctx.base, method, path, token, body, query, fetchImpl: ctx.fetchImpl }));
       const dry = a.dry_run !== false;
       // Said once, and only with a page of THIS site open to mint the link from.
-      const free = async () => {
+      const free = async (preview = false) => {
         const here = pages.page();
         if (here?.siteId !== siteFor(ctx, a.site_id) || !ctx.notices.peek('free-address-fn', 'x')) return {};
         if (!(await freeAddressOnly(ctx, here.siteId, here.pageId))) return {};
-        const note = ctx.notices.once('free-address-fn', `functions do not answer on this shop's free address: ${FREE_ADDRESS_FIX}.`);
+        const note = ctx.notices[preview ? 'peek' : 'once']('free-address-fn', `functions do not answer on this shop's free address: ${FREE_ADDRESS_FIX}.`);
         return note ? { free_address: note } : {};
       };
       const item = (id: string) => `${base}/${encodeURIComponent(id)}`;
@@ -247,7 +247,7 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext, pages
       }
       if (dry) {
         return text({
-          ...(await free()),
+          ...(await free(true)),
           dry_run: true,
           would_send: redact({ method, path, body: { ...body, content: `${String(body.content).length} chars` } }),
           ...(changes ? { changes } : {}),

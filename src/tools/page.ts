@@ -3608,7 +3608,8 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           const shop = shopAddress(preview);
           // A path means the shared host, which never renders these: a band the
           // visitor is not sent is not a band that failed to publish.
-          if (onSharedHost(preview)) {
+          const muted = onSharedHost(preview);
+          if (muted) {
             const nodes = (row as { document?: { nodes?: Record<string, { data?: { type?: string }; specials?: Record<string, unknown> }> } } | undefined)?.document?.nodes;
             ids = ids.filter((id) => !ownDomainOnly(nodes?.[id]?.data?.type, nodes?.[id]?.specials));
           }
@@ -3629,6 +3630,9 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           } else {
             const path = route ? route.replace('{slug}', encodeURIComponent(entitySlug!)) : row?.isHomepage || slug === '' ? '/' : `/${slug}`;
             live = await proveLive(shop + path, ids, ctx.fetchImpl ?? fetch);
+            if (live.serving && muted && !ids.length) {
+              live.note = 'The page answers, but nothing on this page can be checked there: every band is one a free address never renders.';
+            }
           }
         } catch (e) {
           live = {
