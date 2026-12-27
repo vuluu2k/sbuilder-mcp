@@ -581,6 +581,11 @@ repo over a number here, and fix the line when you catch one stale.
   it (`preservePanels` in `src/tools/menu.ts`). Not mirrored, like the editor: `sb_duplicate` of a
   menu copies the panel under a new id while the copy's row still names the original's, so the
   copy's dropdown degrades to links. `test/mega-panel.test.ts`.
+- **A shop with only a free address on the shared host renders no merchant code**: `custom-code`,
+  `code-component` and app blocks are stripped from the page and the draft preview
+  (web_builder `render.WithoutMerchantCode`), so `sb_look` shows the gap without saying why. Also
+  off there: site/page code files, Tag Manager, `/_wb/fn/*`. `freeaddress.ts` holds the test
+  (`freeUrl` present AND equal to `publicUrl`); a key cannot read the site, so it stays silent.
 
 ## The five traps
 

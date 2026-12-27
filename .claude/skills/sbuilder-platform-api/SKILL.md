@@ -377,6 +377,10 @@ repo over a number here, and fix the line when you catch one stale.
   `sandbox` would be erased. There is NO `cod` provider (`unknown payment provider`); the
   built-in gateways are momo, payos and the like. The xlsx import created the template's 3
   sample products.
+- **A shop's address can carry a path** (`https://shops.example/<slug>`, the shared host). The
+  preview link is `<address>/_wb/preview?t=…`, so the address is what stands before that route
+  (`shopAddress` in `domains/site/freeaddress.ts`), never `URL.origin`. `GET /api/sites[/{id}]`
+  gives `publicUrl` (in force) and `freeUrl` (shared-host shops only).
 
 ## Phases — how reach and capability grew
 
