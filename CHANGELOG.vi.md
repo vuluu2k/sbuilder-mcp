@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.144.0] - 2026-12-27
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.558, và hướng dẫn cho `carousel` nay cho biết `showArrows` và `showDots` có thể khác nhau theo từng breakpoint.
+
+### Fixed
+- `sb_add` và `sb_set` nay ghi `showArrows` và `showDots` cho desktop của phần tử `carousel` vào base, nơi trang đã publish đọc các giá trị này, còn giá trị cho tablet và mobile vẫn được giữ theo từng breakpoint.
+
 ## [0.143.0] - 2026-12-27
 
 ### Added

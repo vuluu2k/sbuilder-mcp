@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.144.0] - 2026-12-27
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.558, and its `carousel` guidance now says that `showArrows` and `showDots` can differ per breakpoint.
+
+### Fixed
+- `sb_add` and `sb_set` now apply a `carousel` element's desktop `showArrows` and `showDots` at base, where the published page reads them, while tablet and mobile values stay per breakpoint.
+
 ## [0.143.0] - 2026-12-27
 
 ### Added
