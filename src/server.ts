@@ -133,7 +133,7 @@ export function createServer(ctx: ToolContext = buildContext()): McpServer {
   registerPageVersionTools(server, ctx, pageSession);
   registerCodeTools(server, ctx);
   registerComponentTools(server, ctx);
-  registerFunctionTools(server, ctx);
+  registerFunctionTools(server, ctx, pageSession);
   registerCollectionTools(server, ctx);
   registerFormTools(server, ctx);
   registerLiveTools(server, ctx, pageSession);

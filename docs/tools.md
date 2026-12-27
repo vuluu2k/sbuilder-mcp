@@ -2321,8 +2321,9 @@ AFTER the review, which then reviews the previous page.
 
 **Free address.** A shop that lives only on the shared host does not render `custom-code`,
 `code-component` or app blocks. `sb_review` lists them under `free_address` with the fix (add an
-own domain, or use native elements), and `sb_add` says it once per process. Both are silent unless
-the platform sends `freeUrl` equal to `publicUrl`, and on a key-only install, which cannot read the site.
+own domain, or use native elements); `sb_add` says it once per process, and so does `sb_function`,
+because `/_wb/fn/*` answers only on an own domain. The tools know it from the open page's preview
+link having a path, and stay silent when there is no page open or the link cannot be minted.
 
 **The platform reviews it too.** Beside its own checks, `sb_review` sends the open document to
 `POST /api/sites/{siteId}/ai/review` (platform v1.0.522; report-only, nothing is written) and

@@ -5,9 +5,9 @@ import { composeWarnings, type ComposeWarning } from '../domains/site/findings.j
 import { text } from '../mcp/response.js';
 import { isSourceStale, loadSource, saveSource, sourcePath } from '../transport/pages.js';
 import { PAGE_SOURCE_OP } from './undo.js';
-import { previewUrl } from '../vision/preview.js';
+import { freeAddressOnly, previewUrl } from '../vision/preview.js';
 import { appBlockRoot } from '../core/tree.js';
-import { FREE_ADDRESS_FIX, onFreeAddressOnly, ownDomainOnly, shopAddress } from '../domains/site/freeaddress.js';
+import { FREE_ADDRESS_FIX, onSharedHost, ownDomainOnly, shopAddress } from '../domains/site/freeaddress.js';
 import { bandIds, proveLive, type LiveProof } from '../domains/site/liveproof.js';
 import { canvasVerdict, cascadePreview, driftOf, type Master } from '../domains/site/pagestate.js';
 import { PageDoc, type OutlineNode } from '../domains/site/document.js';
@@ -1888,18 +1888,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         .map((h) => say(`inert:${h.type}`, h.note))
         .filter((n): n is string => !!n)
         .join(' ');
-      // The site is read only for such an element, and only until this is said.
+      // The link is minted only for such an element, and only until this is said.
       let free_address: string | undefined;
-      if (needsDomain && ctx.notices.peek('free-address', 'x')) {
-        try {
-          const id = encodeURIComponent(session.site());
-          const got = (await request({ base: ctx.base, method: 'GET', path: `/api/sites/${id}`, token: siteToken(ctx), fetchImpl: ctx.fetchImpl })) as { site?: Record<string, unknown> };
-          if (onFreeAddressOnly(got.site)) {
-            free_address = say('free-address', `custom-code, code-component and app blocks do not run on this shop's free address: ${FREE_ADDRESS_FIX}.`);
-          }
-        } catch {
-          // An API key cannot read the site: stay silent, never guess.
-        }
+      const here = session.page();
+      if (needsDomain && here && ctx.notices.peek('free-address', 'x') && (await freeAddressOnly(ctx, here.siteId, here.pageId))) {
+        free_address = say('free-address', `custom-code, code-component and app blocks do not run on this shop's free address: ${FREE_ADDRESS_FIX}.`);
       }
       // Keys an element does not read, and values it does not know — on EVERY
       // node of the nested spec, as each will be born. Warned, still written.
@@ -2493,7 +2486,6 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       // silent without it rather than guessing.
       let pageType: string | undefined;
       let siteLocale: string | null | undefined;
-      let freeOnly = false;
       try {
         const { siteId, pageId } = session.location();
         const input = await gatherReadiness(ctx, siteId, Object.values(doc.doc.nodes) as never, pageId);
@@ -2509,7 +2501,6 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         );
         pageType = input.pages?.find((p) => p.id === pageId)?.type;
         siteLocale = input.siteLocale;
-        freeOnly = !!input.freeAddressOnly;
         const gaps = readinessGaps(input);
         const lang = siteLanguage(input.siteLocale, input.pageNodes);
         const said = lang ? ctx.notices.once(`site-language:${siteId}`, lang) : undefined;
@@ -2545,11 +2536,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         await askServerReview(ctx, session.site(), doc),
       );
       // An app block is named by its root; what it holds goes with it.
-      const muted = freeOnly
-        ? Object.values(doc.doc.nodes)
-            .filter((n) => ownDomainOnly(n.data.type, n.specials) && (appBlockRoot(doc.doc, n.id) ?? n.id) === n.id)
-            .map((n) => ({ id: n.id, type: n.data.type }))
-        : [];
+      let muted = Object.values(doc.doc.nodes)
+        .filter((n) => ownDomainOnly(n.data.type, n.specials) && (appBlockRoot(doc.doc, n.id) ?? n.id) === n.id)
+        .map((n) => ({ id: n.id, type: n.data.type }));
+      const here = session.page();
+      if (muted.length && !(here && (await freeAddressOnly(ctx, here.siteId, here.pageId)))) muted = [];
       // Clean = no finding a visitor meets; `advice` (maintenance) rides beside the verdict.
       const clean = !field.findings && !muted.length;
       return text({
@@ -3613,10 +3604,11 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           // The shop's ADDRESS, taken from the page's own preview link rather
           // than guessed: it may be a custom domain or a path on a shared host,
           // and this is the one place the platform states where pages are served.
-          const shop = shopAddress(await previewUrl(ctx, site_id, page_id));
+          const preview = await previewUrl(ctx, site_id, page_id);
+          const shop = shopAddress(preview);
           // A path means the shared host, which never renders these: a band the
           // visitor is not sent is not a band that failed to publish.
-          if (new URL(shop).pathname !== '/') {
+          if (onSharedHost(preview)) {
             const nodes = (row as { document?: { nodes?: Record<string, { data?: { type?: string }; specials?: Record<string, unknown> }> } } | undefined)?.document?.nodes;
             ids = ids.filter((id) => !ownDomainOnly(nodes?.[id]?.data?.type, nodes?.[id]?.specials));
           }

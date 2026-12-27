@@ -584,8 +584,9 @@ repo over a number here, and fix the line when you catch one stale.
 - **A shop with only a free address on the shared host renders no merchant code**: `custom-code`,
   `code-component` and app blocks are stripped from the page and the draft preview
   (web_builder `render.WithoutMerchantCode`), so `sb_look` shows the gap without saying why. Also
-  off there: site/page code files, Tag Manager, `/_wb/fn/*`. `freeaddress.ts` holds the test
-  (`freeUrl` present AND equal to `publicUrl`); a key cannot read the site, so it stays silent.
+  off there: site/page code files, Tag Manager, `/_wb/fn/*` (`sb_function` says so). The test is
+  `freeAddressOnly` (`vision/preview.ts`): the page's preview link has a path. A key can mint it;
+  it cannot read the site (`api_key_scope`), so never decide this from `GET /api/sites`.
 
 ## The five traps
 

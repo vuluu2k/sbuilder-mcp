@@ -1,13 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { fakePlatform } from './helpers/platform.js';
 
-// Shapes: GET /api/sites/{id} -> {site:{publicUrl, freeUrl?}} (site/rest siteWithRoleView);
-// preview.url = <shop address>/_wb/preview?t=… (storefront.PreviewURL).
+// Shape: preview.url = <shop address>/_wb/preview?t=… (storefront.PreviewURL, the
+// rule PublicURL follows). With no base domain the link is root-relative.
 const PATH_SHOP = 'https://shops.example/ao-dep';
-const SHARED = { site: { id: 's1', publicUrl: PATH_SHOP, freeUrl: PATH_SHOP } };
-const OWN_DOMAIN = { site: { id: 's1', publicUrl: 'https://ao-dep.vn', freeUrl: PATH_SHOP } };
-const PRESENT = { site: { id: 's1', publicUrl: 'https://ao-dep.sbuilder.site' } };
-const KEY_REFUSAL = { __status: 403, error: 'an API key addresses one site\'s resources; it cannot list, create or administer sites', code: 'api_key_scope' };
+const link = (shop: string) => ({ preview: { url: `${shop}/_wb/preview?t=tok` } });
+const PREVIEW = '/api/sites/s1/pages/pg_1/preview';
+const REFUSED = { __status: 404, error: 'no draft', code: 'not_found' };
 
 describe('sb_publish verify joins the page onto the shop address, path included', () => {
   const run = async (shop: string, row: Record<string, unknown>, html: string) => {
@@ -58,63 +57,93 @@ describe('sb_publish verify joins the page onto the shop address, path included'
 });
 
 const CODE = { type: 'custom-code' };
+const FN = { id: 'fn_1', slug: 'hello', language: 'typescript', enabled: true, content: 'x' };
 
-async function session(site: unknown) {
+async function session(preview: unknown, credential: 'session' | 'key' = 'session') {
   const reads: string[] = [];
+  const auth: string[] = [];
   const p = fakePlatform((method, path) => {
-    if (method === 'GET' && path === '/api/sites/s1') {
+    if (method === 'GET' && path === PREVIEW) {
       reads.push(path);
-      return site;
+      return preview;
     }
+    if (path === '/api/sites/s1/functions') return { functions: [FN] };
     return undefined;
   });
-  const s = await p.connect();
-  await s.call('sb_page_open', { site_id: 's1', page_id: 'pg_1' });
+  const s = await p.connect(
+    (f) => (async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).includes('/preview')) auth.push(new Headers(init?.headers).get('authorization') ?? '');
+      return f(input, init);
+    }) as typeof fetch,
+    credential === 'key' ? { apiKey: 'wbk_test', keySite: 's1', siteId: 's1' } : {},
+  );
+  const open = () => s.call('sb_page_open', { site_id: 's1', page_id: 'pg_1' });
   const add = (spec: unknown, dry_run = false) => s.call('sb_add', { parent_id: 'ROOT', spec, dry_run });
-  return { ...s, add, reads };
+  return { ...s, open, add, reads, auth };
 }
 
+const wrap = (c: unknown) => ({ type: 'flex-section', children: [c] });
+
 describe('elements that do not run on a free address', () => {
-  it('sb_add says it once per process, the dry run included', async () => {
-    const { add, close } = await session(SHARED);
-    const wrap = (c: unknown) => ({ type: 'flex-section', children: [c] });
+  it.each(['key', 'session'] as const)('%s only: sb_add says it once, sb_review lists them', async (credential) => {
+    const { open, add, call, close, auth } = await session(link(PATH_SHOP), credential);
+    await open();
     const dry = await add(wrap(CODE), true);
     expect(dry.json.free_address, dry.text).toMatch(/own domain, or use native elements/);
     expect((await add(wrap(CODE))).json.free_address).toBeDefined();
     expect((await add(wrap(CODE))).json.free_address).toBeUndefined();
-    await close();
-  });
-
-  it('sb_review lists them with the fix, and the page is not clean', async () => {
-    const { add, call, close } = await session(SHARED);
-    const added = await add({ type: 'flex-section', children: [CODE, { type: 'flex-block', specials: { appBlockRef: 'i1/b1' } }] });
+    const added = await add(wrap({ type: 'flex-block', specials: { appBlockRef: 'i1/b1' } }));
     expect(added.isError, added.text).toBe(false);
-    await add({ type: 'flex-section' });
     const r = await call('sb_review', {});
     const got = r.json.free_address as { nodes: Array<{ type: string }>; fix: string };
-    expect(got?.nodes.map((n) => n.type).sort(), r.text).toEqual(['custom-code', 'flex-block']);
+    expect([...new Set(got?.nodes.map((n) => n.type))].sort(), r.text).toEqual(['custom-code', 'flex-block']);
     expect(got.fix).toBe('add an own domain, or use native elements');
     expect(r.json.verdict).toBeUndefined();
+    expect(new Set(auth)).toEqual(new Set([credential === 'key' ? 'Bearer wbk_test' : 'Bearer jwt']));
     await close();
   });
 
   it.each([
-    ['a sub-domain shop (no freeUrl)', PRESENT],
-    ['a shop with its own domain', OWN_DOMAIN],
-    ['a key that cannot read the site', KEY_REFUSAL],
-  ])('silent for %s', async (_name, site) => {
-    const { add, call, close } = await session(site);
-    const a = await add({ type: 'flex-section', children: [CODE] });
+    ['a sub-domain shop', link('https://ao-dep.sbuilder.site')],
+    ['a shop with its own domain', link('https://ao-dep.vn')],
+    ['a stack with no base domain (relative link)', link('')],
+    ['a refused mint', REFUSED],
+  ])('silent for %s', async (_name, preview) => {
+    const { open, add, call, close } = await session(preview);
+    await open();
+    const a = await add(wrap(CODE));
     expect(a.isError, a.text).toBe(false);
     expect(a.json.free_address).toBeUndefined();
     expect((await call('sb_review', {})).json.free_address).toBeUndefined();
+    expect((await call('sb_function', { action: 'list', site_id: 's1' })).json.free_address).toBeUndefined();
     await close();
   });
 
-  it('adding native elements never reads the site', async () => {
-    const { add, close, reads } = await session(SHARED);
+  it('native elements mint no link', async () => {
+    const { open, add, call, close, reads } = await session(link(PATH_SHOP));
+    await open();
     await add({ type: 'flex-section' });
+    await call('sb_review', {});
     expect(reads).toEqual([]);
+    await close();
+  });
+
+  it('a form document is silent', async () => {
+    const { call, close, reads } = await session(link(PATH_SHOP));
+    await call('sb_page_open', { site_id: 's1', form_id: 'f1' });
+    expect((await call('sb_review', {})).json.free_address).toBeUndefined();
+    expect((await call('sb_function', { action: 'list', site_id: 's1' })).json.free_address).toBeUndefined();
+    expect(reads).toEqual([]);
+    await close();
+  });
+
+  it('sb_function says once that functions need an own domain; silent with no page open', async () => {
+    const { open, call, close } = await session(link(PATH_SHOP), 'key');
+    const list = () => call('sb_function', { action: 'list', site_id: 's1' });
+    expect((await list()).json.free_address).toBeUndefined();
+    await open();
+    expect((await list()).json.free_address).toMatch(/own domain/);
+    expect((await list()).json.free_address).toBeUndefined();
     await close();
   });
 });

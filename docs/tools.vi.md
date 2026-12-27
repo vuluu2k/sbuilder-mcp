@@ -2272,8 +2272,9 @@ gửi một `sb_page_open` gọi song song tới SAU review, và review khi đó
 
 **Địa chỉ miễn phí.** Shop chỉ nằm trên host dùng chung thì không render `custom-code`,
 `code-component` hay app block. `sb_review` liệt kê chúng ở `free_address` kèm cách sửa (thêm tên
-miền riêng, hoặc dùng element gốc), còn `sb_add` nói một lần mỗi tiến trình. Cả hai im lặng nếu nền
-tảng không gửi `freeUrl` trùng `publicUrl`, và khi cài chỉ có API key (key không đọc được site).
+miền riêng, hoặc dùng element gốc); `sb_add` nói một lần mỗi tiến trình, `sb_function` cũng vậy, vì
+`/_wb/fn/*` chỉ trả lời trên tên miền riêng. Các tool biết điều này nhờ link preview của trang đang
+mở có đường dẫn, và im lặng khi không mở trang nào hoặc không tạo được link.
 
 **Nền tảng cũng review.** Bên cạnh các kiểm tra của chính nó, `sb_review` gửi tài liệu đang mở tới
 `POST /api/sites/{siteId}/ai/review` (platform v1.0.522; chỉ báo, không ghi gì) và gộp những gì

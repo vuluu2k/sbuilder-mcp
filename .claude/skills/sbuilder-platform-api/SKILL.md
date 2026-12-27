@@ -378,10 +378,10 @@ repo over a number here, and fix the line when you catch one stale.
   built-in gateways are momo, payos and the like. The xlsx import created the template's 3
   sample products.
 - **A shop's address can carry a path** (`https://shops.example/<slug>`, the shared host). The
-  preview link is `<address>/_wb/preview?t=…`, so the address is what stands before that route
-  (`shopAddress` in `domains/site/freeaddress.ts`), never `URL.origin`. `GET /api/sites[/{id}]`
-  gives `publicUrl` (in force) and `freeUrl` (shared-host shops only).
-
+  preview link is `<address>/_wb/preview?t=…`, written by the same rule as the public address
+  (`absoluteOrigin`: own primary domain, else shared path, else sub-domain; root-relative with no
+  base domain). So the address is what stands before that route (`shopAddress`), never
+  `URL.origin`, and a path there means "shared host, no own domain".
 ## Phases — how reach and capability grew
 
 All three phases are shipped, and their plans live in `docs/superpowers/plans/`:

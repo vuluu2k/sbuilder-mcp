@@ -1,5 +1,4 @@
 import { request } from '../../transport/http.js';
-import { onFreeAddressOnly } from './freeaddress.js';
 import { siteToken } from '../../tools/credentialpick.js';
 import type { ToolContext } from '../../tools/context.js';
 import { hrefsIn, unreachablePages, type ReadinessInput, type ReadinessPage } from './readiness.js';
@@ -83,7 +82,7 @@ export async function gatherReadiness(
     // only while a flag is on — see maintenanceGap. Read here rather than
     // guessed, because the alternative is telling every site on earth to build
     // a page for an outage it is not having.
-    get<{ site?: { maintenanceMode?: boolean; publicUrl?: string; freeUrl?: string } }>(`/api/sites/${site}`),
+    get<{ site?: { maintenanceMode?: boolean } }>(`/api/sites/${site}`),
     // THE OVERLAYS, for the one a cart control opens: no `cart` overlay means
     // every `open_cart` on the site opens nothing.
     // The list ships each overlay's FULL document (overlays/rest/rest.go), so the
@@ -211,7 +210,6 @@ export async function gatherReadiness(
       typeof siteRecord?.site?.maintenanceMode === 'boolean'
         ? siteRecord.site.maintenanceMode
         : null,
-    freeAddressOnly: onFreeAddressOnly(siteRecord?.site),
   };
 
   // THE SECOND PASS, PAID ONLY WHEN THE FIRST FOUND A CANDIDATE. A page linked

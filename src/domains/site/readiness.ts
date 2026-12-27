@@ -134,8 +134,6 @@ export interface ReadinessInput {
    * read. The one input here that describes a state rather than a shape.
    */
   maintenanceMode?: boolean | null;
-  /** The shop answers on a shared-host path only; sb_review names what that drops. */
-  freeAddressOnly?: boolean;
   /** `settings.locale` — what `<html lang>` is served from; null when unread or unset. */
   siteLocale?: string | null;
   /** How many product categories the store has; null when the list was unread. */
