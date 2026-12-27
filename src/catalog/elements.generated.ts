@@ -38168,7 +38168,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     ],
     "contentTips": [
       "Add a carousel-slide per slide; put an image plus a heading/button inside each",
-      "Toggle config.showArrows / config.showDots for the navigation affordances",
+      "Toggle config.showArrows / config.showDots for the navigation affordances; both can differ per breakpoint (arrows off on mobile when they would cover a slide title)",
       "Enable config.autoplay (with config.autoplayMs) for a self-advancing banner",
       "Set config.transition to \"fade\" for a cross-fade instead of a horizontal slide",
       "Set config.navPosition to \"bottom-right\" to group the arrows in the bottom-right corner with the pagination bars beside them (a fashion-store hero); \"sides\" (default) centres them on each edge",

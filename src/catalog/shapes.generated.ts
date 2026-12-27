@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 374,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4424
+  "structsRead": 4425
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
