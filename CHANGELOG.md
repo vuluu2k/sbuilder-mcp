@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.143.0] - 2026-12-27
+
+### Added
+- `sb_api_find` and `sb_api_call` now cover the AI page review route, which checks a page document for defects a visitor would see.
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.556, and it now carries 1062 operations.
+- The request shapes for site updates and AI messages now include `slugFromName`, `copyRights` and `chained`.
+- The product page that `sb_page_create` seeds and the quick view that `sb_store` creates now cap their main product block at `maxWidth` 100%.
+- The tools documentation now explains that a `name` sent to the media from-url route also names the stored file in its public address.
+
 ## [0.142.0] - 2026-12-23
 
 ### Added

@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.143.0] - 2026-12-27
+
+### Added
+- `sb_api_find` và `sb_api_call` nay bao phủ route review trang bằng AI, dùng để kiểm tra tài liệu trang nhằm tìm các lỗi mà khách truy cập sẽ thấy.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.556 và nay có 1062 operation.
+- Request shape cho việc cập nhật site và gửi tin nhắn AI nay có thêm `slugFromName`, `copyRights` và `chained`.
+- Trang sản phẩm do `sb_page_create` khởi tạo và quick view do `sb_store` tạo ra nay giới hạn khối sản phẩm chính ở `maxWidth` 100%.
+- Tài liệu về các tool nay giải thích rằng `name` gửi tới route from-url của media cũng là tên của tệp được lưu trong địa chỉ công khai.
+
 ## [0.142.0] - 2026-12-23
 
 ### Added
