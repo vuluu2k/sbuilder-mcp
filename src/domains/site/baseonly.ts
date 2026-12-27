@@ -54,9 +54,15 @@ export function isBaseOnlyConfig(type: string, key: string): boolean {
  * (render/css.go hiddenAt, editor trait/display.ts isHiddenAt), so
  * `responsive.desktop.config.hidden` — where a default sb_set landed — is read by
  * nothing. Not reported as base-only: it is not, at any other breakpoint.
+ *
+ * A carousel's `showArrows` / `showDots` are the same: desktop is base and the
+ * renderer skips the desktop slot (render/nodes/carousel/html.go navShown), while a
+ * narrower slot counts.
  */
+const DESKTOP_IS_BASE = new Set(['carousel:showArrows', 'carousel:showDots']);
 const atBase = (type: string, key: string, bp?: string): boolean =>
-  isBaseOnlyConfig(type, key) || (key === 'hidden' && bp === 'desktop');
+  isBaseOnlyConfig(type, key) ||
+  (bp === 'desktop' && (key === 'hidden' || DESKTOP_IS_BASE.has(`${type}:${key}`)));
 
 /**
  * Split a config write into the keys that must land at base and the rest.

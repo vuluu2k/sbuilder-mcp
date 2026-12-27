@@ -140,3 +140,34 @@ describe('config keys the publish path reads from base only', () => {
     expect(patches.filter((p) => p.path.includes('responsive'))).toEqual([]);
   });
 });
+
+/** Desktop is base for a carousel's two switches, and the renderer skips the desktop slot (navShown). */
+describe('a carousel switch written for the desktop lands at base', () => {
+  for (const key of ['showArrows', 'showDots']) {
+    it(`${key}: desktop -> base, mobile -> its own slot`, () => {
+      expect(splitBaseOnly('carousel', { [key]: false }, 'desktop').base, 'desktop').toEqual({ [key]: false });
+      expect(splitBaseOnly('carousel', { [key]: false }, 'mobile').responsive, 'mobile').toEqual({ [key]: false });
+      expect(splitBaseOnlyKeys('carousel', [key], 'desktop').base, 'unset').toEqual([key]);
+      // Its colours do read the desktop slot.
+      expect(splitBaseOnly('carousel', { arrowColor: '#fff' }, 'desktop').responsive, 'colour').toEqual({ arrowColor: '#fff' });
+    });
+  }
+
+  it('sb_set without a breakpoint', () => {
+    const { d, ids } = carousel();
+    const paths = setKeys(d, ids[0], { showArrows: false }, { namespace: 'config' }).map((p) => p.path.join('.'));
+    expect(paths).toContain(`nodes.${ids[0]}.config.showArrows`);
+    expect(paths).not.toContain(`nodes.${ids[0]}.responsive.desktop.config.showArrows`);
+  });
+});
+
+function carousel() {
+  const d = PageDoc.from({
+    schema_version: 2,
+    root_node_id: 'rt',
+    nodes: { rt: { id: 'rt', data: { type: 'root', parent: null, nodes: [] }, style: {}, config: {}, specials: {}, responsive: {} } },
+  });
+  const { patches, ids: top } = addSubtree(d, 'rt', { type: 'flex-section', children: [{ type: 'carousel' }] });
+  d.apply(patches);
+  return { d, ids: d.node(top[0]).data.nodes ?? [] };
+}
