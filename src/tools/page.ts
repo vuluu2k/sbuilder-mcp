@@ -3608,10 +3608,12 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           const shop = shopAddress(preview);
           // A path means the shared host, which never renders these: a band the
           // visitor is not sent is not a band that failed to publish.
-          const muted = onSharedHost(preview);
-          if (muted) {
+          let leftOut = 0;
+          if (onSharedHost(preview)) {
             const nodes = (row as { document?: { nodes?: Record<string, { data?: { type?: string }; specials?: Record<string, unknown> }> } } | undefined)?.document?.nodes;
+            const all = ids.length;
             ids = ids.filter((id) => !ownDomainOnly(nodes?.[id]?.data?.type, nodes?.[id]?.specials));
+            leftOut = all - ids.length;
           }
           const slug = typeof row?.slug === 'string' ? row.slug : '';
           // AN ENTITY TEMPLATE HAS NO ADDRESS OF ITS OWN (TTG gap #68): its slug
@@ -3630,8 +3632,10 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           } else {
             const path = route ? route.replace('{slug}', encodeURIComponent(entitySlug!)) : row?.isHomepage || slug === '' ? '/' : `/${slug}`;
             live = await proveLive(shop + path, ids, ctx.fetchImpl ?? fetch);
-            if (live.serving && muted && !ids.length) {
-              live.note = 'The page answers, but nothing on this page can be checked there: every band is one a free address never renders.';
+            if (leftOut) {
+              const said = `${leftOut} band${leftOut > 1 ? 's' : ''} left out of the check: a free address never renders ${leftOut > 1 ? 'them' : 'it'}.` +
+                (ids.length ? '' : ' Nothing on this page can be checked there.');
+              live.note = live.note ? `${said} ${live.note}` : said;
             }
           }
         } catch (e) {

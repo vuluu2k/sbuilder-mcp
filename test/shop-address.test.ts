@@ -42,7 +42,7 @@ describe('sb_publish verify joins the page onto the shop address, path included'
     const document = { root_node_id: 'ROOT', nodes: { ROOT: { data: { type: 'root', nodes: ['code'] } }, code: { data: { type: 'custom-code', nodes: [] } } } };
     const r = await run(PATH_SHOP, { slug: 'x', document }, '');
     expect(r.live).toMatchObject({ checked: 0 });
-    expect((r.live as { note?: string }).note).toMatch(/nothing on this page can be checked/i);
+    expect((r.live as { note?: string }).note).toMatch(/1 band left out.*nothing on this page can be checked/i);
   });
 
   it('a band the shared host never renders is not reported missing', async () => {
@@ -58,6 +58,7 @@ describe('sb_publish verify joins the page onto the shop address, path included'
     };
     const shared = await run(PATH_SHOP, { slug: 'x', document }, '<div id="a"></div>');
     expect(shared.live).toMatchObject({ serving: true, checked: 1 });
+    expect((shared.live as { note?: string }).note).toMatch(/2 bands left out/);
     const own = await run('https://ao-dep.vn', { slug: 'x', document }, '<div id="a"></div>');
     expect(own.live).toMatchObject({ serving: false, checked: 3 });
   });
@@ -124,6 +125,18 @@ describe('elements that do not run on a free address', () => {
     expect((await call('sb_review', {})).json.free_address).toBeUndefined();
     expect((await call('sb_function', { action: 'list', site_id: 's1' })).json.free_address).toBeUndefined();
     await close();
+  });
+
+  it('the answer is remembered per site, yes or no; a refused mint is not', async () => {
+    for (const [preview, mints] of [[link('https://ao-dep.vn'), 1], [REFUSED, 3]] as const) {
+      const { open, add, call, close, reads } = await session(preview);
+      await open();
+      await call('sb_function', { action: 'list', site_id: 's1' });
+      await call('sb_function', { action: 'list', site_id: 's1' });
+      await add(wrap(CODE));
+      expect(reads.length).toBe(mints);
+      await close();
+    }
   });
 
   it('native elements mint no link', async () => {

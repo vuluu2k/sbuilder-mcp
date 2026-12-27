@@ -38,10 +38,17 @@ export async function previewUrl(
   return new URL(link, ctx.base).toString();
 }
 
-/** Whether this shop lives on the shared host only. A link that cannot be minted answers no: never guess. */
+// The yes/no only, never the link or its token. A domain added mid-process is seen on restart.
+const known = new WeakMap<ToolContext, Map<string, boolean>>();
+
+/** Whether this shop lives on the shared host only. A link that cannot be minted answers no, unremembered. */
 export async function freeAddressOnly(ctx: ToolContext, siteId: string, pageId: string): Promise<boolean> {
+  const sites = known.get(ctx) ?? new Map<string, boolean>();
+  known.set(ctx, sites);
   try {
-    return onSharedHost(await previewUrl(ctx, siteId, pageId));
+    const answer = sites.get(siteId) ?? onSharedHost(await previewUrl(ctx, siteId, pageId));
+    sites.set(siteId, answer);
+    return answer;
   } catch {
     return false;
   }
