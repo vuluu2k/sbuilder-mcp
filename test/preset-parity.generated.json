@@ -1166,7 +1166,8 @@
        "padding": "0px",
        "backgroundColor": "#ffffff",
        "width": "400px",
-       "height": "fit-content"
+       "height": "fit-content",
+       "maxWidth": "100%"
       },
       "config": {
        "contentWidth": "fill_container",
@@ -1913,7 +1914,8 @@
        "padding": "0px",
        "backgroundColor": "#ffffff",
        "width": "400px",
-       "height": "fit-content"
+       "height": "fit-content",
+       "maxWidth": "100%"
       },
       "config": {
        "contentWidth": "fill_container",
@@ -2658,7 +2660,8 @@
        "padding": "0px",
        "backgroundColor": "#ffffff",
        "width": "400px",
-       "height": "fit-content"
+       "height": "fit-content",
+       "maxWidth": "100%"
       },
       "config": {
        "contentWidth": "fill_container",

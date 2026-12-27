@@ -1765,7 +1765,8 @@ export const STORE_PAGE_SEEDS: Record<string, { schema_version: number; root_nod
           "padding": "0px",
           "backgroundColor": "#ffffff",
           "width": "100%",
-          "height": "fit-content"
+          "height": "fit-content",
+          "maxWidth": "100%"
         },
         "config": {
           "contentWidth": "fill_container",

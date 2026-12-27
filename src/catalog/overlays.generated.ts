@@ -2110,7 +2110,8 @@ export const OVERLAY_SEEDS: Record<'cart' | 'popup' | 'quickview', OverlayDocume
           "gap": "16px",
           "padding": "0px",
           "backgroundColor": "#ffffff",
-          "height": "fit-content"
+          "height": "fit-content",
+          "maxWidth": "100%"
         },
         "config": {
           "contentWidth": "fill_container",

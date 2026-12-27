@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 489,
-  "shaped": 388,
-  "fromHandlers": 373,
+  "writeOperations": 490,
+  "shaped": 389,
+  "fromHandlers": 374,
   "fromSwaggerOnly": 15,
   "withReadOnly": 29,
-  "structsRead": 4331
+  "structsRead": 4424
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4096,6 +4096,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
     "source": "go",
     "goType": "(inline)"
   },
+  "post:/api/sites/{siteId}/ai/review": {
+    "fields": [
+      {
+        "name": "document",
+        "type": "object"
+      }
+    ],
+    "source": "go",
+    "goType": "(inline)"
+  },
   "post:/api/sites/{siteId}/ai/messages": {
     "fields": [
       {
@@ -4145,7 +4155,12 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "auto",
         "type": "boolean",
-        "note": "Auto says the author turned the autonomous mode on for this turn."
+        "note": "Auto says this turn belongs to a site-build chain."
+      },
+      {
+        "name": "chained",
+        "type": "boolean",
+        "note": "Chained says no person typed the question (editoragent."
       },
       {
         "name": "manage",
@@ -4179,6 +4194,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "readShopper",
         "type": "boolean",
         "note": "ReadShopper: the chain has read shopper-written data (editoragent."
+      },
+      {
+        "name": "copyRights",
+        "type": "boolean",
+        "note": "CopyRights: the author ticked \"I have the right to use this page's content\" (editoragent."
       },
       {
         "name": "siteBuild",
@@ -12846,6 +12866,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "type": "string"
       },
       {
+        "name": "slugFromName",
+        "type": "boolean",
+        "note": "SlugFromName: a Builder AI build naming the site after its brand — the address follows the name when RenameFromBrand finds it safe."
+      },
+      {
         "name": "subdomainRedirect",
         "type": "boolean | null",
         "note": "Pointer, not bool: `false` is a MEANINGFUL value here (\"serve the built-in address directly\"), and a plain bool cannot be told apart from \"field omitted\" — a rename would silently switch redirecting off on every site."
@@ -12873,6 +12898,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "slug",
         "type": "string"
+      },
+      {
+        "name": "slugFromName",
+        "type": "boolean",
+        "note": "SlugFromName: a Builder AI build naming the site after its brand — the address follows the name when RenameFromBrand finds it safe."
       },
       {
         "name": "subdomainRedirect",

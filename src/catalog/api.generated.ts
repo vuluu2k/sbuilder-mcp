@@ -3,10 +3,10 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1061,
+  "operations": 1062,
   "definitions": 490,
-  "bodyCarrying": 493,
-  "bodyUndescribed": 114,
+  "bodyCarrying": 494,
+  "bodyUndescribed": 115,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
 
@@ -5476,7 +5476,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PATCH/PUT: {name?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
+        "description": "PATCH/PUT: {name?, slugFromName?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
       }
     ],
     "bodyDescribed": false,
@@ -5504,7 +5504,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PATCH/PUT: {name?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
+        "description": "PATCH/PUT: {name?, slugFromName?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
       }
     ],
     "bodyDescribed": false,
@@ -5532,7 +5532,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PATCH/PUT: {name?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
+        "description": "PATCH/PUT: {name?, slugFromName?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
       }
     ],
     "bodyDescribed": false,
@@ -5560,7 +5560,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "in": "body",
         "required": false,
         "type": "object",
-        "description": "PATCH/PUT: {name?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
+        "description": "PATCH/PUT: {name?, slugFromName?, slug?, subdomainRedirect?, subdomainRedirectCode?, maintenanceMode?}"
       }
     ],
     "bodyDescribed": false,
@@ -5763,7 +5763,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "in": "body",
         "required": true,
         "type": "object",
-        "description": "question (required), runId (32 lowercase hex, client-chosen: with Accept text/event-stream the turn runs DETACHED from this request — events carry id seq lines and are replayable from GET …/ai/runs/{runId}/events), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent), siteBuild (this request is a step of a live site build: it may run below zero down to one build's estimate) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
+        "description": "question (required), runId (32 lowercase hex, client-chosen: with Accept text/event-stream the turn runs DETACHED from this request — events carry id seq lines and are replayable from GET …/ai/runs/{runId}/events), history (prior turns: role user|assistant, text), context (the selected element the agent may propose edits to), manage (true when asked from the dashboard or a manage screen), reach (offer find_api/call_api on a stream), screen (the route name the asker is on), private (store the thread for the asker only, never listed to others), readData (the thread has read shop data: no read_url; continuing a thread already private to the asker counts as this whatever is sent), siteBuild (this request is a step of a live site build: it may run below zero down to one build's estimate), copyRights (the author ticked that they have the right to use the linked page's content: a site or page built from that link copies its text and pictures, never its logo or brand) and wallet (org:<id> to spend an organisation's credits; absent spends the asker's own)"
       }
     ],
     "bodyDescribed": false,
@@ -5792,6 +5792,34 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "required": true,
         "type": "object",
         "description": "provider (required), apiKey and baseUrl (optional — the stored key is used when apiKey is omitted)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/ai/review",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/ai/review",
+    "tags": [
+      "sites"
+    ],
+    "summary": "Review a page document for the defects a visitor would see",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "review",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "document: a stored page document {root_node_id, nodes}"
       }
     ],
     "bodyDescribed": false,
@@ -10205,7 +10233,10 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "bodyDescribed": true,
     "bodyRef": "internal_deliveryapps_rest.connectionInput",
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_1: ApiOperation[] = [
   {
     "id": "put:/api/sites/{siteId}/delivery-apps/{app}/connections/{connectionId}",
     "method": "PUT",
@@ -10247,10 +10278,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "bodyDescribed": true,
     "bodyRef": "internal_deliveryapps_rest.connectionInput",
     "credential": "siteScoped"
-  }
-];
-
-const API_OPERATIONS_1: ApiOperation[] = [
+  },
   {
     "id": "delete:/api/sites/{siteId}/delivery-apps/{app}/connections/{connectionId}",
     "method": "DELETE",
@@ -24023,7 +24051,10 @@ const API_OPERATIONS_1: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_2: ApiOperation[] = [
   {
     "id": "get:/api/sites/{siteId}/publish/preview",
     "method": "GET",
@@ -24051,10 +24082,7 @@ const API_OPERATIONS_1: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  }
-];
-
-const API_OPERATIONS_2: ApiOperation[] = [
+  },
   {
     "id": "get:/api/sites/{siteId}/published",
     "method": "GET",
