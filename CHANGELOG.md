@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.146.0] - 2026-12-28
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.562.
+- New `free-ship-bar`, `voucher-list`, `my-vouchers`, `my-tickets` and `countdown` elements now start with a `fontSize` of 14px instead of 13px.
+- The heading inside a new `popover` element now starts with a `fontSize` of 16px instead of 15px.
+
+### Fixed
+- `sb_set` with `pin_wider` now pins an empty base value instead of a `maxWidth` of `none` on `address-book`, `order-history` and `points-card` elements, so their own `maxWidth` styling stays in effect.
+
 ## [0.145.0] - 2026-12-28
 
 ### Added

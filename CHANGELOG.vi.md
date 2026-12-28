@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.146.0] - 2026-12-28
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.562.
+- Các phần tử `free-ship-bar`, `voucher-list`, `my-vouchers`, `my-tickets` và `countdown` mới nay có `fontSize` mặc định là 14px thay vì 13px.
+- Tiêu đề bên trong phần tử `popover` mới nay có `fontSize` mặc định là 16px thay vì 15px.
+
+### Fixed
+- `sb_set` với `pin_wider` nay ghim một giá trị rỗng ở base thay vì `maxWidth` là `none` trên các phần tử `address-book`, `order-history` và `points-card`, nhờ đó style `maxWidth` riêng của chúng vẫn có hiệu lực.
+
 ## [0.145.0] - 2026-12-28
 
 ### Added
