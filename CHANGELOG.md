@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.147.0] - 2026-12-28
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.563.
+- New `voucher-list` and `my-vouchers` elements now start with `config.columns` set to 1 on mobile.
+
 ## [0.146.0] - 2026-12-28
 
 ### Changed
