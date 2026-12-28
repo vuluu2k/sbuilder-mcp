@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.148.0] - 2026-12-28
+
+### Added
+- `sb_add` and `sb_set` can now use `config.offset` (0 to 24, one value for all breakpoints) on a `list-dataset` element to skip its first items, except on a paged grid.
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.565.
+
+### Fixed
+- `sb_add` and `sb_set` now warn when rich text such as `specials.textHtml` ends in an unclosed tag, which makes the platform drop the whole formatted value.
+
 ## [0.147.0] - 2026-12-28
 
 ### Changed

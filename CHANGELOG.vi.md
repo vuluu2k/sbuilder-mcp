@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.148.0] - 2026-12-28
+
+### Added
+- `sb_add` và `sb_set` nay dùng được `config.offset` (từ 0 đến 24, một giá trị chung cho mọi breakpoint) trên phần tử `list-dataset` để bỏ qua các mục đầu tiên, trừ trường hợp lưới có phân trang.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.565.
+
+### Fixed
+- `sb_add` và `sb_set` nay cảnh báo khi rich text như `specials.textHtml` kết thúc bằng một thẻ chưa đóng, lỗi khiến nền tảng bỏ toàn bộ giá trị có định dạng.
+
 ## [0.147.0] - 2026-12-28
 
 ### Changed
