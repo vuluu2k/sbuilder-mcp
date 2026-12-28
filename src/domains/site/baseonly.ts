@@ -56,10 +56,31 @@ export function isBaseOnlyConfig(type: string, key: string): boolean {
  * nothing. Not reported as base-only: it is not, at any other breakpoint.
  *
  * A carousel's `showArrows` / `showDots` are the same: desktop is base and the
- * renderer skips the desktop slot (render/nodes/carousel/html.go navShown), while a
- * narrower slot counts.
+ * renderer skips the desktop slot (render/nodes/shown.go ShownAt), while a narrower
+ * slot counts. A slide list's `showArrows` goes by the same rule.
  */
-const DESKTOP_IS_BASE = new Set(['carousel:showArrows', 'carousel:showDots']);
+const DESKTOP_IS_BASE = new Set([
+  'carousel:showArrows',
+  'carousel:showDots',
+  'list-dataset:showArrows',
+]);
+
+/**
+ * A list's `swipeRow` written for a narrow width alone would swipe on the desktop too:
+ * the config merge fills an absent base from the narrower slot. New lists are seeded
+ * `false`; one stored before the seed gets it here, as the editor's own switch does.
+ */
+export function swipeRowPin(
+  type: string,
+  keys: Record<string, unknown>,
+  bp: string,
+  base: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  return type === 'list-dataset' && bp !== 'desktop' && 'swipeRow' in keys && base?.swipeRow === undefined
+    ? { swipeRow: false }
+    : {};
+}
+
 const atBase = (type: string, key: string, bp?: string): boolean =>
   isBaseOnlyConfig(type, key) ||
   (bp === 'desktop' && (key === 'hidden' || DESKTOP_IS_BASE.has(`${type}:${key}`)));

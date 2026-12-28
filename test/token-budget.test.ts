@@ -324,7 +324,11 @@ describe('token budget — a diet without a scale comes back', () => {
     //     tag is never a list source — the one rule that stops a whole-catalogue
     //     list under a tag's name; +22 is `page_tag` in two vocabularies. Nothing
     //     here is dilution, so the headroom is restored instead.
-    expect(chars(traits)).toBeLessThan(17_000);
+    //   - the fourth, at 17,045: two new per-breakpoint keys of the list, config.swipeRow (a
+    //     grid as one swiped row) and config.showArrows. About 600 characters of ai.ts hints an
+    //     agent has no other way to learn. One clause is waste since sb_set pins the base
+    //     itself ("on an older list without it…"); it goes when web_builder's ai.ts next moves.
+    expect(chars(traits)).toBeLessThan(17_500);
     // The SECOND read says the hints, the animation vocabulary and the two notes
     // once (TTG gap #52): ~15.8 KB first, measured 7,960 after.
     const again = await client.callTool({ name: 'sb_traits_for', arguments: { type: 'list-dataset' } });

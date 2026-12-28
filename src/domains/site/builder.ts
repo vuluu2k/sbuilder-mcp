@@ -30,7 +30,7 @@ import {
   refuseReveal,
   requireHoverHost,
 } from './hover.js';
-import { splitBaseOnly, splitBaseOnlyKeys } from './baseonly.js';
+import { splitBaseOnly, splitBaseOnlyKeys, swipeRowPin } from './baseonly.js';
 import { genId } from './ids.js';
 import { soft, type GuardOpts } from './guard.js';
 import type { PageDoc } from './document.js';
@@ -735,6 +735,7 @@ export function setKeys(
   const type = doc.node(id).data.type;
   const split =
     namespace === 'config' ? splitBaseOnly(type, keys, bp) : { base: {}, responsive: keys };
+  if (namespace === 'config') Object.assign(split.base, swipeRowPin(type, keys, bp, doc.node(id).config));
   const unsetSplit =
     namespace === 'config'
       ? splitBaseOnlyKeys(type, opts.unset ?? [], bp)

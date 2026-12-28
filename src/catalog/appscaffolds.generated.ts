@@ -384,6 +384,7 @@ export const APP_SCAFFOLDS: Record<
               "articleSourceType": "category",
               "loadingMode": "none",
               "layout": "grid",
+              "swipeRow": false,
               "quantity": 4,
               "recordCollectionId": "",
               "recordSortField": "",

@@ -161,6 +161,38 @@ describe('a carousel switch written for the desktop lands at base', () => {
   });
 });
 
+describe('a list switch per width', () => {
+  const list = (config: Record<string, unknown>) => {
+    const node = (id: string, type: string, parent: string | null, nodes: string[], cfg = {}) => ({
+      id, data: { type, parent, nodes }, style: {}, config: cfg, specials: {}, responsive: {},
+    });
+    return PageDoc.from({
+      schema_version: 2,
+      root_node_id: 'rt',
+      nodes: { rt: node('rt', 'root', null, ['L']), L: node('L', 'list-dataset', 'rt', [], config) },
+    } as never);
+  };
+  const set = (config: Record<string, unknown>, keys: Record<string, unknown>, breakpoint?: string) =>
+    Object.fromEntries(
+      setKeys(list(config), 'L', keys, { namespace: 'config', breakpoint } as never).map((p) => [
+        p.path.slice(2).join('.'),
+        p.value,
+      ]),
+    );
+
+  it('showArrows: desktop lands at base, a phone in its own slot', () => {
+    expect(set({}, { showArrows: false })).toEqual({ 'config.showArrows': false });
+    expect(set({}, { showArrows: false }, 'mobile')).toEqual({ 'responsive.mobile.config.showArrows': false });
+  });
+
+  it('swipeRow on a phone pins the base of a list from before the seed, and only of that one', () => {
+    const phone = 'responsive.mobile.config.swipeRow';
+    expect(set({}, { swipeRow: true }, 'mobile'), 'no base value').toEqual({ [phone]: true, 'config.swipeRow': false });
+    expect(set({ swipeRow: true }, { swipeRow: false }, 'mobile'), 'a base value stays').toEqual({ [phone]: false });
+    expect(set({}, { itemsPerRow: 2 }, 'mobile'), 'another key').toEqual({ 'responsive.mobile.config.itemsPerRow': 2 });
+  });
+});
+
 function carousel() {
   const d = PageDoc.from({
     schema_version: 2,
