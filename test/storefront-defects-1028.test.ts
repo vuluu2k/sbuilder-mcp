@@ -55,7 +55,7 @@ describe('textHtml holding markup the rich-text schema cannot produce', () => {
   });
 
   // Probes the shared fixture does not reach, each verdict produced by RUNNING
-  // sanitize.IsInlineRepresentable (web_builder ffe952be6, x/net v0.56.0) — not
+  // sanitize.IsInlineRepresentable (all re-run on web_builder v1.0.565, x/net v0.64.0) — not
   // reasoned from its source. The tokenizer unescapes EVERY entity in an
   // attribute value (numeric with or without `;`; a named one without `;` only
   // if the table holds that spelling and no `=` follows) before safeURL reads
@@ -96,15 +96,19 @@ describe('textHtml holding markup the rich-text schema cannot produce', () => {
     ['<b>x</ b>', false],
     ['<b>x</1>', false],
     ['<b>x</>', false],
-    ['<b>x</', true],
-    ['x</b', true],
+    ['<b>x</', false],
+    ['x</b', false],
+    ['x <strong', false],
+    ['Sale <strong title="a>b', false],
+    ['<a href="x">y</a', false],
+    ['x <b>y</b> <', true],
     ['<a title="<!x">t</a>', true],
     ["<a title='<?x'>t</a>", true],
     ['<a title=<!x>t</a>', true],
     ['a <!-- c --> b', false],
     ['<b>x</b class="y">', true],
     ['<a>x</a href="javascript:x">', true],
-    ['<a href="javascript:x"', true],
+    ['<a href="javascript:x"', false],
     ['<a/href="javascript:x">x</a>', false],
     ['x < y', true],
     ['<a href="JaVaScRiPt:x">x</a>', false],

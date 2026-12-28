@@ -125,6 +125,41 @@
       "name": "a del the schema parses but never emits",
       "html": "<del>x</del>",
       "ok": false
+    },
+    {
+      "name": "an unclosed last tag, in the allowlist",
+      "html": "Sale <strong ",
+      "ok": false
+    },
+    {
+      "name": "an unclosed last tag, outside it",
+      "html": "Sale <img src=x onerror=alert(1) ",
+      "ok": false
+    },
+    {
+      "name": "an unclosed last attribute",
+      "html": "Sale <a href='",
+      "ok": false
+    },
+    {
+      "name": "an unclosed end tag",
+      "html": "a <strong>b</strong",
+      "ok": false
+    },
+    {
+      "name": "an end tag with no name yet",
+      "html": "Sale </",
+      "ok": false
+    },
+    {
+      "name": "a bare < at the end is text",
+      "html": "5 <",
+      "ok": true
+    },
+    {
+      "name": "a bare < in text",
+      "html": "5 < 6",
+      "ok": true
     }
   ]
 }

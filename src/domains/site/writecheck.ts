@@ -201,7 +201,7 @@ const MARKUP = /<\/?(?:b|strong|i|em|u|s|span|br|a|p|div|small|mark|sup|sub|h[1-
  * What in a gated rich special `sanitize.IsInlineRepresentable` refuses: a tag
  * outside the editor schema's inline vocabulary, or an attribute outside the
  * global/per-tag allowlists, an href whose scheme can run script, or a
- * comment/doctype. Any one and `GateInlineRichSpecials` deletes the WHOLE value.
+ * comment/doctype, or a last tag left open. Any one and `GateInlineRichSpecials` deletes the WHOLE value.
  * Held to the platform's shared fixture by test/storefront-defects-1028.
  */
 function richOffenders(v: string): string[] {
@@ -212,7 +212,11 @@ function richOffenders(v: string): string[] {
   const TAG = /<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g;
   // Go reads `<!`, `<?` and `</` + a non-letter as a comment — but only in
   // TEXT, so tags (and the quoted values inside them) are blanked first.
-  if (/<[!?]|<\/[^a-zA-Z]/.test(v.replace(TAG, ' '))) out.add('<!-- -->');
+  const text = v.replace(TAG, ' ');
+  if (/<[!?]|<\/[^a-zA-Z]/.test(text)) out.add('<!-- -->');
+  // A tag still open at the end: the page's next bytes would finish it.
+  const open = /<\/?[a-zA-Z][\w-]*|<\/$/.exec(text);
+  if (open) out.add(`${open[0]} (never closed with ">")`);
   for (const m of v.matchAll(TAG)) {
     const tag = m[2].toLowerCase();
     if (!tags.includes(tag)) {
