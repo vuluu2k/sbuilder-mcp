@@ -14382,7 +14382,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "flexDirection": "column",
         "width": "100%",
         "gap": "8px",
-        "fontSize": "13px",
+        "fontSize": "14px",
         "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -14578,7 +14578,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "flexDirection": "column",
         "width": "100%",
         "gap": "16px",
-        "fontSize": "13px",
+        "fontSize": "14px",
         "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -14779,7 +14779,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "flexDirection": "column",
         "width": "100%",
         "gap": "16px",
-        "fontSize": "13px",
+        "fontSize": "14px",
         "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -15000,7 +15000,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "flexDirection": "column",
         "width": "100%",
         "gap": "16px",
-        "fontSize": "13px",
+        "fontSize": "14px",
         "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -15213,7 +15213,7 @@ export const ELEMENTS: Record<string, CatalogElement> = {
         "flexDirection": "column",
         "width": "100%",
         "gap": "12px",
-        "fontSize": "13px",
+        "fontSize": "14px",
         "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -44718,7 +44718,7 @@ export const ELEMENT_SEEDS: Record<string, NodeSeed[]> = {
         {
           "type": "heading",
           "style": {
-            "fontSize": "15px"
+            "fontSize": "16px"
           },
           "specials": {
             "htmlTag": "h4",
@@ -44784,7 +44784,8 @@ export const STATIC_SIZING: Record<string, string[]> = {
     "width"
   ],
   "address-book": [
-    "height"
+    "height",
+    "maxWidth"
   ],
   "breadcrumb": [
     "height",
@@ -45038,6 +45039,7 @@ export const STATIC_SIZING: Record<string, string[]> = {
   ],
   "order-history": [
     "height",
+    "maxWidth",
     "width"
   ],
   "order-receipt": [
@@ -45047,6 +45049,7 @@ export const STATIC_SIZING: Record<string, string[]> = {
   "payment-status": [],
   "points-card": [
     "height",
+    "maxWidth",
     "width"
   ],
   "points-prompt": [],

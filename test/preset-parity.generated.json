@@ -432,7 +432,7 @@
        "flexDirection": "column",
        "width": "100%",
        "gap": "8px",
-       "fontSize": "13px",
+       "fontSize": "14px",
        "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -466,7 +466,7 @@
        "flexDirection": "column",
        "width": "100%",
        "gap": "12px",
-       "fontSize": "13px",
+       "fontSize": "14px",
        "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -3548,7 +3548,7 @@
        "flexDirection": "column",
        "width": "100%",
        "gap": "8px",
-       "fontSize": "13px",
+       "fontSize": "14px",
        "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -16467,7 +16467,7 @@
        "flexDirection": "column",
        "width": "100%",
        "gap": "8px",
-       "fontSize": "13px",
+       "fontSize": "14px",
        "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
@@ -16628,7 +16628,7 @@
        "flexDirection": "column",
        "width": "100%",
        "gap": "12px",
-       "fontSize": "13px",
+       "fontSize": "14px",
        "color": "var(--wb-sc-heading, #171717)"
       },
       "config": {
