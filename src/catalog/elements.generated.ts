@@ -14566,6 +14566,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "hideInLayer": false,
     "childAllows": [],
     "defaults": {
+      "responsive": {
+        "mobile": {
+          "config": {
+            "columns": 1
+          }
+        }
+      },
       "specials": {
         "title": "Mã giảm giá đang có",
         "buttonLabel": "Áp dụng",
@@ -14763,6 +14770,13 @@ export const ELEMENTS: Record<string, CatalogElement> = {
     "hideInLayer": false,
     "childAllows": [],
     "defaults": {
+      "responsive": {
+        "mobile": {
+          "config": {
+            "columns": 1
+          }
+        }
+      },
       "specials": {
         "title": "Voucher của tôi",
         "signedOutText": "Đăng nhập để xem voucher của bạn",

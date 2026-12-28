@@ -4,8 +4,8 @@
 import type { DeadKey } from './element-types.js';
 
 export const DEAD_KEY_SOURCE = {
-  "files": 7979,
-  "identifiers": 165252,
+  "files": 7981,
+  "identifiers": 165256,
   "seededKeys": 496,
   "dead": 0
 } as const;
