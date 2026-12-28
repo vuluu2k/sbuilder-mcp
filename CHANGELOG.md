@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.145.0] - 2026-12-28
+
+### Added
+- `sb_add` and `sb_set` can now use `config.swipeRow` on a `list-dataset` element to show a grid as one sideways-swiped row per breakpoint.
+- A `list-dataset` element in slide layout now accepts `config.showArrows`, which hides its arrows and can differ per breakpoint.
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.559, and new lists, including those in seeded pages and app blocks, now start with `swipeRow` set to false.
+
+### Fixed
+- `sb_set` now pins `swipeRow` to false at base when you set it on a narrower breakpoint of an older list without a base value, so a phone-only swiped row does not reach the desktop.
+- `sb_add` and `sb_set` now apply the desktop `showArrows` of a `list-dataset` element at base, where the published page reads it.
+- `sb_set` with `pin_wider` no longer writes a `maxWidth` of `none` at base over the own styling of `list-dataset` and `text-dataset` elements, and warns instead.
+
 ## [0.144.0] - 2026-12-27
 
 ### Changed

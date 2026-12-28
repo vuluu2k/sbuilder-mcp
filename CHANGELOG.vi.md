@@ -6,6 +6,20 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.145.0] - 2026-12-28
+
+### Added
+- `sb_add` và `sb_set` nay dùng được `config.swipeRow` trên phần tử `list-dataset` để hiển thị lưới thành một hàng vuốt ngang theo từng breakpoint.
+- Phần tử `list-dataset` ở layout slide nay nhận `config.showArrows`, dùng để ẩn các mũi tên và có thể khác nhau theo từng breakpoint.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.559, và các list mới, kể cả list trong trang khởi tạo sẵn và khối app, nay có `swipeRow` mặc định là false.
+
+### Fixed
+- `sb_set` nay ghim `swipeRow` là false ở base khi bạn đặt giá trị này ở breakpoint hẹp hơn cho một list cũ chưa có giá trị base, nhờ đó hàng vuốt chỉ dành cho điện thoại không lan lên desktop.
+- `sb_add` và `sb_set` nay ghi `showArrows` cho desktop của phần tử `list-dataset` vào base, nơi trang đã publish đọc giá trị này.
+- `sb_set` với `pin_wider` không còn ghi `maxWidth` là `none` vào base đè lên style riêng của phần tử `list-dataset` và `text-dataset`, mà đưa ra cảnh báo.
+
 ## [0.144.0] - 2026-12-27
 
 ### Changed
