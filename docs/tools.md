@@ -484,7 +484,7 @@ read them until now.
 
 ## `sb_outline`
 
-`depth` (1–6, default 1). One line per node: `id`, `type`, `name`, `children`, plus `band`
+`depth` (1–10, default 1). One line per node: `id`, `type`, `name`, `children`, plus `band`
 (`header`/`middle`/`footer`), `global: true` for a shared master, `overlay: true` for a
 site overlay, and `app: true` for the root of a composed app block — nothing under it is
 editable. **Never the raw document** — a real page is hundreds of KB.

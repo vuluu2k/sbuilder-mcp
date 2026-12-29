@@ -477,7 +477,7 @@ bị rút gọn. Response vẫn luôn mang theo chúng; trước nay không ai �
 
 ## `sb_outline`
 
-`depth` (1–6, mặc định 1). Mỗi node một dòng: `id`, `type`, `name`, `children`, kèm `band`
+`depth` (1–10, mặc định 1). Mỗi node một dòng: `id`, `type`, `name`, `children`, kèm `band`
 (`header`/`middle`/`footer`), `global: true` nếu là master dùng chung, `overlay: true` nếu
 là site overlay, và `app: true` nếu là gốc của một app block đã ghép — không sửa được gì
 bên dưới nó. **Không bao giờ trả tài liệu thô** — một trang thật nặng hàng trăm KB.

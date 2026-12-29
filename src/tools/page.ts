@@ -1690,7 +1690,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         'The open page as a compressed tree — id, type, name, child count, band, and whether a ' +
           'node is a shared global or a site overlay.\nExample: {"depth":3}',
       inputSchema: {
-        depth: z.number().int().min(1).max(6).optional().describe('tree levels, default 1'),
+        depth: z.number().int().min(1).max(10).optional().describe('tree levels, default 1'),
         chrome: z.boolean().optional().describe('Expand shared chrome and overlays (default one line each)'),
       },
       annotations: { readOnlyHint: true },
