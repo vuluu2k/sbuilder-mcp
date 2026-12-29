@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.1] - 2026-12-29
+
+### Changed
+- `sb_look` with `url` and `sb_import` now accept only full `http` or `https` addresses.
+- `sb_import` and `sb_import_site` now open only public addresses, including through redirects, frames and scripts, even when `SB_API` is local.
+- `sb_look` with `url` now opens private-network addresses only when `SB_API` is local, including through redirects, frames and scripts.
+
+### Fixed
+- `sb_import_site` now applies the public-address check to `robots.txt` and sitemap requests and their redirects.
+- `sb_import` and `sb_import_site` now drop button links with unsafe schemes such as `javascript:`, keeping the button without a link.
+- `sb_import` and `sb_import_site` now keep a map or SoundCloud embed only when its address really points to that service.
+- `sb_import` and `sb_import_site` no longer import Chrome's own error page as the site's content.
+- `sb_media_upload` with `url` now decodes a file that the server sends gzip-compressed.
+
 ## [0.149.0] - 2026-12-29
 
 ### Added

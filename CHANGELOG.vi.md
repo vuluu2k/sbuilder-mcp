@@ -6,6 +6,20 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.1] - 2026-12-29
+
+### Changed
+- `sb_look` với `url` và `sb_import` nay chỉ nhận địa chỉ `http` hoặc `https` đầy đủ.
+- `sb_import` và `sb_import_site` nay chỉ mở địa chỉ công khai, kể cả khi đi qua chuyển hướng, frame và script, ngay cả khi `SB_API` là máy cục bộ.
+- `sb_look` với `url` nay chỉ mở địa chỉ mạng nội bộ khi `SB_API` là máy cục bộ, kể cả khi đi qua chuyển hướng, frame và script.
+
+### Fixed
+- `sb_import_site` nay áp dụng kiểm tra địa chỉ công khai cho các yêu cầu `robots.txt`, sitemap và các chuyển hướng của chúng.
+- `sb_import` và `sb_import_site` nay loại bỏ liên kết trên nút có scheme không an toàn như `javascript:`, và giữ lại nút không kèm liên kết.
+- `sb_import` và `sb_import_site` nay chỉ giữ phần nhúng bản đồ hoặc SoundCloud khi địa chỉ thực sự trỏ đến dịch vụ đó.
+- `sb_import` và `sb_import_site` không còn import trang lỗi của chính Chrome làm nội dung của site.
+- `sb_media_upload` với `url` nay giải nén được file mà máy chủ gửi về ở dạng nén gzip.
+
 ## [0.149.0] - 2026-12-29
 
 ### Added
