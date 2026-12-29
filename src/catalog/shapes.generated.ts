@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 378,
   "fromSwaggerOnly": 15,
   "withReadOnly": 31,
-  "structsRead": 4481
+  "structsRead": 4483
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -4194,11 +4194,6 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "readShopper",
         "type": "boolean",
         "note": "ReadShopper: the chain has read shopper-written data (editoragent."
-      },
-      {
-        "name": "copyRights",
-        "type": "boolean",
-        "note": "CopyRights: the author ticked \"I have the right to use this page's content\" (editoragent."
       },
       {
         "name": "siteBuild",
