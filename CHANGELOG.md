@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.0] - 2026-12-29
+
+### Added
+- `sb_template_use` can now place `sb_look_carousel`, a "shop the look" block that shows the site's published looks, and its answer says in `needs` what the block requires.
+- `sb_add` and `sb_set` can now build lookbook pages with the `look-image` element, `look` data sources, a "buy the look" action and the `focus` layout on `list-dataset`.
+- `sb_api_find` now lists the looks operations and adds `look_traps` notes to the calls that create or replace a look.
+- `sb_review` now reports look parts that have no look to read and a `focus_panel_dead` panel, and says under `looks` when the site has too few published looks for the page.
+- `sb_review`, `sb_add` and `sb_function` now warn when a shop with only a free shared-host address does not run custom code, app blocks or functions.
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.568.
+
+### Fixed
+- `sb_publish` with `verify` now checks path-form shop addresses at the correct URL and leaves out bands that a free address never renders.
+- `sb_duplicate` now points references between copied nodes, such as an event's `targetId` or a menu row's `panelId`, at the copies instead of the originals.
+- `sb_look` no longer reports cards waiting in a sideways-scrolling carousel as overflowing or overlapping, and holds the carousel still for the screenshot.
+- `sb_translate` now includes `countFormat` text, which it previously skipped.
+
 ## [0.148.0] - 2026-12-28
 
 ### Added

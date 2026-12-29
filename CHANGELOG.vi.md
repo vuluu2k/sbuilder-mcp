@@ -6,6 +6,24 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.0] - 2026-12-29
+
+### Added
+- `sb_template_use` nay chèn được `sb_look_carousel`, khối "mua theo set đồ" hiển thị các look đã publish của site, và câu trả lời nêu trong `needs` những gì khối này cần.
+- `sb_add` và `sb_set` nay dựng được trang lookbook với phần tử `look-image`, nguồn dữ liệu `look`, hành động "mua cả set đồ" và layout `focus` trên `list-dataset`.
+- `sb_api_find` nay liệt kê các thao tác với look và thêm ghi chú `look_traps` vào các lệnh tạo hoặc thay thế một look.
+- `sb_review` nay báo các thành phần của look không có look nào để đọc và bảng `focus_panel_dead`, đồng thời cho biết trong `looks` khi site chưa publish đủ look cho trang.
+- `sb_review`, `sb_add` và `sb_function` nay cảnh báo khi shop chỉ có địa chỉ miễn phí trên host dùng chung không chạy được custom code, khối app hoặc function.
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.568.
+
+### Fixed
+- `sb_publish` với `verify` nay kiểm tra đúng URL của các địa chỉ shop dạng đường dẫn và bỏ qua những dải mà địa chỉ miễn phí không bao giờ render.
+- `sb_duplicate` nay trỏ các tham chiếu giữa những node được sao chép, như `targetId` của sự kiện hay `panelId` của dòng menu, vào bản sao thay vì bản gốc.
+- `sb_look` không còn báo các thẻ đang chờ trong carousel cuộn ngang là tràn hoặc đè lên nhau, và giữ carousel đứng yên khi chụp ảnh.
+- `sb_translate` nay gồm cả nội dung `countFormat`, vốn trước đây bị bỏ sót.
+
 ## [0.148.0] - 2026-12-28
 
 ### Added
