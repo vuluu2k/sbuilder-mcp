@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.2] - 2026-12-29
+
+### Fixed
+- `sb_look` now stops draft preview screenshots from opening private-network addresses, including ones reached by a script in a custom-code block, unless `SB_API` itself resolves to a private address.
+
 ## [0.149.1] - 2026-12-29
 
 ### Changed

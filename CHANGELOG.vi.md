@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.149.2] - 2026-12-29
+
+### Fixed
+- `sb_look` nay chặn ảnh chụp bản xem trước nháp mở các địa chỉ mạng nội bộ, kể cả địa chỉ do script trong khối custom code dẫn tới, trừ khi chính `SB_API` phân giải ra địa chỉ nội bộ.
+
 ## [0.149.1] - 2026-12-29
 
 ### Changed
