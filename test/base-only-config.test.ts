@@ -185,6 +185,13 @@ describe('a list switch per width', () => {
     expect(set({}, { showArrows: false }, 'mobile')).toEqual({ 'responsive.mobile.config.showArrows': false });
   });
 
+  it('offset, loadingMode and slideActiveIndex land at base: the renderer never reads them per breakpoint', () => {
+    expect(set({}, { offset: 2 })).toEqual({ 'config.offset': 2 });
+    expect(set({}, { loadingMode: 'pagination' })).toEqual({ 'config.loadingMode': 'pagination' });
+    expect(set({}, { slideActiveIndex: 1 })).toEqual({ 'config.slideActiveIndex': 1 });
+    expect(set({}, { listNavPosition: 'outside' })).toEqual({ 'responsive.desktop.config.listNavPosition': 'outside' });
+  });
+
   it('swipeRow on a phone pins the base of a list from before the seed, and only of that one', () => {
     const phone = 'responsive.mobile.config.swipeRow';
     expect(set({}, { swipeRow: true }, 'mobile'), 'no base value').toEqual({ [phone]: true, 'config.swipeRow': false });

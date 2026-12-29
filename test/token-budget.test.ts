@@ -328,7 +328,7 @@ describe('token budget — a diet without a scale comes back', () => {
     //     grid as one swiped row) and config.showArrows. About 600 characters of ai.ts hints an
     //     agent has no other way to learn. One clause is waste since sb_set pins the base
     //     itself ("on an older list without it…"); it goes when web_builder's ai.ts next moves.
-    //   - the fifth, at 19,514: the platform's looks (web_builder eea6c4c20). All of
+    //   - the fifth, at 20,334: the platform's looks (web_builder eea6c4c20). All of
     //     it is list-dataset's own ai.ts: what a look's card and its nested list of
     //     pieces may bind, and the "focus" layout (panel, dimming, loop), whose
     //     every miss is silent. The second read still says none of it again.

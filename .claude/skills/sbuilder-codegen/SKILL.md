@@ -1123,10 +1123,11 @@ above today's measurement gets raised again without anybody looking.
   is `look`, `focusPanelId` is a direct child of the card, and the photo (`look-image`), the list
   of pieces (`look_items`) and the `buy_look` button are all there: a block missing one of them
   still places and publishes, and cannot sell.
-- **THE BASE-ONLY READER ALSO READS `list-dataset/read.go`** for the `focus…` keys taken off
-  `baseConfig(n)` (`focusPanelId`, `focusLoop`). The platform's ledger lists only keys some
+- **THE BASE-ONLY READER ALSO READS `list-dataset/read.go`** for the keys taken off
+  `baseConfig(n)` alone (`focus…`, `offset`, `loadingMode`, `slideActiveIndex`; not `listNavPosition`,
+  which css.go reads per breakpoint). The platform's ledger lists only keys some
   default seeds per breakpoint, and nothing seeds these, so `sb_set` would have written them where
-  the renderer never looks. Exits 1 if `focusPanelId` is read any other way.
+  the renderer never looks. Exits 1 if one of them is read any other way.
 - **A TRANSLATABLE FIELD'S `when` TAKES SEVERAL VALUES AND A NAMESPACE** (`ns: 'config'`; without
   it, `specials`). `text-dataset`'s `countFormat` is gated on `config.datasetSource` being `list`
   or `look`. The reader dropped the namespace, the collector looked in `specials`, and the field

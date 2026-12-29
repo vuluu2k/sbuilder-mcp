@@ -318,14 +318,18 @@ function readRecordBaseOnly(repo: string, already: string[]): string[] {
       process.exit(1);
     }
   }
-  // THE FOCUS LIST'S MARKUP KEYS, for the same reason: `list-dataset/read.go`
+  // THE LIST'S OWN MARKUP KEYS (focus*, offset, loadingMode, slideActiveIndex), for the same reason: `list-dataset/read.go`
   // takes them off `baseConfig(n)`, and no default seeds them per breakpoint, so
-  // the ledger never names them — a desktop `focusPanelId` lifts nothing.
+  // the ledger never names them — a desktop `focusPanelId` lifts nothing
+  // and a desktop `offset` skips nothing. `listNavPosition` stays out: css.go
+  // reads it per breakpoint too.
   const read_ = readFileSync(resolve(repo, 'server/render/nodes/list-dataset/read.go'), 'utf8');
-  const focus = [...new Set([...read_.matchAll(/baseConfig\(n\)[^\n]*?"(focus[A-Za-z]+)"/g)].map((m) => m[1]))];
-  if (/"focusPanelId"/.test(read_) && !focus.includes('focusPanelId')) {
-    console.error('focus base-only keys: read.go names focusPanelId but not off baseConfig(n) — the read moved');
-    process.exit(1);
+  const focus = [...new Set([...read_.matchAll(/baseConfig\(n\)[^\n]*?"(focus[A-Za-z]+|offset|loadingMode|slideActiveIndex)"/g)].map((m) => m[1]))];
+  for (const want of ['focusPanelId', 'offset', 'loadingMode', 'slideActiveIndex']) {
+    if (!focus.includes(want)) {
+      console.error(`list base-only keys: read.go does not take ${want} off baseConfig(n) — the read moved`);
+      process.exit(1);
+    }
   }
   for (const k of focus) keys.add(k);
   return [...keys].filter((k) => !already.includes(k)).sort();

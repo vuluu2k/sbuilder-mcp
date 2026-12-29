@@ -4,12 +4,12 @@
 import type { RequestShape } from './types.js';
 
 export const SHAPE_SOURCE = {
-  "writeOperations": 490,
-  "shaped": 389,
-  "fromHandlers": 374,
+  "writeOperations": 494,
+  "shaped": 393,
+  "fromHandlers": 378,
   "fromSwaggerOnly": 15,
-  "withReadOnly": 29,
-  "structsRead": 4426
+  "withReadOnly": 31,
+  "structsRead": 4477
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -5651,6 +5651,160 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       "updatedAt"
     ]
   },
+  "post:/api/sites/{siteId}/looks": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "image",
+        "type": "string"
+      },
+      {
+        "name": "imageWidth",
+        "type": "number | null"
+      },
+      {
+        "name": "imageHeight",
+        "type": "number | null"
+      },
+      {
+        "name": "status",
+        "type": "Status"
+      },
+      {
+        "name": "discountPercent",
+        "type": "number"
+      },
+      {
+        "name": "position",
+        "type": "number"
+      },
+      {
+        "name": "items",
+        "type": "Item[]",
+        "fields": [
+          {
+            "name": "productId",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "number"
+          },
+          {
+            "name": "pinX",
+            "type": "number | null"
+          },
+          {
+            "name": "pinY",
+            "type": "number | null"
+          }
+        ]
+      },
+      {
+        "name": "createdAt",
+        "type": "string (RFC3339)"
+      },
+      {
+        "name": "updatedAt",
+        "type": "string (RFC3339)"
+      }
+    ],
+    "source": "go",
+    "goType": "looks.Look",
+    "readOnly": [
+      "id",
+      "position"
+    ]
+  },
+  "put:/api/sites/{siteId}/looks/{id}": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "image",
+        "type": "string"
+      },
+      {
+        "name": "imageWidth",
+        "type": "number | null"
+      },
+      {
+        "name": "imageHeight",
+        "type": "number | null"
+      },
+      {
+        "name": "status",
+        "type": "Status"
+      },
+      {
+        "name": "discountPercent",
+        "type": "number"
+      },
+      {
+        "name": "position",
+        "type": "number"
+      },
+      {
+        "name": "items",
+        "type": "Item[]",
+        "fields": [
+          {
+            "name": "productId",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "number"
+          },
+          {
+            "name": "pinX",
+            "type": "number | null"
+          },
+          {
+            "name": "pinY",
+            "type": "number | null"
+          }
+        ]
+      },
+      {
+        "name": "createdAt",
+        "type": "string (RFC3339)"
+      },
+      {
+        "name": "updatedAt",
+        "type": "string (RFC3339)"
+      }
+    ],
+    "source": "go",
+    "goType": "looks.Look",
+    "readOnly": [
+      "id",
+      "position"
+    ]
+  },
+  "put:/api/sites/{siteId}/looks/order": {
+    "fields": [
+      {
+        "name": "ids",
+        "type": "string[]"
+      }
+    ],
+    "source": "go",
+    "goType": "orderBody"
+  },
   "put:/api/sites/{siteId}/loyalty": {
     "fields": [
       {
@@ -6223,7 +6377,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "discountCents",
         "type": "number",
-        "note": "resolved from DiscountCode on create"
+        "note": "the look saving + what DiscountCode (or an automatic) resolved to on create"
+      },
+      {
+        "name": "lookDiscountCents",
+        "type": "number",
+        "note": "LookDiscountCents is the part of DiscountCents that complete looks saved, never an amount beside it; LookDiscountLabel is what the shopper was shown for it (\"Gallery Opening -10%\")."
+      },
+      {
+        "name": "lookDiscountLabel",
+        "type": "string"
       },
       {
         "name": "shippingCents",
@@ -6607,7 +6770,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "discountCents",
         "type": "number",
-        "note": "resolved from DiscountCode on create"
+        "note": "the look saving + what DiscountCode (or an automatic) resolved to on create"
+      },
+      {
+        "name": "lookDiscountCents",
+        "type": "number",
+        "note": "LookDiscountCents is the part of DiscountCents that complete looks saved, never an amount beside it; LookDiscountLabel is what the shopper was shown for it (\"Gallery Opening -10%\")."
+      },
+      {
+        "name": "lookDiscountLabel",
+        "type": "string"
       },
       {
         "name": "shippingCents",
@@ -7574,6 +7746,16 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
         "name": "monthlyCalls",
         "type": "number | null",
         "note": "A POINTER so \"absent\" is distinguishable from \"zero\"."
+      }
+    ],
+    "source": "go",
+    "goType": "(inline)"
+  },
+  "put:/api/admin/sites/{siteId}/closed": {
+    "fields": [
+      {
+        "name": "reason",
+        "type": "string"
       }
     ],
     "source": "go",

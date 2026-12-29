@@ -3,10 +3,10 @@
 import type { ApiOperation } from './types.js';
 
 export const SWAGGER_SOURCE = {
-  "operations": 1062,
-  "definitions": 490,
-  "bodyCarrying": 494,
-  "bodyUndescribed": 115,
+  "operations": 1070,
+  "definitions": 495,
+  "bodyCarrying": 501,
+  "bodyUndescribed": 117,
   "generatedFrom": "server/docs/swagger.json"
 } as const;
 
@@ -2409,6 +2409,62 @@ const API_OPERATIONS_0: ApiOperation[] = [
         "required": false,
         "type": "string",
         "description": "ISO currency the figures count (default VND)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "put:/api/admin/sites/{siteId}/closed",
+    "method": "PUT",
+    "path": "/api/admin/sites/{siteId}/closed",
+    "tags": [
+      "admin"
+    ],
+    "summary": "Close a shop for its shoppers on every address, or open it again",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "reason, 1 to 500 characters (PUT only)"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "delete:/api/admin/sites/{siteId}/closed",
+    "method": "DELETE",
+    "path": "/api/admin/sites/{siteId}/closed",
+    "tags": [
+      "admin"
+    ],
+    "summary": "Close a shop for its shoppers on every address, or open it again",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "reason, 1 to 500 characters (PUT only)"
       }
     ],
     "bodyDescribed": false,
@@ -10163,7 +10219,10 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_1: ApiOperation[] = [
   {
     "id": "get:/api/sites/{siteId}/delivery-apps/{app}/connections",
     "method": "GET",
@@ -10233,10 +10292,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "bodyDescribed": true,
     "bodyRef": "internal_deliveryapps_rest.connectionInput",
     "credential": "siteScoped"
-  }
-];
-
-const API_OPERATIONS_1: ApiOperation[] = [
+  },
   {
     "id": "put:/api/sites/{siteId}/delivery-apps/{app}/connections/{connectionId}",
     "method": "PUT",
@@ -14999,6 +15055,188 @@ const API_OPERATIONS_1: ApiOperation[] = [
     ],
     "bodyDescribed": false,
     "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/looks",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/looks",
+    "tags": [
+      "looks"
+    ],
+    "summary": "The site's looks, in display order",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      }
+    ],
+    "bodyDescribed": false,
+    "bodyRef": null,
+    "credential": "siteScoped"
+  },
+  {
+    "id": "post:/api/sites/{siteId}/looks",
+    "method": "POST",
+    "path": "/api/sites/{siteId}/looks",
+    "tags": [
+      "looks"
+    ],
+    "summary": "Create a look",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "look",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "Look"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_looks.Look",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "put:/api/sites/{siteId}/looks/order",
+    "method": "PUT",
+    "path": "/api/sites/{siteId}/looks/order",
+    "tags": [
+      "looks"
+    ],
+    "summary": "Reorder looks",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "order",
+        "in": "body",
+        "required": true,
+        "type": "object",
+        "description": "Look ids in display order"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "internal_looks_rest.orderBody",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "get:/api/sites/{siteId}/looks/{id}",
+    "method": "GET",
+    "path": "/api/sites/{siteId}/looks/{id}",
+    "tags": [
+      "looks"
+    ],
+    "summary": "Read, replace or delete one look",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Look ID"
+      },
+      {
+        "name": "look",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "The whole look (PUT)"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_looks.Look",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "put:/api/sites/{siteId}/looks/{id}",
+    "method": "PUT",
+    "path": "/api/sites/{siteId}/looks/{id}",
+    "tags": [
+      "looks"
+    ],
+    "summary": "Read, replace or delete one look",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Look ID"
+      },
+      {
+        "name": "look",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "The whole look (PUT)"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_looks.Look",
+    "credential": "siteScoped"
+  },
+  {
+    "id": "delete:/api/sites/{siteId}/looks/{id}",
+    "method": "DELETE",
+    "path": "/api/sites/{siteId}/looks/{id}",
+    "tags": [
+      "looks"
+    ],
+    "summary": "Read, replace or delete one look",
+    "params": [
+      {
+        "name": "siteId",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Site ID"
+      },
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "type": "string",
+        "description": "Look ID"
+      },
+      {
+        "name": "look",
+        "in": "body",
+        "required": false,
+        "type": "object",
+        "description": "The whole look (PUT)"
+      }
+    ],
+    "bodyDescribed": true,
+    "bodyRef": "github_com_webbuilder_server_internal_looks.Look",
     "credential": "siteScoped"
   },
   {
@@ -23799,7 +24037,10 @@ const API_OPERATIONS_1: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  },
+  }
+];
+
+const API_OPERATIONS_2: ApiOperation[] = [
   {
     "id": "get:/api/sites/{siteId}/products/{id}",
     "method": "GET",
@@ -24051,10 +24292,7 @@ const API_OPERATIONS_1: ApiOperation[] = [
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
-  }
-];
-
-const API_OPERATIONS_2: ApiOperation[] = [
+  },
   {
     "id": "get:/api/sites/{siteId}/publish/preview",
     "method": "GET",
@@ -34220,6 +34458,75 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       }
     }
   },
+  "github_com_webbuilder_server_internal_looks.Item": {
+    "type": "object",
+    "properties": {
+      "pinX": {
+        "type": "integer"
+      },
+      "pinY": {
+        "type": "integer"
+      },
+      "position": {
+        "type": "integer"
+      },
+      "productId": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_looks.Look": {
+    "type": "object",
+    "properties": {
+      "createdAt": {
+        "type": "string"
+      },
+      "discountPercent": {
+        "type": "integer"
+      },
+      "id": {
+        "type": "string"
+      },
+      "image": {
+        "type": "string"
+      },
+      "imageHeight": {
+        "type": "integer"
+      },
+      "imageWidth": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/github_com_webbuilder_server_internal_looks.Item"
+        }
+      },
+      "position": {
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/definitions/github_com_webbuilder_server_internal_looks.Status"
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_looks.Status": {
+    "type": "string",
+    "enum": [
+      "draft",
+      "published"
+    ],
+    "x-enum-varnames": [
+      "StatusDraft",
+      "StatusPublished"
+    ]
+  },
   "github_com_webbuilder_server_internal_menus.Item": {
     "type": "object",
     "properties": {
@@ -34391,7 +34698,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "discountCents": {
-        "description": "resolved from DiscountCode on create",
+        "description": "the look saving + what DiscountCode (or an automatic) resolved to on create",
         "type": "integer"
       },
       "discountCode": {
@@ -34432,6 +34739,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "locationId": {
         "description": "LocationID is WHICH LOCATION this order's stock claim belongs to — a\nSNAPSHOT stamped once at Checkout.Create (D3, spec §8), never re-derived\nafterwards: Checkout.Create stamps the site's CURRENT online location\n(LocationSource port) at the moment of the sale, and every later stock\nmove of THIS order (cancel, delete, un-fulfil, a return's restock) must\nkeep moving that same location's counters even if the site's online\nlocation is swapped to somewhere else afterwards (C5) or the location is\nlater deactivated (D8) — an order is a record of where it was placed,\nnot a pointer to wherever \"online\" currently means.\n\n\"\" is the pre-P1 value — every order placed before this field existed,\nand every order a LocationSource-less composition still creates — and it\nresolves to the site's LEGACY DEFAULT location, never to \"whatever is\nonline now\" (see products.StockAdjustment.LocationID's own comment).\nmigrations/0016's comment (\"'' = the site's CURRENT online location\")\npredates D3 and is wrong on that; an applied migration is never edited,\nso this comment is the correction.\n\nSERVER-OWNED once set, exactly like Channel right above: UpdateOrder\npreserves it from the existing row rather than trusting the request\nbody, and the column is deliberately absent from UpdateOrderRow's SET\nlist (see postgres/query.sql's comment) — no edit screen may move an\norder's stock claim to a different location.",
+        "type": "string"
+      },
+      "lookDiscountCents": {
+        "description": "LookDiscountCents is the part of DiscountCents that complete looks saved,\nnever an amount beside it; LookDiscountLabel is what the shopper was shown\nfor it (\"Gallery Opening -10%\"). DiscountCode and DiscountID describe the\nother discount only. Written by checkout (resolveDiscount) and SERVER-OWNED\nfrom then on: UpdateOrder restores both from the stored order, then caps the\nsaving at the edited DiscountCents (CapLookDiscount).",
+        "type": "integer"
+      },
+      "lookDiscountLabel": {
         "type": "string"
       },
       "note": {
@@ -34549,7 +34863,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
     "type": "object",
     "properties": {
       "discountCents": {
-        "description": "DiscountCents is this line's share of the order's DiscountCents, stamped\nby checkout (discounts.Allocate) on every new order: Σ over the lines =\nthe order's discount, except free shipping (which cuts no line). A return\nrefunds a line's NET of it (POS P3 §7.3). SERVER-OWNED: never read from a\nrequest, preserved on edit (PreserveLineDiscount). 0 on a legacy order,\nwhich a return then estimates proportionally. Total math never reads it.",
+        "description": "DiscountCents is this line's share of the order's DiscountCents, stamped\nby checkout (discounts.Allocate, or the line's complete-look saving) on\nevery new order: Σ over the lines = the order's discount, except free\nshipping (which cuts no line). A return\nrefunds a line's NET of it (POS P3 §7.3). SERVER-OWNED: never read from a\nrequest, preserved on edit (PreserveLineDiscount). 0 on a legacy order,\nwhich a return then estimates proportionally. Total math never reads it.",
         "type": "integer"
       },
       "flashItemId": {
@@ -35810,6 +36124,31 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "totalRuns": {
         "type": "integer"
+      }
+    }
+  },
+  "github_com_webbuilder_server_internal_platformadmin.SiteRef": {
+    "type": "object",
+    "properties": {
+      "closedAt": {
+        "description": "Both absent for an open shop.",
+        "type": "string"
+      },
+      "closedReason": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "trashedAt": {
+        "description": "When its owner put it in the trash. Only a closed shop is listed from there.",
+        "type": "string"
       }
     }
   },
@@ -41683,6 +42022,17 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "text": {
         "description": "Text is whatever the merchant pasted: one or several vendor snippets, a URL or a bare id.",
         "type": "string"
+      }
+    }
+  },
+  "internal_looks_rest.orderBody": {
+    "type": "object",
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       }
     }
   },
