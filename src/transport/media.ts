@@ -6,6 +6,7 @@ import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
+import { gunzipSync } from 'node:zlib';
 import { ApiError } from './http.js';
 import { siteToken } from '../tools/credentialpick.js';
 import { keyServes } from '../tools/api.js';
@@ -302,8 +303,14 @@ export function pinnedFetch(url: string, lookupFn: unknown = pinnedLookup(), dea
           }
           const status = res.statusCode ?? 502;
           if (status < 200 || status > 599) throw new Error(`sbuilder: the media url answered status ${status}.`);
-          const body = NULL_BODY.has(status) ? null : Buffer.concat(chunks);
+          let body = NULL_BODY.has(status) ? null : Buffer.concat(chunks);
           chunks = [];
+          // Not asked for, yet object storage sends a file as it was stored. Capped: the input is a stranger's.
+          if (body?.length && h.get('content-encoding') === 'gzip') {
+            body = gunzipSync(body, { maxOutputLength: MAX_FETCH_BYTES });
+            h.delete('content-encoding');
+            h.delete('content-length');
+          }
           ok(new Response(body, { status, headers: h }));
         } catch (e) {
           fail(e);
@@ -321,11 +328,12 @@ export function pinnedFetch(url: string, lookupFn: unknown = pinnedLookup(), dea
   });
 }
 
-export async function fetchPublic(ctx: ToolContext, doFetch: typeof fetch, url: string): Promise<Response> {
+/** `deadlineMs` bounds each hop. */
+export async function fetchPublic(ctx: ToolContext, doFetch: typeof fetch, url: string, deadlineMs?: number): Promise<Response> {
   let at = url;
   for (let hop = 0; hop < 4; hop++) {
     await assertPublic(ctx, at);
-    const res = ctx.fetchImpl ? await doFetch(at, { redirect: 'manual' }) : await pinnedFetch(at);
+    const res = ctx.fetchImpl ? await doFetch(at, { redirect: 'manual' }) : await pinnedFetch(at, undefined, deadlineMs);
     const next = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
     if (!next) return res;
     at = new URL(next, at).toString();

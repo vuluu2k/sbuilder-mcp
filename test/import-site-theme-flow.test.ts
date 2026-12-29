@@ -136,7 +136,7 @@ async function run(args: Record<string, unknown>, opts: { failTheme?: boolean } 
   const f = fetchFor(sent, opts);
   const session = new Session('http://x', f);
   (session as unknown as { access: string }).access = 'jwt';
-  const { client, close } = await connectedClient({ fetchImpl: f, session });
+  const { client, close } = await connectedClient({ fetchImpl: f, session, lookupHost: async () => ['93.184.216.34'] });
   const res = (await client.callTool({
     name: 'sb_import_site',
     arguments: {
@@ -214,6 +214,7 @@ describe('sb_import_site — the theme_note and the theme:false opt-out', () => 
       base: 'http://x',
       session,
       fetchImpl: f,
+      lookupHost: async () => ['93.184.216.34'],
       notices: new Notices(),
       undo: new UndoLog(),
     };
@@ -225,7 +226,7 @@ describe('sb_import_site — the theme_note and the theme:false opt-out', () => 
     const getsBeforeImport = sent.filter((s) => s.url.includes('/theme') && s.method === 'GET').length;
     expect(getsBeforeImport).toBe(1);
 
-    const { client, close } = await connectedClient({ fetchImpl: f, session });
+    const { client, close } = await connectedClient({ fetchImpl: f, session, lookupHost: async () => ['93.184.216.34'] });
     const res = (await client.callTool({
       name: 'sb_import_site',
       arguments: {
@@ -387,7 +388,7 @@ describe('sb_import_site — the theme write and the page build must not both cl
     const f = fetchForPageBuild(sent, savedDocuments);
     const session = new Session('http://x', f);
     (session as unknown as { access: string }).access = 'jwt';
-    const { client, close } = await connectedClient({ fetchImpl: f, session });
+    const { client, close } = await connectedClient({ fetchImpl: f, session, lookupHost: async () => ['93.184.216.34'] });
     const res = (await client.callTool({
       name: 'sb_import_site',
       arguments: {

@@ -278,7 +278,7 @@ const GO_TRIM = /^[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\
  * server/pkg/sanitize safeURL on the value the tokenizer hands it: null when
  * relative, http(s), mailto, tel or data:image/; else the decoded scheme.
  */
-function unsafeScheme(raw: string): string | null {
+export function unsafeScheme(raw: string): string | null {
   const t = unescapeAttr(raw).replace(GO_TRIM, '');
   const colon = t.indexOf(':');
   if (colon < 0) return null;

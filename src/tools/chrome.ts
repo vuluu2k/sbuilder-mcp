@@ -1,5 +1,6 @@
 import { request } from '../transport/http.js';
 import { snapshot } from '../vision/shoot.js';
+import { localPlatform } from '../vision/egress.js';
 import { siteToken } from './credentialpick.js';
 import { siteFor, type ToolContext } from './context.js';
 import { addSubtree, removeNode, type NodeSpec } from '../domains/site/builder.js';
@@ -1296,10 +1297,7 @@ export async function markSiteTemplate(
   let picture: string;
   try {
     if (!site?.publicUrl) throw new Error('the site has no public address yet');
-    // Private addresses are allowed only when the PLATFORM itself is local (dev,
-    // where every storefront is *.localhost) — never steered there by a domain.
-    const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(new URL(ctx.base).hostname) || new URL(ctx.base).hostname.endsWith('.localhost');
-    const jpeg = await snapshot(new URL(site.publicUrl, ctx.base).toString(), { allowPrivate: local });
+    const jpeg = await snapshot(new URL(site.publicUrl, ctx.base).toString(), { allowPrivate: localPlatform(ctx.base) });
     await request({
       base: ctx.base,
       method: 'PUT',

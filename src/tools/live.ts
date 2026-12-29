@@ -17,6 +17,7 @@ import { previewUrl } from '../vision/preview.js';
 import { uploadMedia } from '../transport/media.js';
 import { request } from '../transport/http.js';
 import { shoot, DEFAULT_WIDTHS } from '../vision/shoot.js';
+import { localPlatform, requireWebUrl } from '../vision/egress.js';
 import { measure, MEASURE_NOTICE } from '../vision/measure.js';
 import { isPinnedNode } from '../domains/site/sticky.js';
 import { compactFindings } from '../domains/site/findings.js';
@@ -485,6 +486,7 @@ export function registerLiveTools(
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
     async ({ widths, with_boxes, box_depth, node_id, format, url }) => {
+      if (url !== undefined) requireWebUrl(url);
       await session.save();
       const { siteId, pageId } = session.location();
       // THE DRAFT PREVIEW THREADS NO STORE DATA. `/_wb/preview` renders the
@@ -521,6 +523,8 @@ export function registerLiveTools(
         node: node_id,
         format,
         ...(openOverlay ? { open: openOverlay } : {}),
+        // The minted preview is the platform's own address; a `url` is the caller's.
+        publicOnly: url !== undefined && !localPlatform(ctx.base),
       });
       // The boxes feed the presence cursor as well as the agent's own reading.
       session.noteBoxes(shots[0]?.boxes ?? []);

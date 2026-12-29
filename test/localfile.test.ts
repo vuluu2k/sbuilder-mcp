@@ -130,6 +130,20 @@ describe('the pinned fetch never throws out of a socket callback', () => {
     server.close();
   });
 
+  it('a body stored gzipped arrives decoded, and a broken one is a rejection', async () => {
+    const { pinnedFetch } = await import('../src/transport/media.js');
+    const { createServer } = await import('node:http');
+    const { gzipSync } = await import('node:zlib');
+    let body = gzipSync('<urlset/>');
+    const server = createServer((_q, r) => r.writeHead(200, { 'content-encoding': 'gzip' }).end(body));
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const { port } = server.address() as { port: number };
+    expect(await (await pinnedFetch(`http://h:${port}/`, toLocal)).text()).toBe('<urlset/>');
+    body = Buffer.from('not gzip');
+    await expect(pinnedFetch(`http://h:${port}/`, toLocal)).rejects.toThrow();
+    server.close();
+  });
+
   it('a header fetch would refuse is dropped, the body still arrives', async () => {
     const { pinnedFetch } = await import('../src/transport/media.js');
     const { server, port } = await serve('HTTP/1.1 200 OK\r\nX-Bad: caf\u00e9\u2603\r\nContent-Length: 2\r\n\r\nok');

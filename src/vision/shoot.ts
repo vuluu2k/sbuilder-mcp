@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { egressProxy, resolvePublic } from './egress.js';
+import { explainRefusal, guardedTab, resolvePublic } from './egress.js';
 import { chromium, type Browser, type Page } from 'playwright-core';
 
 /**
@@ -171,6 +171,8 @@ const realLauncher: Launcher = () =>
   chromium.launch({
     channel: 'chrome',
     headless: true,
+    // WebRTC is UDP and would walk past the egress proxy (egress.ts): 4 packets → 0.
+    args: ['--webrtc-ip-handling-policy=disable_non_proxied_udp'],
     handleSIGINT: false,
     handleSIGTERM: false,
     handleSIGHUP: false,
@@ -397,7 +399,7 @@ export async function release(b: Browser, graceMs = 3_000): Promise<void> {
  */
 export async function shoot(
   url: string,
-  opts: { widths?: number[]; node?: string; pad?: number; format?: ShotFormat; open?: string } = {},
+  opts: ShootOpts = {},
 ): Promise<Shot[]> {
   try {
     return await shootWith(await browser(), url, opts);
@@ -413,10 +415,20 @@ export async function shoot(
   }
 }
 
+interface ShootOpts {
+  widths?: number[];
+  node?: string;
+  pad?: number;
+  format?: ShotFormat;
+  open?: string;
+  /** Send every byte through the egress proxy: for an address a tool argument chose. */
+  publicOnly?: boolean;
+}
+
 async function shootWith(
   b: Browser,
   url: string,
-  opts: { widths?: number[]; node?: string; pad?: number; format?: ShotFormat; open?: string },
+  opts: ShootOpts,
 ): Promise<Shot[]> {
   const widths = opts.widths ?? DEFAULT_WIDTHS;
   const format = opts.format ?? DEFAULT_FORMAT;
@@ -426,9 +438,14 @@ async function shootWith(
   // tab is leaked forever rather than until the next call.
   return Promise.all(
     widths.map(async (width) => {
-      const page = await deadline(b.newPage({ viewport: { width, height: 900 } }), 'open a tab');
+      const page = await deadline(
+        b.newPage({ viewport: { width, height: 900 }, ...(opts.publicOnly ? await guardedTab() : {}) }),
+        'open a tab',
+      );
       try {
         return await shootOne(page, url, width, format, opts);
+      } catch (e) {
+        throw opts.publicOnly ? await explainRefusal(url, e) : e;
       } finally {
         // Bounded: a wedged Chrome does not answer a close either, and an
         // unbounded one here would hang the stall it is unwinding from. Swallowed
@@ -482,7 +499,7 @@ export async function snapshot(
       b.newContext({
         viewport: { width: opts.width ?? 1440, height: opts.height ?? 1080 },
         serviceWorkers: 'block',
-        ...(opts.allowPrivate ? {} : { proxy: { server: await egressProxy(), bypass: '<-loopback>' } }),
+        ...(opts.allowPrivate ? {} : await guardedTab()),
       }),
       'open a context',
     );

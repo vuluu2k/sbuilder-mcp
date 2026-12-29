@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { connect } from 'node:net';
-import { egressProxy, publicAddress, resolvePublic } from '../src/vision/egress.js';
+import { egressProxy, localPlatform, publicAddress, requireWebUrl, resolvePublic } from '../src/vision/egress.js';
 import { blockedUrl, snapshot } from '../src/vision/shoot.js';
 
 // site_template photographs a URL whose host a site owner controls (a custom
@@ -26,7 +26,7 @@ describe('egress policy', () => {
     expect(await resolvePublic('shop.localhost')).toEqual({ refused: expect.stringMatching(/private host/) });
   });
 
-  it('the proxy refuses a CONNECT to a private address and any plain-http request', async () => {
+  it('the proxy refuses a private address over CONNECT and over plain http', async () => {
     const { port } = new URL(await egressProxy());
     const ask = (line: string) =>
       new Promise<string>((resolve, reject) => {
@@ -37,7 +37,9 @@ describe('egress policy', () => {
         s.on('error', reject);
       });
     expect(await ask('CONNECT 127.0.0.1:22 HTTP/1.1\r\nHost: 127.0.0.1:22\r\n\r\n')).toMatch(/^HTTP\/1\.1 403[\s\S]*private address 127\.0\.0\.1/);
-    expect(await ask('GET http://127.0.0.1/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n')).toMatch(/^HTTP\/1\.1 403/);
+    // Dropped with no body: a 403 page would be imported as the site's own words.
+    expect(await ask('GET http://127.0.0.1/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n')).toBe('');
+    expect(await ask('GET ftp://8.8.8.8/ HTTP/1.1\r\nHost: 8.8.8.8\r\nConnection: close\r\n\r\n')).toBe('');
   });
 
   it('snapshot refuses up front: a private host, and anything but https', async () => {
@@ -45,5 +47,16 @@ describe('egress policy', () => {
     expect(await blockedUrl('http://8.8.8.8/')).toMatch(/only https/);
     expect(await blockedUrl('file:///etc/passwd')).toMatch(/scheme file:/);
     await expect(snapshot('https://127.0.0.1:9/')).rejects.toThrow(/refusing to photograph private address/);
+  });
+});
+
+describe('a url in a tool argument', () => {
+  it('is http(s) or refused, and only a local platform opens private addresses', () => {
+    for (const bad of ['file:///etc/passwd', 'view-source:file:///etc/passwd', 'chrome://version', 'data:text/html,x', 'shop.example']) {
+      expect(() => requireWebUrl(bad), bad).toThrow(/http\(s\)/);
+    }
+    for (const ok of ['https://shop.example/', 'http://shop.example/a']) expect(() => requireWebUrl(ok)).not.toThrow();
+    expect(['http://localhost:8080', 'http://[::1]:8080', 'http://a.localhost'].map(localPlatform)).toEqual([true, true, true]);
+    expect(['https://api.example', 'https://localhost.evil.example'].map(localPlatform)).toEqual([false, false]);
   });
 });

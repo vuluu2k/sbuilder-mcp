@@ -1081,6 +1081,7 @@ từ chối rõ ràng.
 | `with_boxes` | boolean? | Mặc định true |
 | `box_depth` | number? | Box cho các node tới độ sâu này trong cây. Mặc định 2, tối đa 8 |
 | `node_id` | string? | Chỉ đóng khung element này thay vì cả trang |
+| `url` | string? | Chụp địa chỉ này thay cho bản xem trước. Chỉ nhận `http(s)`, và chỉ địa chỉ công khai trừ khi chính `SB_API` là local |
 | `format` | `"jpeg"` \| `"png"`? | `jpeg` (mặc định) nhỏ hơn và nhanh hơn; `png` khi cần màu chính xác từng pixel |
 
 **Nó chụp trang đã LẮNG.** Mọi animation đều bị dừng trước khi cửa trập mở, vì một bức ảnh
@@ -2560,6 +2561,10 @@ nhận font theo đuôi file). Nối font vào site theo cách phần cài đặ
 
 Đọc một trang từ URL công khai bất kỳ rồi thêm cấu trúc và nội dung của nó vào **trang đang
 mở**, dưới dạng element thật mang token của **chính trang này**.
+
+**Chỉ nhận địa chỉ `http(s)` công khai**, ở đây và ở `sb_import_site`. `file://`, `localhost` và
+mạng nội bộ bị từ chối, trang chuyển hướng tới đó cũng vậy. Link có scheme khác `http`, `https`,
+`mailto`, `tel` (trước hết là `javascript:`) bị bỏ: nút vẫn được nhập, chỉ không có link.
 
 | Tham số | Kiểu | Ghi chú |
 | --- | --- | --- |

@@ -22,6 +22,9 @@ import { connectedClient } from './harness.js';
  * and without a network.
  */
 
+/** Discovery checks every address it dials; an injected fetch dials none. */
+const publicDns = async () => ['93.184.216.34'];
+
 const links = (...urls: string[]): Found[] => urls.map((url) => ({ url, from: 'links' }));
 
 describe('normalizeUrl — one page must have one name', () => {
@@ -418,7 +421,7 @@ describe('sb_import_site — the plan, before anything is created', () => {
   }) as unknown as typeof fetch;
 
   it('finds the pages, names the identity each will take, and creates nothing', async () => {
-    const { client, close } = await connectedClient({ fetchImpl: foreign });
+    const { client, close } = await connectedClient({ fetchImpl: foreign, lookupHost: publicDns });
     const res = (await client.callTool({
       name: 'sb_import_site',
       arguments: { url: 'https://shop.example', site_id: 'S1' },
@@ -472,7 +475,7 @@ describe('sb_import_site — the plan, before anything is created', () => {
 
     const session = new Session('http://x', spy);
     (session as unknown as { access: string }).access = 'secret-jwt';
-    const { client, close } = await connectedClient({ fetchImpl: spy, session });
+    const { client, close } = await connectedClient({ fetchImpl: spy, session, lookupHost: publicDns });
     await client.callTool({
       name: 'sb_import_site',
       arguments: { url: 'https://shop.example', site_id: 'S1' },
@@ -514,7 +517,7 @@ describe('sb_import_site — the plan, before anything is created', () => {
 
     const session = new Session('http://x', withSite);
     (session as unknown as { access: string }).access = 'jwt';
-    const { client, close } = await connectedClient({ fetchImpl: withSite, session });
+    const { client, close } = await connectedClient({ fetchImpl: withSite, session, lookupHost: publicDns });
     const res = (await client.callTool({
       name: 'sb_import_site',
       arguments: { url: 'https://shop.example', site_id: 'S1' },
@@ -539,7 +542,7 @@ describe('sb_import_site — the plan, before anything is created', () => {
         return new Response('', { status: 404 });
       }) as unknown as typeof fetch;
     const ctxWith = (fetchImpl: typeof fetch) =>
-      ({ base: 'http://x', fetchImpl } as unknown as Parameters<typeof fromSitemap>[0]);
+      ({ base: 'http://x', fetchImpl, lookupHost: publicDns } as unknown as Parameters<typeof fromSitemap>[0]);
 
     const one = '<urlset><url><loc>https://shop.example/</loc></url></urlset>';
     expect(await fromSitemap(ctxWith(serve(one)), 'https://shop.example/')).toBeNull();
@@ -563,7 +566,7 @@ describe('sb_import_site — the plan, before anything is created', () => {
  */
 describe('sb_import_site over a KIND-NAMED sitemap index — the ttgshop.vn shape', () => {
   const ctxWith = (fetchImpl: typeof fetch) =>
-    ({ base: 'http://x', fetchImpl } as unknown as Parameters<typeof fromSitemap>[0]);
+    ({ base: 'http://x', fetchImpl, lookupHost: publicDns } as unknown as Parameters<typeof fromSitemap>[0]);
 
   const index =
     '<sitemapindex>' +

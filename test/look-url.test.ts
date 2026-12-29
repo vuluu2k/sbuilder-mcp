@@ -6,10 +6,11 @@ import { fakePlatform } from './helpers/platform.js';
  * and answered with the OPEN page's review findings as if they were its own.
  * And #65: text that sits on a picture is said once, not judged.
  */
-const boxes = vi.hoisted(() => ({ current: [] as unknown[] }));
+const boxes = vi.hoisted(() => ({ current: [] as unknown[], shot: [] as unknown[] }));
 vi.mock('../src/vision/shoot.js', async (orig) => ({
   ...(await orig<typeof import('../src/vision/shoot.js')>()),
-  shoot: async (_url: string, opts: { widths?: number[] }) =>
+  shoot: async (url: string, opts: { widths?: number[]; publicOnly?: boolean }) =>
+    boxes.shot.push([url, opts.publicOnly]) &&
     (opts.widths ?? [390]).map((width) => ({ width, imageBase64: 'eA==', mimeType: 'image/jpeg', boxes: boxes.current })),
 }));
 
@@ -73,6 +74,25 @@ describe('#80 sb_look url: on a different page', () => {
       expect(look.json.findings).toBeDefined();
       expect(look.json.findings_note).toBeUndefined();
       expect(String(look.json.contrast_note)).toMatch(/picture/);
+    } finally {
+      await close();
+    }
+  });
+});
+
+describe('sb_look url: is a caller-chosen address', () => {
+  it('never reaches Chrome as a local file, and is held to public addresses', async () => {
+    boxes.shot = [];
+    const { call, close } = await opened();
+    try {
+      const file = await call('sb_look', { widths: [390], url: 'file:///etc/passwd' });
+      expect(file.isError).toBe(true);
+      expect(boxes.shot).toEqual([]);
+      await call('sb_look', { widths: [390], url: 'https://shop.example/' });
+      expect(boxes.shot).toEqual([['https://shop.example/', true]]);
+      const imported = await call('sb_import', { url: 'file:///etc/passwd' });
+      expect(imported.isError).toBe(true);
+      expect(imported.text).toMatch(/http\(s\)/);
     } finally {
       await close();
     }

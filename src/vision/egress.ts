@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, request as httpRequest, type Server } from 'node:http';
 import { connect, isIP, BlockList, type AddressInfo } from 'node:net';
 import { lookup } from 'node:dns/promises';
 
@@ -81,16 +81,53 @@ let proxy: Promise<{ server: Server; url: string }> | undefined;
 
 /**
  * The process-wide egress proxy (lazy, loopback-bound). HTTPS goes through
- * CONNECT and is dialled to the checked address; a plain-HTTP request is
- * refused — a public storefront is served over https, and refusing http closes
- * the absolute-URI path a redirect to http://127.0.0.1 would take.
+ * CONNECT, plain HTTP arrives as an absolute URI (an import reads http sites
+ * too); both are dialled to the CHECKED address, so a redirect to
+ * http://127.0.0.1 is refused like any other.
+ *
+ * A refused plain-HTTP request is DROPPED, not answered: a 403 body would load as
+ * a page, and an import would store it as the site's own words. Nothing here may
+ * throw from a callback — an uncaught exception ends the MCP process.
  */
 export function egressProxy(): Promise<string> {
   proxy ??= new Promise((resolve, reject) => {
     const server = createServer((req, res) => {
-      res.writeHead(403, { 'content-type': 'text/plain' }).end('sbuilder snapshot: plain http is not fetched');
+      const drop = () => void res.destroy();
+      req.on('error', drop);
+      res.on('error', drop);
+      if (!URL.canParse(req.url ?? '')) return drop();
+      const u = new URL(req.url!);
+      if (u.protocol !== 'http:') return drop();
+      const { 'proxy-connection': _hop, ...headers } = req.headers;
+      void resolvePublic(u.hostname)
+        .then((r) => {
+          if ('refused' in r || res.destroyed) return drop();
+          const up = httpRequest(
+            { host: r.address, port: u.port || 80, path: u.pathname + u.search, method: req.method, headers },
+            (got) => {
+              got.on('error', drop);
+              try {
+                res.writeHead(got.statusCode ?? 502, got.headers);
+                got.pipe(res);
+              } catch {
+                drop();
+              }
+            },
+          );
+          up.on('error', drop);
+          // A `101` closes the upstream with neither an answer nor an error.
+          up.on('close', () => {
+            if (!res.headersSent) drop();
+          });
+          res.on('close', () => up.destroy());
+          req.pipe(up);
+        })
+        .catch(drop);
     });
     server.on('connect', (req, client, head) => {
+      // From the first moment, not once the upstream is up: Chrome resets a tunnel
+      // whose page closed while the name was still resolving.
+      client.on('error', () => client.destroy());
       const m = /^(.+):(\d+)$/.exec(req.url ?? '');
       if (!m) {
         client.end('HTTP/1.1 400 Bad Request\r\n\r\n');
@@ -101,6 +138,7 @@ export function egressProxy(): Promise<string> {
           client.end(`HTTP/1.1 403 Forbidden\r\nX-Refused: ${r.refused}\r\n\r\n`);
           return;
         }
+        if (client.destroyed) return;
         const upstream = connect(Number(m[2]), r.address, () => {
           client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
           if (head.length) upstream.write(head);
@@ -112,8 +150,8 @@ export function egressProxy(): Promise<string> {
           client.destroy();
         };
         upstream.on('error', drop);
-        client.on('error', drop);
-      });
+        client.on('close', drop);
+      }).catch(() => client.destroy());
     });
     server.on('error', reject);
     server.listen(0, '127.0.0.1', () => {
@@ -122,4 +160,40 @@ export function egressProxy(): Promise<string> {
     });
   });
   return proxy.then((p) => p.url);
+}
+
+/** Tab or context options that send every byte through the proxy. See `snapshot` in shoot.ts for each flag. */
+export async function guardedTab() {
+  return { serviceWorkers: 'block' as const, proxy: { server: await egressProxy(), bypass: '<-loopback>' } };
+}
+
+/**
+ * Private addresses are allowed only when the PLATFORM itself is local (dev,
+ * where every storefront is *.localhost) — never steered there by an argument.
+ */
+export function localPlatform(base: string): boolean {
+  const host = new URL(base).hostname;
+  return ['localhost', '127.0.0.1', '[::1]'].includes(host) || host.endsWith('.localhost');
+}
+
+/**
+ * A URL in a tool argument is hostile input: `file:///Users/…` is a door to the
+ * local disk that `transport/localfile.ts` never sees. Checked in the TOOL, since
+ * the vision functions are also handed `data:` pages by tests and scripts.
+ */
+export function requireWebUrl(raw: string): void {
+  if (!URL.canParse(raw) || !/^https?:$/.test(new URL(raw).protocol)) {
+    throw new Error('sbuilder: url must be a full http(s) address.');
+  }
+}
+
+/** Chrome names the tunnel, not the refused address — say which it was. Any other error passes through. */
+export async function explainRefusal(url: string, e: unknown): Promise<unknown> {
+  if (!/net::ERR_(TUNNEL_CONNECTION_FAILED|EMPTY_RESPONSE)/.test((e as Error)?.message ?? '')) return e;
+  const r = await resolvePublic(new URL(url).hostname);
+  return new Error(
+    'refused' in r
+      ? `sbuilder: only a public address can be opened — ${r.refused}.`
+      : 'sbuilder: the page could not be opened: the site did not answer, Chrome refused its plain-http address, or it led to a private address, which is never opened.',
+  );
 }

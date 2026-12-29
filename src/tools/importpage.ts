@@ -2,7 +2,8 @@ import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { text } from '../mcp/response.js';
 import { capture, captureMany, crawlLinks } from '../vision/capture.js';
-import { uploadMedia } from '../transport/media.js';
+import { fetchPublic, uploadMedia } from '../transport/media.js';
+import { requireWebUrl } from '../vision/egress.js';
 import { addSubtree } from '../domains/site/builder.js';
 import { middleEnd } from '../domains/site/traps.js';
 import type { Patch } from '../core/patch.js';
@@ -54,17 +55,16 @@ import type { PageSession } from './page.js';
  * because the caller pasted a link — the same envelope rule this repo keeps for
  * every other secret, applied to the one call that leaves the platform.
  *
+ * Through `fetchPublic`, because a stranger's robots.txt names the next address:
+ * a `Sitemap:` line or a redirect must not reach the operator's own network.
+ *
  * A failure is an ANSWER, not an error: most sites have no robots.txt, plenty
  * have no sitemap, and discovery falls through to the link crawl. Nothing here
  * is worth ending a tool call over.
  */
 async function fetchForeign(ctx: ToolContext, url: string): Promise<string | null> {
-  const f = ctx.fetchImpl ?? fetch;
   try {
-    const res = await f(url, {
-      signal: AbortSignal.timeout(8_000),
-      redirect: 'follow',
-    } as RequestInit);
+    const res = await fetchPublic(ctx, ctx.fetchImpl ?? fetch, url, 8_000);
     if (!res.ok) return null;
     const body = await res.text();
     // A sitemap is text from a stranger. Bounded so a multi-megabyte one costs
@@ -287,6 +287,7 @@ export function registerImportTools(
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
     async ({ url, site_id: given, max_sections, max_images, max_nodes, nav_timeout_ms, upload_images, dry_run }) => {
+      requireWebUrl(url);
       const siteId = siteFor(ctx, given);
       // THE TARGET PAGE MUST BE OPEN, and not only because that is where the
       // nodes go: its own heading, button and section are where the tokens come

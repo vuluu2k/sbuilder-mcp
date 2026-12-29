@@ -44,7 +44,12 @@ One group per file under `src/tools/*.ts`, exporting `registerXTools(server, ctx
    extension allowlist judged on the REAL file, and `confine` for anything that is not a
    plain media file. Every URL this machine fetches goes through `fetchPublic`
    (`src/transport/media.ts`), which checks each resolved address and each redirect hop, and
-   pins the check into the socket's own `lookup` so DNS rebinding meets it too.
+   pins the check into the socket's own `lookup` so DNS rebinding meets it too. Every URL
+   CHROME opens is `requireWebUrl` in the tool (`file://` in a browser is a disk read
+   `guardLocal` never sees) plus `guardedTab()` on the tab (`src/vision/egress.ts`): redirects,
+   frames and scripts all dial through the checking proxy. `sb_look url:` and `sb_import` had
+   neither until 2026-12-29, though `snapshot()` beside them did. And a URL COPIED FROM a
+   stranger's page goes through `unsafeScheme` before it is stored: a button renders any href.
    Never take a file's type from a caller-supplied name. Never echo data a GET read into
    a dry-run preview: `redact()` only knows secret-looking KEY names. Found by a security
    review on 2026-10-10, after v0.82.0 shipped the hole.

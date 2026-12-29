@@ -1,3 +1,4 @@
+import { createSocket } from 'node:dgram';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -134,6 +135,20 @@ describe('tokensFromPage()', () => {
 });
 
 describe('toSpecs()', () => {
+  it('drops an href that would run script on the storefront, and keeps the button', () => {
+    const hrefOf = (href: string, variant: 'link' | 'cta') =>
+      toSpecs([{ kind: 'section', children: [{ kind: 'button', text: 'Mua', href, variant }] }] as never, {})[0]
+        .children![0].children![0].specials;
+    for (const variant of ['link', 'cta'] as const) {
+      for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:alert(1)', 'data:text/html,x']) {
+        expect(hrefOf(bad, variant), bad).toEqual({ text: 'Mua' });
+      }
+      for (const ok of ['https://a.example/x', '/gioi-thieu#a', 'tel:0900', 'mailto:a@b.c']) {
+        expect(hrefOf(ok, variant), ok).toEqual({ text: 'Mua', href: ok });
+      }
+    }
+  });
+
   const page: Captured[] = [
     {
       kind: 'section',
@@ -1147,10 +1162,12 @@ describe.runIf(process.env.SB_BROWSER_TEST === '1')('crawlLinks() and captureMan
   };
 
   let base = '';
+  let hits = 0;
   let server: ReturnType<typeof createServer>;
 
   beforeAll(async () => {
     server = createServer((req, res) => {
+      hits += 1;
       const path = (req.url ?? '/').split('?')[0].replace(/\/$/, '') || '/';
       const body = pages[path];
       res.writeHead(body ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' });
@@ -1166,7 +1183,7 @@ describe.runIf(process.env.SB_BROWSER_TEST === '1')('crawlLinks() and captureMan
   });
 
   it('walks the site\'s own links, in ONE spelling, and spends nothing on what cannot be a page', async () => {
-    const got = await crawlLinks(`${base}/`, { depth: 2, maxVisits: 10, canon: canonFor(`${base}/`) });
+    const got = await crawlLinks(`${base}/`, { depth: 2, maxVisits: 10, canon: canonFor(`${base}/`), allowPrivate: true });
     expect([...got.urls].sort()).toEqual([`${base}/`, `${base}/a`, `${base}/b`, `${base}/c`, `${base}/dup`]);
     // /a and /a/ are one page; the PDF, the cart and the other site are not this
     // crawl's to visit — and each of them would have cost a navigation.
@@ -1182,17 +1199,59 @@ describe.runIf(process.env.SB_BROWSER_TEST === '1')('crawlLinks() and captureMan
   }, 60_000);
 
   it('depth is what decides how far from the entry a page may be', async () => {
-    const shallow = await crawlLinks(`${base}/`, { depth: 1, maxVisits: 10, canon: canonFor(`${base}/`) });
+    const shallow = await crawlLinks(`${base}/`, { depth: 1, maxVisits: 10, canon: canonFor(`${base}/`), allowPrivate: true });
     expect(shallow.urls).not.toContain(`${base}/c`);
-    const deep = await crawlLinks(`${base}/`, { depth: 2, maxVisits: 10, canon: canonFor(`${base}/`) });
+    const deep = await crawlLinks(`${base}/`, { depth: 2, maxVisits: 10, canon: canonFor(`${base}/`), allowPrivate: true });
     expect(deep.urls).toContain(`${base}/c`);
   }, 120_000);
+
+  it('never opens a private address unless a test says so, and never stores a refusal as the page', async () => {
+    const [direct] = await captureMany([`${base}/a`]);
+    expect(direct.ok === false && direct.why).toMatch(/only a public address.*127\.0\.0\.1/);
+    const crawl = await crawlLinks(`${base}/`, { depth: 1, canon: canonFor(`${base}/`) });
+    expect(crawl.unread[0]?.why).toMatch(/only a public address/);
+    // What a stranger's page can do: a frame aimed at the operator's own machine.
+    hits = 0;
+    await captureMany([`data:text/html,<main><section><h1>x</h1></section></main><img src="${base}/a"><iframe src="${base}/a"></iframe>`]);
+    // …or a script that walks the whole tab there: Chrome's error page is not the site.
+    const [walked] = await captureMany([`data:text/html,<h1>x</h1><script>location.href="${base}/a"</script>`]);
+    expect(walked.ok === false && walked.why).toMatch(/never opened|only a public address/);
+    expect(hits).toBe(0);
+  }, 60_000);
+
+  it('a stranger\'s page cannot reach the network around the proxy with WebRTC', async () => {
+    const udp = createSocket('udp4');
+    let packets = 0;
+    udp.on('message', () => (packets += 1));
+    await new Promise<void>((ok) => udp.bind(0, '127.0.0.1', ok));
+    const page =
+      '<main><section><h1>x</h1></section></main><script>const p=new RTCPeerConnection({iceServers:[{urls:"stun:127.0.0.1:' +
+      `${udp.address().port}"}]});p.createDataChannel("a");p.createOffer().then(o=>p.setLocalDescription(o));` +
+      // Keep the DOM moving, so the tab stays open long enough to send.
+      'setInterval(()=>document.body.append("."),50)</script>';
+    try {
+      const [got] = await captureMany([`data:text/html,${encodeURIComponent(page)}`]);
+      expect(got.ok).toBe(true);
+      expect(packets).toBe(0);
+    } finally {
+      udp.close();
+    }
+  }, 60_000);
+
+  it('a map frame is a map only when its address IS one', async () => {
+    const frame = (src: string) => `<main><section><h1>x</h1><iframe width=300 height=200 src="${src}"></iframe></section></main>`;
+    const read = (src: string) => captureMany([`data:text/html,${encodeURIComponent(frame(src))}`]);
+    const [bad] = await read('javascript:void(0)//google.com/maps/embed');
+    expect(JSON.stringify(bad)).not.toContain('"provider":"map"');
+    const [good] = await read('https://www.google.com/maps/embed?pb=1');
+    expect(JSON.stringify(good)).toContain('"provider":"map"');
+  }, 60_000);
 
   it('a page that will not open is an outcome, not the end of the run', async () => {
     // Half the reason to import a site rather than a page is that the caller does
     // not know what is at each URL. Throwing would discard everything that read
     // fine and leave nothing to act on.
-    const got = await captureMany([`${base}/a`, 'http://127.0.0.1:1/nope']);
+    const got = await captureMany([`${base}/a`, 'http://127.0.0.1:1/nope'], { allowPrivate: true });
     expect(got[0].ok).toBe(true);
     expect(got[0].ok && got[0].result.sections.length).toBe(1);
     expect(got[1].ok).toBe(false);

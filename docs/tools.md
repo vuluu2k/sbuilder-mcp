@@ -1110,6 +1110,7 @@ when the other save touched none of its nodes, and refused loudly when it did.
 | `with_boxes` | boolean? | Defaults to true |
 | `box_depth` | number? | Boxes for nodes down to this depth in the tree. Default 2, max 8 |
 | `node_id` | string? | Frame just this element instead of the whole page |
+| `url` | string? | Shoot this address instead of the draft preview. `http(s)` only, and only a public address unless `SB_API` itself is local |
 | `format` | `"jpeg"` \| `"png"`? | `jpeg` (default) is smaller and faster; `png` for pixel-exact colour |
 
 **It photographs the SETTLED page.** Every animation is stopped before the shutter opens,
@@ -2619,6 +2620,11 @@ otherwise would spend the agent's attention on what it cannot know.
 
 Read a page from any public URL and add its structure and content to the **open page**, as
 real elements dressed in **this page's** tokens.
+
+**Public `http(s)` addresses only**, here and in `sb_import_site`. `file://`, `localhost` and
+private networks are refused, and so is a page that redirects to one. A link whose scheme is not
+`http`, `https`, `mailto` or `tel` (`javascript:` above all) is dropped: the button arrives
+without it.
 
 | Arg | Type | Notes |
 | --- | --- | --- |

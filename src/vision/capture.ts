@@ -1,5 +1,6 @@
 import type { Browser, Page } from 'playwright-core';
 import { ChromeStalled, deadline, launchChrome, release, settleDom } from './shoot.js';
+import { explainRefusal, guardedTab } from './egress.js';
 import type { Captured } from '../domains/site/importmap.js';
 
 /**
@@ -281,10 +282,11 @@ function capturePage(limits: { maxSections: number; maxImages: number; maxTextCh
     if (m) return { provider: 'youtube', videoId: m[1] };
     m = /player\.vimeo\.com\/video\/(\d+)/.exec(u);
     if (m) return { provider: 'vimeo', videoId: m[1] };
-    if (/(?:google\.[a-z.]+|maps\.google\.[a-z.]+)\/maps?\/embed/.test(u)) {
+    // ANCHORED: these two keep the whole address, and `javascript:…//google.com/maps/embed` matched.
+    if (/^(?:https?:)?\/\/(?:www\.|maps\.)?google\.[a-z.]+\/maps?\/embed/.test(u)) {
       return { provider: 'map', src: raw };
     }
-    if (/w\.soundcloud\.com\/player/.test(u)) return { provider: 'soundcloud', src: raw };
+    if (/^(?:https?:)?\/\/w\.soundcloud\.com\/player/.test(u)) return { provider: 'soundcloud', src: raw };
     return null;
   };
 
@@ -1519,10 +1521,17 @@ async function readPage<T>(
   work: (page: Page) => Promise<T>,
   navMs = NAV_TIMEOUT_MS,
   settleMs?: number,
+  allowPrivate = false,
 ): Promise<T> {
   let page: Page | undefined;
   try {
-    page = await deadline(browser.newPage({ viewport: { width, height: 900 } }), 'open a tab');
+    // EVERY BYTE THROUGH THE EGRESS PROXY: the page belongs to someone else, so a
+    // redirect or a script of theirs can aim this Chrome at the operator's network,
+    // and what it lands on is stored as page content.
+    page = await deadline(
+      browser.newPage({ viewport: { width, height: 900 }, ...(allowPrivate ? {} : await guardedTab()) }),
+      'open a tab',
+    );
     // `domcontentloaded`, NOT `load`, and `settleDom` does the rest.
     //
     // `load` waits for every SUBRESOURCE — including third-party iframes, which
@@ -1548,7 +1557,13 @@ async function readPage<T>(
     await settleDom(page, settleMs);
     // Bounded by the page's own budget: a dense page reads in seconds, and an
     // evaluate on a Chrome wedged after the tab opened never answers at all.
-    return await deadline(work(page), 'read the page', navMs);
+    const got = await deadline(work(page), 'read the page', navMs);
+    // A script that walked the tab to a dead or refused address leaves CHROME'S OWN
+    // error page there, which reads like any other page and is not the site's.
+    if (page.url().startsWith('chrome-error:')) throw new Error('net::ERR_EMPTY_RESPONSE');
+    return got;
+  } catch (e) {
+    throw allowPrivate ? e : await explainRefusal(url, e);
   } finally {
     if (page) await deadline(page.close(), 'close a tab').catch(() => undefined);
   }
@@ -1590,6 +1605,8 @@ export interface CaptureOpts {
    * made — and that is not an error, which is why it needs saying out loud.
    */
   settleMs?: number;
+  /** For a test's own local server only — NEVER a tool argument. */
+  allowPrivate?: boolean;
 }
 
 /**
@@ -1629,6 +1646,7 @@ export async function capture(url: string, opts: CaptureOpts = {}): Promise<Capt
         (page) => page.evaluate(capturePage, limits) as Promise<CaptureResult>,
         opts.navTimeoutMs,
         opts.settleMs,
+        opts.allowPrivate,
       ),
     );
   // A wedged Chrome (see `deadline` in shoot.ts) is released by `withBrowser`;
@@ -1673,6 +1691,7 @@ export async function captureMany(urls: string[], opts: CaptureOpts = {}): Promi
               (page) => page.evaluate(capturePage, limits),
               opts.navTimeoutMs,
               opts.settleMs,
+              opts.allowPrivate,
             )) as CaptureResult;
             out.push({ url: urls[i], ok: true, result });
           } catch (e) {
@@ -1756,6 +1775,8 @@ export async function crawlLinks(
      * platform folds them.
      */
     canon: (url: string) => string | null;
+    /** For a test's own local server only — NEVER a tool argument. */
+    allowPrivate?: boolean;
   },
 ): Promise<{
   urls: string[];
@@ -1784,7 +1805,15 @@ export async function crawlLinks(
         if (visited >= maxVisits) break;
         visited += 1;
         try {
-          const got = await readPage(browser, url, 1440, (page) => page.evaluate(linksOnPage));
+          const got = await readPage(
+            browser,
+            url,
+            1440,
+            (page) => page.evaluate(linksOnPage),
+            undefined,
+            undefined,
+            opts.allowPrivate,
+          );
           if (got.title) titles.set(url, got.title);
           if (got.canonical) {
             const c = opts.canon(got.canonical);

@@ -5,6 +5,7 @@ import { isGlobal } from './traps.js';
 import { stickySeeds } from './sticky.js';
 import { TEXT_STYLE_KEYS } from '../../catalog/elements.generated.js';
 import { normalizeUrl } from './discover.js';
+import { unsafeScheme } from './writecheck.js';
 import { ICON_NAMES } from '../../catalog/icons.generated.js';
 import { groundOf, type Ground } from './theme.js';
 import type { StarterTheme } from '../../catalog/theme-types.js';
@@ -644,6 +645,10 @@ function shape(c: Captured, t: PageTokens): NodeSpec | null {
     case 'button': {
       const text = c.text?.trim();
       if (!text) return null;
+      // SOMEBODY ELSE'S HREF, and the renderer escapes it without reading its scheme:
+      // `javascript:` would run on the merchant's own storefront. Same allow-list
+      // the platform applies to a rich-text link; the button stays, linkless.
+      const href = c.href && unsafeScheme(c.href) === null ? c.href : undefined;
       // TWO KINDS OF LINK, and giving them one look was wrong in both
       // directions. Painting every link produced 38 pink pills out of a
       // documentation sidebar; dropping the unpainted ones lost a whole page of
@@ -653,7 +658,7 @@ function shape(c: Captured, t: PageTokens): NodeSpec | null {
       if (c.variant === 'link') {
         return {
           type: 'button',
-          specials: { text, ...(c.href ? { href: c.href } : {}) },
+          specials: { text, ...(href ? { href } : {}) },
           style: {
             width: 'fit-content',
             backgroundColor: 'transparent',
@@ -666,7 +671,7 @@ function shape(c: Captured, t: PageTokens): NodeSpec | null {
       }
       return {
         type: 'button',
-        specials: { text, ...(c.href ? { href: c.href } : {}) },
+        specials: { text, ...(href ? { href } : {}) },
         style: {
           width: 'fit-content',
           ...(t.buttonBg ? { backgroundColor: t.buttonBg } : {}),
