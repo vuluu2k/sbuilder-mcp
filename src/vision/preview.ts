@@ -1,6 +1,7 @@
 import { request } from '../transport/http.js';
 import { siteToken } from '../tools/credentialpick.js';
 import type { ToolContext } from '../tools/context.js';
+import { onSharedHost } from '../domains/site/freeaddress.js';
 
 /**
  * Mint a signed link to this page's DRAFT preview.
@@ -35,4 +36,20 @@ export async function previewUrl(
   // Playwright throws "Cannot navigate to invalid URL", which is where this was
   // found — running it, not reading it.
   return new URL(link, ctx.base).toString();
+}
+
+// The yes/no only, never the link or its token. A domain added mid-process is seen on restart.
+const known = new WeakMap<ToolContext, Map<string, boolean>>();
+
+/** Whether this shop lives on the shared host only. A link that cannot be minted answers no, unremembered. */
+export async function freeAddressOnly(ctx: ToolContext, siteId: string, pageId: string): Promise<boolean> {
+  const sites = known.get(ctx) ?? new Map<string, boolean>();
+  known.set(ctx, sites);
+  try {
+    const answer = sites.get(siteId) ?? onSharedHost(await previewUrl(ctx, siteId, pageId));
+    sites.set(siteId, answer);
+    return answer;
+  } catch {
+    return false;
+  }
 }

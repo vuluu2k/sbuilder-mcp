@@ -1817,6 +1817,10 @@ cần so từng byte. Nó trả về `serving`, các band `missing` nếu có, `
 bản sao của người khác còn có thể khác trong bao lâu. Một phép kiểm KHÔNG CHẠY ĐƯỢC được báo
 tách khỏi một trang không phục vụ đúng: lúc đó publish đã thành công rồi.
 
+**Địa chỉ shop có thể là một đường dẫn.** Trên host dùng chung nó là `https://shops.example/<slug>`,
+nên `verify` nối trang vào toàn bộ phần đứng trước `/_wb/preview`, kể cả đường dẫn. Ở dạng đó nó
+cũng bỏ qua các band mà host này không bao giờ render (`custom-code`, `code-component`, app block).
+
 **Lan truyền, trước khi xảy ra (TTG gap #66).** Dry run tính đúng cái `cascadeTargets` của nền
 tảng sẽ thêm: các global mà trang được publish hiện, `rev` của từng master, và `globalRev` /
 `overlayRev` đóng trên mỗi trang live. `would_cascade` liệt kê `{pageId, name, because}`;
@@ -2292,6 +2296,12 @@ Khác với chuyện trang có lưu được hay không: một tài liệu lưu 
 publish ra một cái hộp rỗng. Trả về `{ page, findings, fixes, findings_notice? }`, theo thứ tự
 tài liệu. `page` là trang đã được review; truyền `page_id` để từ chối mọi trang khác — client có thể
 gửi một `sb_page_open` gọi song song tới SAU review, và review khi đó chấm trang trước đó.
+
+**Địa chỉ miễn phí.** Shop chỉ nằm trên host dùng chung thì không render `custom-code`,
+`code-component` hay app block. `sb_review` liệt kê chúng ở `free_address` kèm cách sửa (thêm tên
+miền riêng, hoặc dùng element gốc); `sb_add` nói một lần mỗi tiến trình, `sb_function` cũng vậy, vì
+`/_wb/fn/*` chỉ trả lời trên tên miền riêng. Các tool biết điều này nhờ link preview của trang đang
+mở có đường dẫn, và im lặng khi không mở trang nào hoặc không tạo được link.
 
 **Nền tảng cũng review.** Bên cạnh các kiểm tra của chính nó, `sb_review` gửi tài liệu đang mở tới
 `POST /api/sites/{siteId}/ai/review` (platform v1.0.522; chỉ báo, không ghi gì) và gộp những gì

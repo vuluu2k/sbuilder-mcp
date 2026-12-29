@@ -5,7 +5,9 @@ import { composeWarnings, type ComposeWarning } from '../domains/site/findings.j
 import { text } from '../mcp/response.js';
 import { isSourceStale, loadSource, saveSource, sourcePath } from '../transport/pages.js';
 import { PAGE_SOURCE_OP } from './undo.js';
-import { previewUrl } from '../vision/preview.js';
+import { freeAddressOnly, previewUrl } from '../vision/preview.js';
+import { appBlockRoot } from '../core/tree.js';
+import { FREE_ADDRESS_FIX, onSharedHost, ownDomainOnly, shopAddress } from '../domains/site/freeaddress.js';
 import { bandIds, proveLive, type LiveProof } from '../domains/site/liveproof.js';
 import { canvasVerdict, cascadePreview, driftOf, type Master } from '../domains/site/pagestate.js';
 import { PageDoc, type OutlineNode } from '../domains/site/document.js';
@@ -1859,8 +1861,10 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       // Each node with its PARENT's type, so a hint about placement stays silent
       // when the placement is right (accordion-content under an accordion).
       const placed: Array<{ type: string; parent?: string }> = [];
+      let needsDomain = false;
       const walkSpec = (n: NodeSpec, parent?: string): void => {
         placed.push({ type: n.type, parent });
+        needsDomain ||= ownDomainOnly(n.type, n.specials);
         for (const c of n.children ?? []) walkSpec(c, n.type);
       };
       walkSpec(spec as NodeSpec, d.doc.nodes[parent_id]?.data.type);
@@ -1872,6 +1876,12 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         .map((h) => say(`inert:${h.type}`, h.note))
         .filter((n): n is string => !!n)
         .join(' ');
+      // The link is minted only for such an element, and only until this is said.
+      let free_address: string | undefined;
+      const here = session.page();
+      if (needsDomain && here && ctx.notices.peek('free-address', 'x') && (await freeAddressOnly(ctx, here.siteId, here.pageId))) {
+        free_address = say('free-address', `custom-code, code-component and app blocks do not run on this shop's free address: ${FREE_ADDRESS_FIX}.`);
+      }
       // Keys an element does not read, and values it does not know — on EVERY
       // node of the nested spec, as each will be born. Warned, still written.
       const found = sayChecks([...specCheck(spec, idOf, [parent_id, ...ancestors(d.doc, parent_id)].map((a) => d.doc.nodes[a] as HiddenSlots)), ...session.formChecks(patches)], say);
@@ -1918,6 +1928,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           patches: patches.length,
           ...(refuse ? { would_refuse: refuse } : {}),
           ...(inert ? { inert } : {}),
+          ...(free_address ? { free_address } : {}),
           ...checks,
           ...base_only,
           ...filterOut,
@@ -1933,6 +1944,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         ...(Object.keys(satellites).length ? { satellites } : {}),
         rev: d.rev,
         ...(inert ? { inert } : {}),
+        ...(free_address ? { free_address } : {}),
         ...checks,
         ...base_only,
         ...filterOut,
@@ -2528,11 +2540,18 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           // An older platform has no looks: nothing to say, never a failed review.
         }
       }
+      // An app block is named by its root; what it holds goes with it.
+      let muted = Object.values(doc.doc.nodes)
+        .filter((n) => ownDomainOnly(n.data.type, n.specials) && (appBlockRoot(doc.doc, n.id) ?? n.id) === n.id)
+        .map((n) => ({ id: n.id, type: n.data.type }));
+      const here = session.page();
+      if (muted.length && !(here && (await freeAddressOnly(ctx, here.siteId, here.pageId)))) muted = [];
       // Clean = no finding a visitor meets; `advice` (maintenance) rides beside the verdict.
-      const clean = !field.findings;
+      const clean = !field.findings && !muted.length;
       return text({
         page: open,
         ...(clean ? { findings: [], verdict: 'Nothing a visitor would notice on this page.' } : {}),
+        ...(muted.length ? { free_address: { problem: "not rendered on this shop's free address", nodes: muted, fix: FREE_ADDRESS_FIX } } : {}),
         ...field,
         ...store,
       });
@@ -3587,12 +3606,22 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
       let live: LiveProof | undefined;
       if (verify) {
         const row = (res.published ?? []).find((p) => p.pageId === page_id);
-        const ids = bandIds((row as { document?: unknown } | undefined)?.document);
+        let ids = bandIds((row as { document?: unknown } | undefined)?.document);
         try {
-          // The storefront ORIGIN, taken from the page's own preview link
-          // rather than guessed: a site may have a custom domain, and this is
-          // the one place the platform states where its pages are served from.
-          const origin = new URL(await previewUrl(ctx, site_id, page_id)).origin;
+          // The shop's ADDRESS, taken from the page's own preview link rather
+          // than guessed: it may be a custom domain or a path on a shared host,
+          // and this is the one place the platform states where pages are served.
+          const preview = await previewUrl(ctx, site_id, page_id);
+          const shop = shopAddress(preview);
+          // A path means the shared host, which never renders these: a band the
+          // visitor is not sent is not a band that failed to publish.
+          let leftOut = 0;
+          if (onSharedHost(preview)) {
+            const nodes = (row as { document?: { nodes?: Record<string, { data?: { type?: string }; specials?: Record<string, unknown> }> } } | undefined)?.document?.nodes;
+            const all = ids.length;
+            ids = ids.filter((id) => !ownDomainOnly(nodes?.[id]?.data?.type, nodes?.[id]?.specials));
+            leftOut = all - ids.length;
+          }
           const slug = typeof row?.slug === 'string' ? row.slug : '';
           // AN ENTITY TEMPLATE HAS NO ADDRESS OF ITS OWN (TTG gap #68): its slug
           // answers 200 with nothing bound. Check one REAL record's URL instead.
@@ -3609,7 +3638,12 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             };
           } else {
             const path = route ? route.replace('{slug}', encodeURIComponent(entitySlug!)) : row?.isHomepage || slug === '' ? '/' : `/${slug}`;
-            live = await proveLive(origin + path, ids, ctx.fetchImpl ?? fetch);
+            live = await proveLive(shop + path, ids, ctx.fetchImpl ?? fetch);
+            if (leftOut) {
+              const said = `${leftOut} band${leftOut > 1 ? 's' : ''} left out of the check: a free address never renders ${leftOut > 1 ? 'them' : 'it'}.` +
+                (ids.length ? '' : ' Nothing on this page can be checked there.');
+              live.note = live.note ? `${said} ${live.note}` : said;
+            }
           }
         } catch (e) {
           live = {

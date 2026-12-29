@@ -1862,6 +1862,10 @@ contain anyway. It reports `serving`, any `missing` bands, the `etag`, and `max_
 is how long somebody else's copy may still differ. A check that could not RUN is reported
 apart from a page that is not serving: the publish already succeeded by then.
 
+**A shop's address may be a path.** On the shared host it is `https://shops.example/<slug>`, so
+`verify` joins the page onto everything before `/_wb/preview`, path included. There it also leaves
+out bands that host never renders (`custom-code`, `code-component`, app blocks).
+
 **The cascade, before it happens (TTG gap #66).** The dry run computes what the platform's
 `cascadeTargets` would add: the globals the published page shows, each master's `rev`, and every
 live page's stamped `globalRev` / `overlayRev`. `would_cascade` lists `{pageId, name, because}`;
@@ -2342,6 +2346,12 @@ Distinct from whether the page saves: a perfectly storable document can publish 
 box. Returns `{ page, findings, fixes, findings_notice? }`, in document order. `page` is the page
 it reviewed; pass `page_id` to refuse any other — a client can deliver a batched `sb_page_open`
 AFTER the review, which then reviews the previous page.
+
+**Free address.** A shop that lives only on the shared host does not render `custom-code`,
+`code-component` or app blocks. `sb_review` lists them under `free_address` with the fix (add an
+own domain, or use native elements); `sb_add` says it once per process, and so does `sb_function`,
+because `/_wb/fn/*` answers only on an own domain. The tools know it from the open page's preview
+link having a path, and stay silent when there is no page open or the link cannot be minted.
 
 **The platform reviews it too.** Beside its own checks, `sb_review` sends the open document to
 `POST /api/sites/{siteId}/ai/review` (platform v1.0.522; report-only, nothing is written) and

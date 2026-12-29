@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import type { PageSession } from './page.js';
+import { freeAddressOnly } from '../vision/preview.js';
+import { FREE_ADDRESS_FIX } from '../domains/site/freeaddress.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { text } from '../mcp/response.js';
 import { request, redact, redactSecretBody, ApiError } from '../transport/http.js';
@@ -82,7 +85,7 @@ const brief = (f: Fn) => ({
   ...(f.compileError ? { compile_error: f.compileError } : {}),
 });
 
-export function registerFunctionTools(server: McpServer, ctx: ToolContext): void {
+export function registerFunctionTools(server: McpServer, ctx: ToolContext, pages: PageSession): void {
   server.registerTool(
     'sb_function',
     {
@@ -117,6 +120,14 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext): void
       const call = (method: string, path: string, body?: unknown, query?: Record<string, string | number | undefined>) =>
         explained(request({ base: ctx.base, method, path, token, body, query, fetchImpl: ctx.fetchImpl }));
       const dry = a.dry_run !== false;
+      // Said once, and only with a page of THIS site open to mint the link from.
+      const free = async (preview = false) => {
+        const here = pages.page();
+        if (here?.siteId !== siteFor(ctx, a.site_id) || !ctx.notices.peek('free-address-fn', 'x')) return {};
+        if (!(await freeAddressOnly(ctx, here.siteId, here.pageId))) return {};
+        const note = ctx.notices[preview ? 'peek' : 'once']('free-address-fn', `functions do not answer on this shop's free address: ${FREE_ADDRESS_FIX}.`);
+        return note ? { free_address: note } : {};
+      };
       const item = (id: string) => `${base}/${encodeURIComponent(id)}`;
       const read = async (id: string) => {
         const f = ((await call('GET', item(id))) as { function?: Fn }).function;
@@ -135,11 +146,11 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext): void
       switch (a.action) {
         case 'list': {
           const got = (await call('GET', base)) as { functions?: Fn[] };
-          return text({ functions: (got.functions ?? []).map(brief) });
+          return text({ functions: (got.functions ?? []).map(brief), ...(await free()) });
         }
         case 'get': {
           const f = await read(needId('get'));
-          return text({ function: { ...brief(f), content: f.content, updatedAt: f.updatedAt } });
+          return text({ function: { ...brief(f), content: f.content, updatedAt: f.updatedAt }, ...(await free()) });
         }
         case 'usage': {
           const u = ((await call('GET', `${base}/usage`)) as { usage?: { limit?: number } }).usage;
@@ -198,7 +209,7 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext): void
           const note = ctx.notices.once('function_quota', QUOTA_NOTICE);
           const { memoryBytes, ...result } = r;
           void memoryBytes;
-          return text({ result, ...(note ? { note } : {}) });
+          return text({ result, ...(note ? { note } : {}), ...(await free()) });
         }
         case 'set':
           break;
@@ -236,6 +247,7 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext): void
       }
       if (dry) {
         return text({
+          ...(await free(true)),
           dry_run: true,
           would_send: redact({ method, path, body: { ...body, content: `${String(body.content).length} chars` } }),
           ...(changes ? { changes } : {}),
@@ -245,6 +257,7 @@ export function registerFunctionTools(server: McpServer, ctx: ToolContext): void
       const kept = a.id ? 'source stored; the route keeps serving the previous build, if one existed' : 'source stored; the route serves nothing until a build succeeds';
       const { compile_error, ...row } = f ? brief(f) : { compile_error: undefined };
       return text({
+        ...(await free()),
         ...(compile_error ? { compile_error: `${compile_error} — ${kept}` } : {}),
         [a.id ? 'updated' : 'created']: f ? row : a.id ?? null,
         ...(changes ? { changes } : {}),

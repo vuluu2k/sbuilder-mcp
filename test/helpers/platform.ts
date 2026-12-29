@@ -1,5 +1,6 @@
 import { Session } from '../../src/transport/auth.js';
 import { connectedClient } from '../harness.js';
+import type { ToolContext } from '../../src/tools/context.js';
 
 /**
  * A SMALL STATEFUL PLATFORM: page sources that a PUT really changes, so a
@@ -54,11 +55,11 @@ export function fakePlatform(extra: (method: string, path: string, body: unknown
     forms,
     writes,
     /** `wrap` sees every request first (order, delay) and hands it on to the fake. */
-    async connect(wrap: (f: typeof fetch) => typeof fetch = (f) => f) {
+    async connect(wrap: (f: typeof fetch) => typeof fetch = (f) => f, over: Partial<ToolContext> = {}) {
       const fetched = wrap(fetchImpl);
       const session = new Session('http://x', fetched);
-      (session as unknown as { access: string }).access = 'jwt';
-      const { client, close } = await connectedClient({ fetchImpl: fetched, session });
+      if (!over.apiKey) (session as unknown as { access: string }).access = 'jwt';
+      const { client, close } = await connectedClient({ fetchImpl: fetched, session, ...over });
       const call = async (name: string, args: Record<string, unknown>) => {
         const res = (await client.callTool({ name, arguments: args })) as {
           isError?: boolean;
