@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.150.0] - 2026-12-29
+
+### Added
+- `sb_add` and `sb_set` can now set the card width of a swiped row on a `list-dataset` element with `config.itemWidth` (80 to 1200 px, per breakpoint, never wider than 85% of the row).
+- `sb_add` and `sb_set` can now add previous and next buttons under a swiped row on a `list-dataset` element with `config.swipeArrows`, per breakpoint and off unless set.
+
+### Changed
+- `sb_outline` now accepts a `depth` of up to 10 tree levels instead of 6.
+- The bundled platform catalog is regenerated from web_builder v1.0.569.
+
 ## [0.149.2] - 2026-12-29
 
 ### Fixed

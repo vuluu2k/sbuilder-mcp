@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.150.0] - 2026-12-29
+
+### Added
+- `sb_add` và `sb_set` nay đặt được độ rộng thẻ của hàng vuốt ngang trên phần tử `list-dataset` bằng `config.itemWidth` (từ 80 đến 1200 px, theo từng breakpoint, không bao giờ rộng quá 85% của hàng).
+- `sb_add` và `sb_set` nay thêm được nút lùi và tiến bên dưới hàng vuốt ngang trên phần tử `list-dataset` bằng `config.swipeArrows`, theo từng breakpoint và tắt nếu không đặt.
+
+### Changed
+- `sb_outline` nay nhận `depth` tối đa 10 cấp của cây thay vì 6.
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.569.
+
 ## [0.149.2] - 2026-12-29
 
 ### Fixed
