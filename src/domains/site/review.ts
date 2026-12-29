@@ -10,6 +10,7 @@ import { ICON_KEYS } from '../../catalog/icons.generated.js';
 import { ELEMENTS, BINDING_SOURCES, PRESENT_ONLY_SOURCES, BOUND_SPECIALS , FIRST_CHILD_ONLY, SATELLITE_RULES, ELEMENT_SEEDS } from '../../catalog/elements.generated.js';
 import type { PageDoc } from './document.js';
 import { fill } from './findings.js';
+import { lookFindings } from './looks.js';
 import { groundOf, presetLayer, resolveVars, type Ground } from './theme.js';
 import type { StarterTheme } from '../../catalog/theme-types.js';
 import {
@@ -880,6 +881,8 @@ export function reviewDesign(
         });
       }
     }
+
+    out.push(...lookFindings(d.nodes, id));
 
     // COLLECTIONS RECORD LISTS (web_builder PR #117). Three silent shapes:
     //   - a record list naming no collection: recordfeed.go:80-82 `continue`s, so

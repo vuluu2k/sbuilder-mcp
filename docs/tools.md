@@ -123,6 +123,21 @@ ingested from a URL**: `POST /api/media/{siteId}/from-url` runs the same ingest 
 door does, one hop instead of downloading and re-uploading it. A `name` in the body also names
 the stored file, so it is visible in the public address; the extension comes from the fetched file.
 
+### Making looks (shop the look)
+
+A look is an outfit the merchant puts together: one photo with numbered pins, the products in it,
+and one `discountPercent` for buying the whole set. The two calls that write one
+(`POST …/looks` and `PUT …/looks/{id}`) carry a `look_traps` note. **Pins are tenths of a
+percent**: `pinX` / `pinY` run 0..1000, so the middle of the photo is 500, and 50 is accepted and
+lands at 5%. Send both, or neither for a piece the photo does not show. **`status: "published"`
+needs an image and at least one item**, and only published looks reach a page. **A PUT replaces the
+whole look**, so send every item back. Send `imageWidth` and `imageHeight` with the image, so the
+photo holds its place while it loads.
+
+Work in this order: products, then looks, then the page. A look names its products by id, and a
+look list with no published look shows only its empty state. `sb_look_carousel` (see "Built-in
+layouts") is the block that shows them.
+
 ### Selling event tickets
 
 An event is **not** a product you create. The `tickets` app owns events, sessions and ticket
@@ -504,7 +519,7 @@ call carries the same two fields beside `set`.
 | `limit` | number? | Default 8, max 60 |
 | `detail` | boolean? | Add `useWhen`, `avoidWhen`, `contentTips` to every match |
 
-Searches the platform's own AI hints across all 125 elements. Each match is
+Searches the platform's own AI hints across all 126 elements. Each match is
 `{ type, label, category, description }`, plus `isContainer: true` / `isRootOnly: true`
 only when true — four fields to **choose** by. The hints themselves, written by the platform
 team for exactly this purpose, come with `sb_traits_for` for the element chosen, or on every
@@ -1607,6 +1622,11 @@ row's answer text is one lookup away instead of a whole `sb_outline`. Past 40 co
 map is capped: `copies` holds the copy and its direct children, `copied` the full count, and
 `copies_truncated: true` says a deeper `sb_outline` reads the rest.
 
+**A copied section's own pointers follow the copy.** A setting or an event that names another node
+inside the copied section now names that node's copy: a look list's `focusPanelId`, an event's
+`targetId`, a filter's targets, a menu row's `panelId`. They used to keep naming the original, so
+the copy drove the original. A pointer to a node outside the section is kept as it was.
+
 **Onto another page — the editor's copy/paste.** `to_page_id` puts the copy on that page
 instead (`parent_id`, `index` optional; the default is ROOT, before a global footer), and
 `to_site_id` on another site. The parent gets the same checks `sb_add` gives one. A dry run
@@ -1660,7 +1680,7 @@ The patterns are built as capture trees through the same mapper an import goes t
 one inherits its answers to rules 0, 1 and 3 — the page's tokens, a stack breakpoint on every
 row, and a column that is as tall as its content once the row stacks.
 
-**Four of the eleven are STORE-shaped**, closing a gap this repo's own first seven left open one
+**Four of the first eleven are STORE-shaped**, closing a gap this repo's own first seven left open one
 level up: a store builder shipped hero/feature/stats/CTA/gallery/FAQ layouts and not one of them
 was a shop. `sb_product_shelf` and `sb_category_strip` are a real `list-dataset` repeater bound
 to the catalogue — never static tiles wearing product photos, which is a shop where every price
@@ -1682,6 +1702,14 @@ one honestly means the multi-step write `sb_store action:"form"` already owns (c
 whole → save the field document), not a `NodeSpec` a pattern can compose offline. Shipping a
 `form` node with no `formId`, or an input with a button that submits nowhere, is exactly the
 class of convincing-but-inert element this repo's `INERT_ON_ADD` table exists to stop adding.
+
+**`sb_look_carousel` sells whole outfits.** It is the editor's own look list block, captured when
+the catalog is generated and copied in under a heading, with its text in the page's heading
+colour. The photo with its pins stands in the middle and the looks on each side are faded. A panel
+beside it (below it on tablet and mobile) lists the pieces, each with its size choice and its own
+add-to-cart button, then the total and one "Buy the look" button for the set. It shows the site's
+PUBLISHED looks and needs three or more to go round. The answer says so in `needs`, in the dry run
+and in the real run, because the block is placed even when the site has no look yet.
 
 **What a built-in reads, and what it answers (TTG gaps #64, #71, #77).** The page's tokens skip any
 band on an inverted ground — a dark colour, a theme var, and now a PICTURE (`backgroundImage`, a
@@ -2335,6 +2363,8 @@ endpoint (404) or a failed call leaves the review local-only and says so in ONE 
 | `dead_binding_source` | A source the renderer never provides — shows the placeholder forever. A `record.*` source counts only as `record.fld_<16 hex>` / `record.html.fld_<16 hex>` / `record.money.fld_<16 hex>` / `record.(money.)agg.<key>` / `record.(money.)ref.<fld>.<fld>` / `record.id` / `record.url`, and only the html form into `specials.boundHtml` |
 | `card_source_unset` | A `dataset-block` naming no `config.datasetSource` inside a non-product list — it binds `product.url`, which never resolves there, so the published card is not clickable. Fix: set the list's source on the card (`sb_add` now does this itself) |
 | `record_list_unsourced` | A `list-dataset` with `datasetSource: "record"` and no `config.recordCollectionId` — no rows are fetched, a visitor sees only the empty state |
+| `look_no_card` | A part of a look with no look to read. The NEAREST list above it decides, because each list hands its cards its own row: a `look.*` binding, a list of pieces (`collectionType: "look_items"`) or a "Buy the look" button belongs in the card of a look list (`datasetSource: "look"`), and a piece number inside the list of pieces. It shows nothing, or the click buys nothing |
+| `focus_panel_dead` | A `focus` list whose `config.focusPanelId` lifts nothing out, because the id is not a DIRECT child of the list's card. The panel stays inside every card |
 | `hardcoded_dataset` | A `custom-code` script carrying ≥4 flat records with one key set (`const DATA = {hotels:[…]}`) — a data table kept in code; move it to a Collection + record list (maintenance) |
 | `record_option_invalid` | A choice field with `optionSource: "record"` naming no collection, a label that is not a field ID, or a parent that is not a record-sourced `form-select` — it shows only its placeholder or never narrows |
 | `record_aggregate_invalid` | `config.recordAggregates` malformed (the list publishes EMPTY), or a `whenNone: "hide"` aggregate on a list with no empty state |
@@ -2425,6 +2455,12 @@ tones, never French â ê ô) and the site's `locale` is not `vi`. `<html lang>`
 from the locale, so the page is read aloud and indexed in the wrong language, and nothing on the
 page shows it. The fix it names is `sb_theme locale:"vi"`. The reverse (English copy on a `vi`
 site) is never warned: one page of product and brand names is not evidence of a wrong locale.
+
+**And whether the site has looks to show**, under `looks`, only when the page holds a look list. It
+speaks when the site has no published look (visitors see the empty state), and when a `focus` list
+has one or two (it needs three for a neighbour on each side and to go round). It is silent with
+three or more, with one or two in any other layout, and when the looks cannot be read. It is not a
+finding, so it can stand beside a clean verdict.
 
 **And what stands between this store and a paid order**, under `store_gaps`, with a
 `store_notice` said once per process. These are the platform's OWN readiness rules, and they
@@ -2542,10 +2578,10 @@ reading the document cannot find:
 
 | Code | Measured |
 | --- | --- |
-| `off_canvas` | Content past the viewport; on a phone it also drags a horizontal scrollbar across the page. A `visibility:hidden` box still lays out, so a CLOSED absolute dropdown panel or reveal-on-hover child that overhangs is reported here too ("Hidden, yet still laid out") |
-| `wider_than_viewport` | A `fixed`/`sticky`/`absolute` box overhanging the viewport by more than 1px, with its width against the viewport's — a 400px fixed panel on a 390px phone. The platform's static CSS caps the cart and menu drawers at `max-width:100%` (v1.0.187), so an open drawer at the viewport's width is silent; one still reported carries its own `maxWidth` that outranks the cap. The fix is `maxWidth: "100%"` at mobile. A hidden box (`visibility` not `visible`) inside a `fixed` layer is never judged, so a closed drawer parked off-screen is silent; a hidden box elsewhere still widens the page and is `off_canvas`. `aria-hidden` hides nothing from the eye and is not read |
+| `off_canvas` | Content past the viewport; on a phone it also drags a horizontal scrollbar across the page. A `visibility:hidden` box still lays out, so a CLOSED absolute dropdown panel or reveal-on-hover child that overhangs is reported here too ("Hidden, yet still laid out"). A card waiting in a track that scrolls sideways (a carousel) is not reported, as long as the track itself is on the screen and scrolling it can show the card whole; what an `overflow:hidden` box cuts off still is, because nobody can scroll to it |
+| `wider_than_viewport` | A `fixed`/`sticky`/`absolute` box overhanging the viewport by more than 1px, with its width against the viewport's — a 400px fixed panel on a 390px phone. The platform's static CSS caps the cart and menu drawers at `max-width:100%` (v1.0.187), so an open drawer at the viewport's width is silent; one still reported carries its own `maxWidth` that outranks the cap. The fix is `maxWidth: "100%"` at mobile. A hidden box (`visibility` not `visible`) inside a `fixed` layer is never judged, so a closed drawer parked off-screen is silent; a hidden box elsewhere still widens the page and is `off_canvas`. `aria-hidden` hides nothing from the eye and is not read. A box waiting in a sideways-scrolling track is skipped, as for `off_canvas` |
 | `text_too_small` | Body text rendering under 12px, only where text actually shows |
-| `overlap` | Two elements on top of each other — nesting, a pixel of rounding, and a box inside a `fixed`/`sticky`/`absolute` layer against one outside it (a floating CTA over whatever is under the viewport corner) are not counted; two boxes inside the same layer still are |
+| `overlap` | Two elements on top of each other — nesting, a pixel of rounding, and a box inside a `fixed`/`sticky`/`absolute` layer against one outside it (a floating CTA over whatever is under the viewport corner) are not counted; two boxes inside the same layer still are. A card in a sideways-scrolling track counts only for the part the track shows |
 | `title_bar_stranded` | A heading with one action beside it, the action well short of the row's right edge — side-by-side only; a row or heading that declares `center` is skipped |
 | `title_bar_offcenter` | The same pair, the action's centre off the heading block's |
 

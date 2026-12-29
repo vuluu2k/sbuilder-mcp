@@ -111,3 +111,42 @@ describe('sb_template_use — a server-side template', () => {
     await close();
   });
 });
+
+describe('sb_look_carousel through the tools', () => {
+  const connect = async (looks: unknown) => {
+    const p = fakePlatform((method, path) => {
+      if (method !== 'GET' || path !== '/api/sites/s1/looks') return undefined;
+      if (looks instanceof Error) throw looks;
+      return { looks };
+    });
+    const c = await p.connect();
+    await c.call('sb_page_open', { site_id: 's1', page_id: 'pg_1' });
+    return c;
+  };
+  const args = { site_id: 's1', page_id: 'pg_1', template_id: 'sb_look_carousel' };
+
+  it('says what it needs in the dry run and in the real run', async () => {
+    const { call, close } = await connect([]);
+    const dry = await call('sb_template_use', args);
+    const real = await call('sb_template_use', { ...args, dry_run: false });
+    expect(dry.json.needs).toMatch(/PUBLISHED looks/);
+    expect(real.json.needs).toBe(dry.json.needs);
+    await close();
+  });
+
+  it('sb_review counts the published looks only, and says nothing when they cannot be read', async () => {
+    const said = async (looks: unknown) => {
+      const { call, close } = await connect(looks);
+      await call('sb_template_use', { ...args, dry_run: false });
+      const r = await call('sb_review', {});
+      await close();
+      expect(r.isError).toBe(false);
+      return r.json.looks;
+    };
+    const [on, off] = [{ status: 'published' }, { status: 'draft' }];
+    expect(await said([off, off, off])).toMatch(/no published look/);
+    expect(await said([on, on, off])).toMatch(/2 published looks/);
+    expect(await said([on, on, on])).toBeUndefined();
+    expect(await said(new Error('down'))).toBeUndefined();
+  });
+});

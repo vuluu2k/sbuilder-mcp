@@ -249,6 +249,16 @@ repo over a number here, and fix the line when you catch one stale.
   exactly the class of convincing-but-inert element `INERT_ON_ADD` exists to stop this server
   from adding.
 
+- **A PATTERN MAY CARRY A CAPTURED `tree`, AND SAY WHAT IT `needs`.** `sb_look_carousel` is the
+  editor's own look list block (`LOOK_LIST_BLOCK`, `sbuilder-codegen`), not a spec written here,
+  because its nodes point at each other (`focusPanelId` names the panel inside the card) and a
+  `NodeSpec` has no ids to point with. `build` still makes the band and its heading;
+  `placePattern` (`patterns.ts`) puts both together on a scratch page and copies the band over
+  whole through `copyNodeInto`, so every id is new and the pointers follow. `needs` is the
+  sentence about the merchant's data, answered in the dry run AND the real run: the block places
+  cleanly on a site with no look, where it shows only its empty state. Use `tree` only when the
+  shape has such pointers; a plain repeater stays a `NodeSpec`. `test/looks.test.ts`.
+
 - **A CATEGORY TEMPLATE NOW SCOPES ITSELF TO THE CATEGORY IN THE URL, and this file said the
   opposite for a day.** `/collections/{slug}` (the prefix is `collections`, not `categories`)
   resolves through `PublishedForEntity`: the category's OWN page when a page-link names one,

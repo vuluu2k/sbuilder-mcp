@@ -381,6 +381,85 @@ describe.runIf(process.env.SB_BROWSER_TEST === '1')('measured against a real ren
     expect(spill!.widths).toEqual([390]);
   }, 40_000);
 
+  it('leaves a card waiting in a carousel alone, and still reports what a clipped box cuts off', async () => {
+    const card = (id: string) => `<div id="${id}" style="flex:0 0 300px;height:80px"></div>`;
+    const html =
+      `<div id="li_1a2b3c4d" style="display:flex;overflow-x:auto;width:360px">${card('da_00000001')}${card('da_00000002')}</div>` +
+      `<div id="fb_1a2b3c4d" style="display:flex;overflow:hidden;width:360px">${card('da_00000003')}${card('da_00000004')}</div>`;
+    const { measure } = await import('../src/vision/measure.js');
+    const shots = await shoot(`data:text/html,${encodeURIComponent(html)}`, { widths: [390] });
+    expect(measure(shots).filter((f) => f.code === 'off_canvas').map((f) => f.nodeId)).toEqual(['da_00000004']);
+    // Beside a narrower track, the waiting card is "over" the panel and painted nowhere.
+    const beside =
+      `<div style="display:flex"><div id="li_1a2b3c4d" style="display:flex;overflow-x:auto;width:360px">${card('da_00000001')}${card('da_00000002')}</div>` +
+      '<div id="fb_00000009" style="width:400px;height:60px"></div></div>';
+    const wide = await shoot(`data:text/html,${encodeURIComponent(beside)}`, { widths: [1440] });
+    expect(measure(wide)).toEqual([]);
+  }, 40_000);
+
+  it('photographs a scrolled carousel where it stands, without waking its script', async () => {
+    // Sized by the window's height, like the focus list: that is what the camera upsets.
+    const html = (onscroll: string) =>
+      '<div id="li_1a2b3c4d" style="display:flex;overflow-x:auto;width:360px;height:200px">' +
+      ['red', 'green', 'blue', 'gold', 'teal', 'pink']
+        .map((c) => `<div style="flex:0 0 30vh;background:${c}"></div>`)
+        .join('') +
+      '</div><div style="height:3000px"></div>' +
+      `<script>const t=document.getElementById('li_1a2b3c4d');t.scrollLeft=540;${onscroll}</script>`;
+    const listening = "setTimeout(()=>t.addEventListener('scroll',()=>{t.style.opacity=0}),100);";
+    const url = (h: string) => `data:text/html,${encodeURIComponent(h)}`;
+    const shot = async (h: string) => (await shoot(url(h), { widths: [390], format: 'png' }))[0].imageBase64;
+    const [woken, plain, first] = [
+      await shot(html(listening)),
+      await shot(html('')),
+      await shot(html('t.scrollLeft=0;')),
+    ];
+    expect(woken).toBe(plain);
+    expect(plain).not.toBe(first);
+  }, 40_000);
+
+  it('holding a carousel leaves what does not ride it, and a card\'s own translate', async () => {
+    const page = (track: string, column: string, script: string) =>
+      `<div style="${track};width:360px;height:200px;display:flex" id="li_1a2b3c4d">` +
+      `<div style="${column};flex:0 0 50px;background:red;z-index:1"></div>` +
+      '<div style="position:absolute;left:10px;top:150px;width:40px;height:40px;background:lime;z-index:2"></div>' +
+      '<div style="flex:0 0 900px;background:linear-gradient(90deg,blue 400px,gold 400px);translate:0 20px"></div></div>' + script;
+    const shot = async (h: string) =>
+      (await shoot(`data:text/html,${encodeURIComponent(h)}`, { widths: [390], format: 'png' }))[0].imageBase64;
+    const scrolled = page('overflow-x:auto', 'position:sticky;left:0', "<script>document.getElementById('li_1a2b3c4d').scrollLeft=300</script>");
+    // The same picture with nothing to scroll: the wide card starts 300px further left.
+    const drawn = page('overflow:hidden', 'position:relative;margin-right:-300px', '');
+    expect(await shot(scrolled)).toBe(await shot(drawn));
+
+    // Sticky and not stuck yet: it rides the track like any card.
+    const riding = (track: string, wide: number, script: string) =>
+      `<div style="${track};width:360px;height:200px;display:flex" id="li_1a2b3c4d"><div style="flex:0 0 ${wide}px;background:blue"></div>` +
+      `<div style="position:sticky;left:0;flex:0 0 40px;background:red"></div><div style="flex:0 0 900px;background:gold"></div></div>${script}`;
+    expect(await shot(riding('overflow-x:auto', 600, "<script>document.getElementById('li_1a2b3c4d').scrollLeft=300</script>"))).toBe(
+      await shot(riding('overflow:hidden', 300, '')),
+    );
+  }, 40_000);
+
+  it('reports what no scrolling of a carousel can show whole', async () => {
+    const { measure } = await import('../src/vision/measure.js');
+    const off = async (style: string, cards: string) => {
+      const html = `<body style="margin:0"><div style="display:flex;overflow-x:auto;width:390px;${style}">${cards}</div>`;
+      const shots = await shoot(`data:text/html,${encodeURIComponent(html)}`, { widths: [390] });
+      return measure(shots).filter((f) => f.code === 'off_canvas').map((f) => f.nodeId);
+    };
+    const card = (id: string, w: number, inner = '') => `<div id="${id}" style="flex:0 0 ${w}px;height:80px">${inner}</div>`;
+    const three = card('da_00000001', 300) + card('da_00000002', 300) + card('da_00000003', 300);
+    expect(await off('', card('da_00000001', 600)), 'wider than the track').toEqual(['da_00000001']);
+    expect(await off('justify-content:center', three), 'before its start').toEqual(['da_00000001']);
+    expect(await off('direction:rtl', three), 'right to left it starts at the right').toEqual([]);
+    expect(await off('', card('fb_00000009', 900, `<div style="display:flex">${three}</div>`)), 'the row they stand in').toEqual([]);
+    const badged = '<div style="position:relative"><div id="im_0000000a" style="height:80px"></div><div id="tx_0000000b" style="position:absolute;top:4px;left:4px;width:50px;height:20px"></div></div>';
+    expect(await off('', card('da_00000001', 600, badged)), 'a badge does not make a wide card a row').toEqual(['da_00000001', 'im_0000000a']);
+    expect(await off('box-sizing:border-box;border:6px solid', three), 'a border is not lost reach').toEqual([]);
+    const inner = '<div style="overflow-y:auto;height:80px"><div id="fb_0000000c" style="height:200px"></div></div>';
+    expect(await off('', three + card('da_00000004', 300, inner)), 'a scrolling box in a waiting card').toEqual([]);
+  }, 40_000);
+
   it('catches text the browser renders too small to read', async () => {
     const html =
       '<p id="tx_1a2b3c4d" class="wb-text" style="font-size:9px">Terms and conditions apply</p>';

@@ -27,6 +27,17 @@ export const SEED_COPY_VI: Readonly<Record<string, string>> = {
   'Tell your visitors what this is about.': 'Viết vài dòng cho khách biết thông báo này nói về điều gì.',
   'Got it': 'Đã hiểu',
   Close: 'Đóng',
+  // The look list (editor pickerPresets.ts LOOK_LIST_COPY), its Vietnamese from
+  // the platform's own schema/src/elements/localizedDefaults.ts.
+  Total: 'Tổng cộng',
+  from: 'từ',
+  'Save {value} on the full look': 'Tiết kiệm {value} khi mua cả set',
+  'Sold out, not in this price: {value}.': '{value} đang hết hàng, chưa tính vào giá này.',
+  'The {value}% full-look discount does not apply for now.': 'Ưu đãi {value}% cho cả set tạm chưa áp dụng.',
+  'Add to cart': 'Thêm vào giỏ',
+  'Buy the look': 'Mua cả set đồ',
+  'No looks yet': 'Chưa có set đồ nào',
+  'New looks will show up here. Check back soon.': 'Set đồ mới sẽ sớm có ở đây — mời bạn quay lại sau.',
 };
 
 /** The language part of a locale tag — "vi-VN", "vi_VN" and "VI" are all "vi". */

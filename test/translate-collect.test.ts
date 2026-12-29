@@ -55,6 +55,14 @@ describe('sb_translate collector', () => {
     );
   });
 
+  it('reads a config gate from base config, and one of several values passes it', () => {
+    const count = (datasetSource?: string) =>
+      collectPageEntries({
+        t: { data: { type: 'text-dataset' }, config: { datasetSource }, specials: { countFormat: '{count} items' } },
+      } as never).length;
+    expect([count('list'), count('look'), count('product'), count()]).toEqual([1, 1, 0, 0]);
+  });
+
   it('a machine fill drops html fields and nothing else', () => {
     expect(fields({ machine: true })).not.toContain('h1:textHtml=<b>Hello</b>');
     expect(fields({ machine: true })).toHaveLength(fields().length - 1);

@@ -62,7 +62,7 @@ function localizeSeed(doc: { nodes: Record<string, unknown> }, table: Readonly<R
  * True when it changed something.
  */
 /** The specials a seed's words live in — `closeLabel` is the pop-up's close button. */
-export const SEED_COPY_KEYS = ['text', 'label', 'closeLabel'] as const;
+export const SEED_COPY_KEYS = ['text', 'label', 'closeLabel', 'countFormat'] as const;
 
 export function localizeNodes(nodes: Iterable<unknown>, table: Readonly<Record<string, string>> = SEED_COPY_VI): boolean {
   let changed = false;

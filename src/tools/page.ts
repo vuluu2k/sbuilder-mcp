@@ -19,6 +19,7 @@ import {
   removeNode,
   duplicateNode,
   copyNodeInto,
+  heldTree,
   type NodeSpec,
   type Breakpoint,
   type SetEdit,
@@ -41,6 +42,7 @@ import {
   seededTypes,
 } from '../domains/site/storepage.js';
 import { SEED_COPY_VI, langOf } from '../domains/site/seedcopy.js';
+import { hasLookList, lookSupply } from '../domains/site/looks.js';
 import { PAGE_TYPES } from '../catalog/storepages.generated.js';
 import { skinLevelNote } from '../domains/site/fieldskin.js';
 import { siteTheme } from '../domains/site/theme-fetch.js';
@@ -63,6 +65,7 @@ import { layoutForPageName, missingUsualPages, purposeTypeForName, type Inventor
 import {
   LAYOUT_PATTERNS,
   PATTERN_BY_ID,
+  placePattern,
   THEME_TOKENS,
   type MediaPick,
 } from '../domains/site/patterns.js';
@@ -1314,21 +1317,6 @@ export class PageSession {
 /** A section template's `{ root_node_id, nodes }` envelope (sectiontemplates/sectiontemplate.go). */
 type TemplateDoc = { root_node_id?: string; nodes?: Record<string, unknown> };
 
-/**
- * A foreign subtree as a document `copyNodeInto` can read: a holder root over
- * it, so the copy re-mints every id and strips the shared-master stamps.
- */
-function heldTree(rootId: string, nodes: Record<string, unknown>): PageDoc {
-  const holder = '__held';
-  const rn = structuredClone(nodes) as Record<string, { data: { parent: string | null } }>;
-  rn[rootId].data.parent = holder;
-  return PageDoc.from({
-    schema_version: 2,
-    root_node_id: holder,
-    nodes: { ...rn, [holder]: { id: holder, data: { type: 'root', parent: null, nodes: [rootId] } } },
-  });
-}
-
 function formDocPath(siteId: string, formId: string): string {
   return `/api/sites/${encodeURIComponent(siteId)}/forms/${encodeURIComponent(formId)}/document`;
 }
@@ -2523,6 +2511,23 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         reviewField(ctx, doc, formTypes, pageType, session.formType(), formRedirects, siteLocale, fonts, siteOwn),
         await askServerReview(ctx, session.site(), doc),
       );
+      // The one thing the page cannot say: how many looks its look list has to show.
+      if (hasLookList(doc.doc.nodes)) {
+        try {
+          const site = session.site();
+          const { looks } = (await request({
+            base: ctx.base,
+            method: 'GET',
+            path: `/api/sites/${encodeURIComponent(site)}/looks`,
+            token: siteToken(ctx),
+            fetchImpl: ctx.fetchImpl,
+          })) as { looks?: Array<{ status?: string }> };
+          const said = looks && lookSupply(doc.doc.nodes, looks.filter((l) => l.status === 'published').length);
+          if (said) store.looks = said;
+        } catch {
+          // An older platform has no looks: nothing to say, never a failed review.
+        }
+      }
       // Clean = no finding a visitor meets; `advice` (maintenance) rides beside the verdict.
       const clean = !field.findings;
       return text({
@@ -2793,7 +2798,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
         if (!spec) {
           throw new Error(`sbuilder: the built-in "${template_id}" produced nothing to add.`);
         }
-        const { patches, ids } = addSubtree(doc, doc.doc.root_node_id, spec, middleEnd(doc.doc));
+        const { patches, ids } = placePattern(doc, spec, middleEnd(doc.doc), pattern.tree?.(tokens));
         // THE SEED COPY IN THE SITE'S LANGUAGE (TTG gap #71) — the shelf's empty
         // states said "No products yet" on a Vietnamese store. sb_add's rule.
         await localizeMinted(ctx, site_id, patches);
@@ -2808,6 +2813,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
             tokens_from: fromTheme ? "this site's theme — the page has no look of its own yet" : 'this page',
             images_available: pool.length,
             ...(pattern.images ? { pictures_wanted: pattern.images } : {}),
+            ...(pattern.needs ? { needs: pattern.needs } : {}),
             note:
               'Composed against THIS page\'s tokens, not copied — the same heading ink, button ' +
               'fill and section padding the page already uses. Pass dry_run:false to add it.',
@@ -2841,6 +2847,7 @@ export function registerPageTools(server: McpServer, ctx: ToolContext): PageSess
           nodes: ids.length,
           into: page_id,
           rev: doc.rev,
+          ...(pattern.needs ? { needs: pattern.needs } : {}),
           // A SHORT LIBRARY IS THE ORDINARY STATE OF A SITE THIS SERVER BUILT,
           // not an edge case — nothing has been uploaded yet, so every picture
           // slot in every pattern is a sentence. Saying "there are no images"

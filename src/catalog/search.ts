@@ -454,6 +454,21 @@ export function describeOperation(op: ApiOperation): Record<string, unknown> {
     };
   }
 
+  // A LOOK'S BODY prints `status: "Status"` and bare pin numbers. The unit is the
+  // silent one: 50 is accepted and lands the pin at 5% (looks/looks.go Item).
+  if (/^(post:|put:).*\/looks(\/\{id\})?$/.test(op.id)) {
+    out.look_traps = {
+      pins:
+        'pinX / pinY are TENTHS OF A PERCENT of the photo, 0..1000: the middle is 500, not 50. ' +
+        'Send both, or neither for a piece the photo does not show.',
+      status:
+        'Send "published" (needs an image and at least one item) or "draft". Only published ' +
+        'looks reach a look list.',
+      put: 'A PUT replaces the whole look: send every item back, in the order the shopper should read them.',
+      images: 'Send imageWidth and imageHeight with the image, so the photo holds its place while it loads.',
+    };
+  }
+
   // FILLING A CATALOGUE WAS REACHABLE AND SIX FACTS ABOUT IT WERE NOT, each
   // failing silently. Attached to the call sheet for the same reason the
   // translation table is: this is where the agent is when it decides what to

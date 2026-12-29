@@ -142,6 +142,18 @@ describe('a mega panel stays where its row points', () => {
     );
   });
 
+  it('sb_duplicate of the whole menu points the copied row at the copied panel', () => {
+    const { d, menu, section } = menuDoc();
+    const { patches, ids } = addSubtree(d, menu, PANEL, undefined, undefined, 'r1a');
+    d.apply(patches);
+    d.apply(duplicateNode(d, menu).patches);
+    const copy = d.node(section).data.nodes.find((id) => id !== menu)!;
+    const panel = d.node(copy).data.nodes.at(-1)!;
+    expect(panel).not.toBe(ids[0]);
+    expect(rowsOf(d, copy)[0].items![0].panelId).toBe(panel);
+    expect(rowsOf(d, menu)[0].items![0].panelId, 'the original keeps its own').toBe(ids[0]);
+  });
+
   it('a same-page sb_duplicate of a menu\'s panel is refused naming menu_item_id; a loose one duplicates', () => {
     const { d, menu, section } = menuDoc();
     const mega = addSubtree(d, menu, PANEL, undefined, undefined, 'r2');

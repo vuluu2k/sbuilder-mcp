@@ -126,6 +126,20 @@ URL**: `POST /api/media/{siteId}/from-url` chạy đúng luồng ingest mà cử
 chặng thay vì tải xuống rồi upload lại. `name` trong body cũng là tên tệp được lưu nên hiện trong
 địa chỉ công khai; phần đuôi lấy từ tệp tải về.
 
+### Tạo look (mua theo set đồ)
+
+Look là một set đồ do merchant phối: một tấm ảnh có ghim đánh số, các sản phẩm trong ảnh, và một
+`discountPercent` cho ai mua cả set. Hai lệnh ghi look (`POST …/looks` và `PUT …/looks/{id}`) mang
+ghi chú `look_traps`. **Ghim tính theo phần nghìn của ảnh**: `pinX` / `pinY` chạy từ 0 tới 1000,
+nên giữa ảnh là 500, còn 50 vẫn được nhận và rơi vào vị trí 5%. Gửi cả hai, hoặc bỏ cả hai với món
+không có trong ảnh. **`status: "published"` cần có ảnh và ít nhất một món**, và chỉ look đã publish
+mới lên trang. **PUT thay toàn bộ look**, nên phải gửi lại đủ mọi món. Gửi `imageWidth` và
+`imageHeight` kèm ảnh để ảnh giữ đúng chỗ trong lúc tải.
+
+Làm theo thứ tự: sản phẩm, rồi look, rồi trang. Look gọi sản phẩm bằng id, và danh sách look khi
+chưa có look nào được publish thì chỉ hiện trạng thái rỗng. `sb_look_carousel` (xem "Layout dựng
+sẵn") là khối để hiển thị chúng.
+
 ### Bán vé sự kiện
 
 *Các bước 1–9 đã chạy trọn vẹn trên platform local ngày 2026-10-11: trang sản phẩm hiển thị
@@ -498,7 +512,7 @@ base). Lời gọi một-node mang cùng hai trường đó bên cạnh `set`.
 | `limit` | number? | Mặc định 8, tối đa 60 |
 | `detail` | boolean? | Thêm `useWhen`, `avoidWhen`, `contentTips` vào mọi kết quả |
 
-Tìm trong chính AI hints của nền tảng trên cả 125 element. Mỗi kết quả là
+Tìm trong chính AI hints của nền tảng trên cả 126 element. Mỗi kết quả là
 `{ type, label, category, description }`, kèm `isContainer: true` / `isRootOnly: true` chỉ
 khi đúng — bốn trường để **chọn**. Bản thân các hint, do đội nền tảng viết đúng cho mục đích
 này, đi kèm `sb_traits_for` của element đã chọn, hoặc kèm mọi kết quả khi `detail: true`;
@@ -1574,6 +1588,11 @@ lời của dòng vừa nhân bản chỉ cách một lần tra, thay vì cả m
 bị giới hạn: `copies` chỉ giữ bản sao và con trực tiếp của nó, `copied` là tổng số, và
 `copies_truncated: true` báo rằng một `sb_outline` sâu hơn đọc phần còn lại.
 
+**Con trỏ bên trong section đi theo bản sao.** Một thiết lập hay sự kiện gọi tên một node khác nằm
+trong section được nhân bản thì giờ gọi tên bản sao của node đó: `focusPanelId` của danh sách look,
+`targetId` của sự kiện, đích của bộ lọc, `panelId` của dòng menu. Trước đây chúng vẫn gọi tên bản
+gốc, nên bản sao lại điều khiển bản gốc. Con trỏ tới một node ngoài section được giữ nguyên.
+
 **Sang trang khác — copy/paste của editor.** `to_page_id` đặt bản sao lên trang đó (`parent_id`,
 `index` không bắt buộc; mặc định là ROOT, trước footer dùng chung), còn `to_site_id` đặt sang
 site khác. Parent được kiểm tra như `sb_add` kiểm tra. Dry run ĐỌC trang đích và chạy kiểm
@@ -1626,7 +1645,7 @@ Các mẫu được dựng dưới dạng cây capture rồi đi qua đúng mapp
 mẫu tự thừa hưởng câu trả lời cho rule 0, 1 và 3 — token của trang, điểm gãy dọc trên mọi hàng,
 và cột cao đúng bằng nội dung khi hàng xuống dọc.
 
-**Bốn trong mười một mẫu mang hình dáng CỬA HÀNG**, đóng lại một lỗ hổng mà bảy mẫu đầu của repo
+**Bốn trong mười một mẫu đầu tiên mang hình dáng CỬA HÀNG**, đóng lại một lỗ hổng mà bảy mẫu đầu của repo
 này để hở ở một tầng cao hơn: một store builder xuất bản layout hero/feature/stats/CTA/gallery/
 FAQ mà không cái nào là một cửa hàng. `sb_product_shelf` và `sb_category_strip` là một repeater
 `list-dataset` THẬT gắn vào danh mục — không phải ô tĩnh khoác ảnh sản phẩm, tức một cửa hàng mà
@@ -1648,6 +1667,14 @@ là ba lần ghi có thứ tự mà `sb_store action:"form"` đã sở hữu (t�
 liệu field), không phải một `NodeSpec` mà một mẫu có thể soạn offline. Xuất bản một node `form`
 không có `formId`, hay một ô nhập với nút bấm không gửi đi đâu, chính là loại element trông xong
 mà chết mà bảng `INERT_ON_ADD` của repo này sinh ra để chặn.
+
+**`sb_look_carousel` bán cả set đồ.** Đây là khối danh sách look của chính editor, được chụp lại khi
+sinh catalog rồi chép vào dưới một tiêu đề, chữ mang màu tiêu đề của trang. Ảnh có ghim đứng ở
+giữa, các look hai bên mờ đi. Một bảng bên cạnh (nằm bên dưới trên tablet và mobile) liệt kê từng
+món, mỗi món có phần chọn size và nút thêm vào giỏ riêng, rồi tới tổng tiền và một nút "Mua cả set
+đồ" cho cả set. Khối này hiện các look ĐÃ PUBLISH của site và cần từ ba look trở lên để xoay vòng.
+Câu trả lời nói điều đó ở `needs`, cả khi dry run lẫn khi chạy thật, vì khối vẫn được đặt dù site
+chưa có look nào.
 
 **Một layout dựng sẵn đọc gì, và trả gì (TTG gap #64, #71, #77).** Token của trang bỏ qua mọi band
 trên nền đảo ngược — màu tối, biến theme, và giờ là ẢNH (`backgroundImage`, gradient, scene hay
@@ -2286,6 +2313,8 @@ cục bộ luôn được liệt kê:
 | `dead_binding_source` | Nguồn renderer không cung cấp — hiện placeholder mãi mãi. Nguồn `record.*` chỉ hợp lệ ở dạng `record.fld_<16 hex>` / `record.html.fld_<16 hex>` / `record.money.fld_<16 hex>` / `record.(money.)agg.<key>` / `record.(money.)ref.<fld>.<fld>` / `record.id` / `record.url`, và chỉ dạng html được vào `specials.boundHtml` |
 | `card_source_unset` | `dataset-block` không khai `config.datasetSource` bên trong một danh sách không phải sản phẩm — nó bind `product.url`, không bao giờ có giá trị ở đó, nên card publish ra không bấm được. Sửa: gán nguồn của danh sách cho card (`sb_add` giờ tự làm) |
 | `record_list_unsourced` | `list-dataset` có `datasetSource: "record"` mà không có `config.recordCollectionId` — không dòng nào được lấy, khách chỉ thấy trạng thái rỗng |
+| `look_no_card` | Một phần của look mà không có look nào để đọc. Danh sách GẦN NHẤT ở trên quyết định, vì mỗi danh sách đưa cho card của nó dòng dữ liệu riêng: binding `look.*`, danh sách món (`collectionType: "look_items"`) và nút "Mua cả set đồ" phải nằm trong card của danh sách look (`datasetSource: "look"`), còn số thứ tự món nằm trong danh sách món. Nó không hiện gì, hoặc bấm vào không mua được gì |
+| `focus_panel_dead` | Danh sách `focus` có `config.focusPanelId` không tách được gì ra, vì id không phải con TRỰC TIẾP của card trong danh sách. Bảng nằm lại trong từng card |
 | `hardcoded_dataset` | Script của `custom-code` chứa ≥4 bản ghi phẳng cùng một bộ khoá (`const DATA = {hotels:[…]}`) — bảng dữ liệu nằm trong code; chuyển sang Collection + danh sách record (maintenance) |
 | `record_option_invalid` | Trường lựa chọn có `optionSource: "record"` mà không chỉ collection, nhãn không phải ID field, hoặc cha không phải `form-select` lấy từ record — chỉ hiện placeholder hoặc không bao giờ thu hẹp |
 | `record_aggregate_invalid` | `config.recordAggregates` sai (danh sách publish RỖNG), hoặc aggregate `whenNone: "hide"` trên danh sách không có trạng thái rỗng |
@@ -2374,6 +2403,12 @@ Pháp) mà `locale` của site không phải `vi`. `<html lang>` được phục
 locale, nên trang bị đọc to và được index sai ngôn ngữ, và không gì trên trang cho thấy điều đó.
 Cách sửa nó nêu là `sb_theme locale:"vi"`. Chiều ngược lại (chữ tiếng Anh trên site `vi`) không bao
 giờ cảnh báo: một trang toàn tên sản phẩm và thương hiệu không chứng minh locale sai.
+
+**Và site có look để hiện hay không**, ở `looks`, chỉ khi trang có danh sách look. Nó lên tiếng khi
+site chưa có look nào được publish (khách thấy trạng thái rỗng), và khi danh sách `focus` mới có một
+hoặc hai look (cần ba để mỗi bên có một look và để xoay vòng). Nó im lặng khi có từ ba look, khi có
+một hoặc hai look ở layout khác, và khi không đọc được danh sách look. Đây không phải finding, nên có
+thể đứng cạnh kết luận sạch.
 
 **Và những gì chắn giữa cửa hàng này với một đơn đã thanh toán**, ở `store_gaps`, kèm
 `store_notice` chỉ nói một lần mỗi process. Đây là luật kiểm tra sẵn sàng của chính nền tảng,
@@ -2485,10 +2520,10 @@ không tìm ra:
 
 | Mã | Đo được |
 | --- | --- |
-| `off_canvas` | Nội dung tràn khỏi khung nhìn; trên điện thoại còn kéo theo thanh cuộn ngang cả trang. Hộp `visibility:hidden` vẫn tham gia bố cục, nên panel dropdown absolute đang ĐÓNG hay phần tử con reveal-on-hover tràn ra cũng bị báo ở đây ("Hidden, yet still laid out") |
-| `wider_than_viewport` | Hộp `fixed`/`sticky`/`absolute` tràn khỏi khung nhìn quá 1px, nêu bề rộng của nó so với khung nhìn — một panel fixed 400px trên điện thoại 390px. CSS tĩnh của platform giới hạn drawer giỏ hàng và drawer menu ở `max-width:100%` (v1.0.187), nên drawer đang mở rộng đúng bằng khung nhìn không bị báo; drawer còn bị báo là drawer tự mang `maxWidth` lấn át giới hạn đó. Cách sửa là `maxWidth: "100%"` ở mobile. Hộp bị ẩn (`visibility` khác `visible`) nằm trong một lớp `fixed` không bị xét, nên drawer đang đóng nằm ngoài màn hình không bị báo; hộp ẩn ở chỗ khác vẫn làm trang rộng ra và bị báo `off_canvas`. `aria-hidden` không che gì khỏi mắt nên không được đọc |
+| `off_canvas` | Nội dung tràn khỏi khung nhìn; trên điện thoại còn kéo theo thanh cuộn ngang cả trang. Hộp `visibility:hidden` vẫn tham gia bố cục, nên panel dropdown absolute đang ĐÓNG hay phần tử con reveal-on-hover tràn ra cũng bị báo ở đây ("Hidden, yet still laid out"). Card đang chờ trong một dải cuộn ngang (carousel) không bị báo, miễn là chính dải đó nằm trong màn hình và cuộn nó thì thấy trọn card; phần bị hộp `overflow:hidden` cắt mất thì vẫn bị báo, vì không ai cuộn tới được |
+| `wider_than_viewport` | Hộp `fixed`/`sticky`/`absolute` tràn khỏi khung nhìn quá 1px, nêu bề rộng của nó so với khung nhìn — một panel fixed 400px trên điện thoại 390px. CSS tĩnh của platform giới hạn drawer giỏ hàng và drawer menu ở `max-width:100%` (v1.0.187), nên drawer đang mở rộng đúng bằng khung nhìn không bị báo; drawer còn bị báo là drawer tự mang `maxWidth` lấn át giới hạn đó. Cách sửa là `maxWidth: "100%"` ở mobile. Hộp bị ẩn (`visibility` khác `visible`) nằm trong một lớp `fixed` không bị xét, nên drawer đang đóng nằm ngoài màn hình không bị báo; hộp ẩn ở chỗ khác vẫn làm trang rộng ra và bị báo `off_canvas`. `aria-hidden` không che gì khỏi mắt nên không được đọc. Hộp đang chờ trong một dải cuộn ngang được bỏ qua, như ở `off_canvas` |
 | `text_too_small` | Chữ render dưới 12px, chỉ tính nơi thật sự có chữ |
-| `overlap` | Hai element đè lên nhau — lồng nhau, sai số 1px, và một hộp nằm trong lớp `fixed`/`sticky`/`absolute` so với hộp ngoài lớp đó (nút CTA nổi đè lên thứ nằm dưới góc màn hình) không tính; hai hộp trong cùng một lớp vẫn tính |
+| `overlap` | Hai element đè lên nhau — lồng nhau, sai số 1px, và một hộp nằm trong lớp `fixed`/`sticky`/`absolute` so với hộp ngoài lớp đó (nút CTA nổi đè lên thứ nằm dưới góc màn hình) không tính; hai hộp trong cùng một lớp vẫn tính. Card trong một dải cuộn ngang chỉ tính phần mà dải đó đang hiện |
 | `title_bar_stranded` | Tiêu đề kèm một nút bên cạnh, nút cách xa mép phải của hàng — chỉ xét khi đứng cạnh nhau; hàng hoặc tiêu đề khai báo `center` được bỏ qua |
 | `title_bar_offcenter` | Cùng cặp đó, tâm dọc của nút lệch khỏi tâm khối tiêu đề |
 

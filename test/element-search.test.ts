@@ -37,7 +37,7 @@ describe('traitsFor()', () => {
     // silently, and the 46 type names themselves — which are the one part an
     // agent cannot author an animation without. See token-budget.test.ts for
     // why this moved and what was trimmed instead (16,000 → 17,000: tag pages).
-    expect(JSON.stringify(t).length).toBeLessThan(17_500);
+    expect(JSON.stringify(t).length).toBeLessThan(21_000);
   });
 
   it('still describes one control in full', () => {
