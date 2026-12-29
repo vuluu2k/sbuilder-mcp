@@ -14,6 +14,11 @@ vi.mock('../src/vision/shoot.js', async (orig) => ({
     (opts.widths ?? [390]).map((width) => ({ width, imageBase64: 'eA==', mimeType: 'image/jpeg', boxes: boxes.current })),
 }));
 
+vi.mock('../src/vision/preview.js', async (orig) => ({
+  ...(await orig<typeof import('../src/vision/preview.js')>()),
+  previewUrl: async () => 'https://shop.example/_wb/preview?t=x',
+}));
+
 const n = (id: string, type: string, parent: string | null, nodes: string[] = [], specials: Record<string, unknown> = {}) => ({
   id,
   data: { type, parent, nodes },
@@ -93,6 +98,18 @@ describe('sb_look url: is a caller-chosen address', () => {
       const imported = await call('sb_import', { url: 'file:///etc/passwd' });
       expect(imported.isError).toBe(true);
       expect(imported.text).toMatch(/http\(s\)/);
+    } finally {
+      await close();
+    }
+  });
+
+  it('holds the draft preview to public addresses too: a script in it can walk the tab away', async () => {
+    boxes.shot = [];
+    const { call, close } = await opened();
+    try {
+      const look = await call('sb_look', { widths: [390] });
+      expect(look.isError, look.text).toBe(false);
+      expect((boxes.shot[0] as unknown[])[1]).toBe(true);
     } finally {
       await close();
     }

@@ -177,6 +177,16 @@ export function localPlatform(base: string): boolean {
 }
 
 /**
+ * Whether the platform ITSELF answers on a private address (dev, a LAN install, a
+ * VPN whose DNS hands out reserved addresses), so its draft preview does too.
+ * `SB_API` is the operator's own setting, never a page's or an argument's.
+ */
+export async function platformIsPrivate(base: string): Promise<boolean> {
+  const r = await resolvePublic(new URL(base).hostname);
+  return 'refused' in r && r.refused.startsWith('private');
+}
+
+/**
  * A URL in a tool argument is hostile input: `file:///Users/…` is a door to the
  * local disk that `transport/localfile.ts` never sees. Checked in the TOOL, since
  * the vision functions are also handed `data:` pages by tests and scripts.

@@ -1125,6 +1125,9 @@ mid-slide. One known gap, for custom-code pages only: a reveal chained to ANOTHE
 `transitionend` stays at its start, because with transitions off the browser fires
 `transitioncancel` instead. The platform's own runtime never listens for `transitionend`.
 
+**The tab reaches public addresses only**, draft preview included, because a script in a page can
+walk the tab to `localhost`. The exception is a platform that itself runs on a private address.
+
 **Saves first**, then mints a signed preview link and renders the page through the
 platform's own Go renderer — so the picture is of the *stored draft*, never of unsaved local
 edits. Returns one image per width plus `boxes`: an array of `[id, type, x, y, w, h]`

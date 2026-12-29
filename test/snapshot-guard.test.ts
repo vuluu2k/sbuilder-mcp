@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { connect } from 'node:net';
-import { egressProxy, localPlatform, publicAddress, requireWebUrl, resolvePublic } from '../src/vision/egress.js';
+import { egressProxy, localPlatform, platformIsPrivate, publicAddress, requireWebUrl, resolvePublic } from '../src/vision/egress.js';
 import { blockedUrl, snapshot } from '../src/vision/shoot.js';
 
 // site_template photographs a URL whose host a site owner controls (a custom
@@ -51,6 +51,11 @@ describe('egress policy', () => {
 });
 
 describe('a url in a tool argument', () => {
+  it('a platform on a private address is known by the address, not by its name', async () => {
+    for (const base of ['http://localhost:8080', 'http://192.168.1.5:8080']) expect(await platformIsPrivate(base), base).toBe(true);
+    expect(await platformIsPrivate('https://8.8.8.8')).toBe(false);
+  });
+
   it('is http(s) or refused, and only a local platform opens private addresses', () => {
     for (const bad of ['file:///etc/passwd', 'view-source:file:///etc/passwd', 'chrome://version', 'data:text/html,x', 'shop.example']) {
       expect(() => requireWebUrl(bad), bad).toThrow(/http\(s\)/);

@@ -1095,6 +1095,9 @@ giữa lúc đang trượt vào. Một lỗ hổng đã biết, chỉ với tran
 `transitionend` của MỘT phần tử KHÁC sẽ đứng ở trạng thái đầu, vì khi tắt transition trình duyệt
 phát `transitioncancel` thay vào đó. Runtime của nền tảng không hề nghe `transitionend`.
 
+**Tab chỉ tới được địa chỉ công khai**, kể cả khi chụp bản nháp, vì script trong trang có thể đưa
+tab sang `localhost`. Ngoại lệ là khi chính nền tảng chạy ở địa chỉ nội bộ.
+
 **Lưu trước**, rồi mint link preview đã ký và render trang bằng chính renderer Go của nền
 tảng — nên bức ảnh là của *bản nháp đã lưu*, không bao giờ là của sửa đổi chưa lưu. Trả về
 một ảnh mỗi bề rộng, kèm `boxes`: một mảng các bộ `[id, type, x, y, w, h]` tính bằng CSS px
