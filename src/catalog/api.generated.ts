@@ -132,8 +132,23 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "tags": [
       "storeaccount"
     ],
-    "summary": "Read or write a student's own note on a lesson",
-    "params": [],
+    "summary": "Read a student's own note on a lesson",
+    "params": [
+      {
+        "name": "courseId",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "Course ID"
+      },
+      {
+        "name": "lessonId",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "Lesson ID"
+      }
+    ],
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
@@ -145,7 +160,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "tags": [
       "storeaccount"
     ],
-    "summary": "Read or write a student's own note on a lesson",
+    "summary": "Write a student's own note on a lesson",
     "params": [],
     "bodyDescribed": false,
     "bodyRef": null,
@@ -171,8 +186,16 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "tags": [
       "storeaccount"
     ],
-    "summary": "A student's own questions on a course, and asking one",
-    "params": [],
+    "summary": "A student's own questions on a course",
+    "params": [
+      {
+        "name": "courseId",
+        "in": "query",
+        "required": true,
+        "type": "string",
+        "description": "Course ID"
+      }
+    ],
     "bodyDescribed": false,
     "bodyRef": null,
     "credential": "siteScoped"
@@ -184,7 +207,7 @@ const API_OPERATIONS_0: ApiOperation[] = [
     "tags": [
       "storeaccount"
     ],
-    "summary": "A student's own questions on a course, and asking one",
+    "summary": "Ask a question on a lesson",
     "params": [],
     "bodyDescribed": false,
     "bodyRef": null,
