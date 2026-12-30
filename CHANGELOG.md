@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.152.0] - 2026-12-30
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.576, where `sb_api_find` now lists the required query parameters for reading a student's lesson notes (`courseId`, `lessonId`) and course questions (`courseId`), and describes reading and writing as separate operations.
+
 ## [0.151.0] - 2026-12-29
 
 ### Changed

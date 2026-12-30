@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.152.0] - 2026-12-30
+
+### Changed
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.576, phiên bản mà `sb_api_find` nay liệt kê các tham số query bắt buộc khi đọc ghi chú bài học (`courseId`, `lessonId`) và câu hỏi về khoá học (`courseId`) của học viên, đồng thời mô tả việc đọc và ghi thành các thao tác riêng.
+
 ## [0.151.0] - 2026-12-29
 
 ### Changed
