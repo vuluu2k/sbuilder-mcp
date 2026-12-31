@@ -43915,6 +43915,10 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "fulfillment": {
         "type": "string"
       },
+      "giftCardCents": {
+        "description": "GiftCardCents is what a gift card paid at checkout. It keeps that amount\nafter an edit, a refund or a cancellation, so on an edited order it can be\nmore than totalCents.",
+        "type": "integer"
+      },
       "id": {
         "type": "string"
       },
@@ -43942,6 +43946,14 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       "shippingCents": {
         "type": "integer"
       },
+      "shippingMethod": {
+        "description": "ShippingMethod is the delivery option's name as the shop wrote it when the\norder was placed; \"\" when none was chosen.",
+        "type": "string"
+      },
+      "shippingTaxCents": {
+        "description": "ShippingTaxCents is the part of taxCents that belongs to the delivery fee.\nPresent: that tax is here and not in the lines. Absent: the lines' taxCents\nhold whatever tax the delivery has.",
+        "type": "integer"
+      },
       "status": {
         "type": "string"
       },
@@ -43952,13 +43964,18 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "type": "integer"
       },
       "taxIncluded": {
-        "description": "The TAX SNAPSHOT — the merchant's own name for the tax and whether it was\nalready inside the prices. Omitted for an order that records none, which\nis every order from a site that charges no tax.\n\nTaxIncluded is not a display nicety: an included tax is a BREAKDOWN of\nTotalCents rather than a term added to it, so a shopper's own order\nhistory cannot lay the numbers out correctly without it. The rate itself\nstays behind — it is the merchant's setting, and the amount is what the\nshopper was charged.",
+        "description": "The TAX SNAPSHOT — the merchant's own name for the tax, its rate, and\nwhether it was already inside the prices. The name and the rate are omitted\nfor an order that records none, which is every order from a site that\ncharges no tax.\n\nTaxIncluded is not a display nicety: an included tax is a BREAKDOWN of\nTotalCents rather than a term added to it, so a shopper's own order\nhistory cannot lay the numbers out correctly without it. ABSENT means\nfalse: taxCents is added on top.",
         "type": "boolean"
       },
       "taxLabel": {
         "type": "string"
       },
+      "taxRateBps": {
+        "description": "TaxRateBps is the rate in basis points (1000 is 10%) as charged on this\norder. When shippingTaxCents is present it is the delivery fee's rate. A\nline's own rate is on the line.",
+        "type": "integer"
+      },
       "totalCents": {
+        "description": "TotalCents = max(0, subtotalCents - discountCents + shippingCents +\n(taxIncluded ? 0 : taxCents)). A gift card is a payment and does not lower it.",
         "type": "integer"
       },
       "updatedAt": {
@@ -44006,6 +44023,13 @@ export const API_DEFINITIONS: Record<string, unknown> = {
       },
       "sku": {
         "type": "string"
+      },
+      "taxCents": {
+        "type": "integer"
+      },
+      "taxRateBps": {
+        "description": "TaxRateBps and TaxCents are this line's rate in basis points and its share\nof the order's taxCents. Both are present on every line or on none: 0 is a\nline without tax, ABSENT is an order that does not record tax by line.",
+        "type": "integer"
       },
       "totalCents": {
         "type": "integer"
