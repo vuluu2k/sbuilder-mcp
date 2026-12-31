@@ -1,6 +1,6 @@
 /**
- * A shop's address can be a PATH on one shared host (`https://shops.example/<slug>`),
- * not only a host of its own. Two facts follow, and both live here.
+ * A shop's free address is a PATH on one shared host (`https://shops.example/<slug>`);
+ * only an own domain is a host of its own. Two facts follow, and both live here.
  */
 
 /**
@@ -16,7 +16,7 @@ export function shopAddress(previewLink: string): string {
 /**
  * On the shared host with no domain of its own: the platform writes the preview
  * link by the same rule as the public address (`absoluteOrigin`: own primary
- * domain, else shared path, else sub-domain), and only the shared one has a path.
+ * domain, else the path on the shared host), and only the shared one has a path.
  * A stack with no base domain sends a root-relative link, which has none.
  */
 export function onSharedHost(previewLink: string): boolean {

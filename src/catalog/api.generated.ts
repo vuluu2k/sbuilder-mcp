@@ -38717,7 +38717,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         }
       },
       "baseDomain": {
-        "description": "BaseDomain is the storefront base domain (public origin = slug.baseDomain).",
+        "description": "BaseDomain is the storefront base domain (public origin = baseDomain/slug).",
         "type": "string"
       },
       "codeFiles": {
@@ -38787,7 +38787,7 @@ export const API_DEFINITIONS: Record<string, unknown> = {
         "$ref": "#/definitions/github_com_webbuilder_server_internal_renderctx.PageIn"
       },
       "primaryDomain": {
-        "description": "PrimaryDomain is the site's verified primary custom domain (bare host,\ne.g. \"shop.example.com\"): canonical, og:url and hreflang are built on it\ninstead of slug.baseDomain, and the request is served on it.",
+        "description": "PrimaryDomain is the site's verified primary custom domain (bare host,\ne.g. \"shop.example.com\"): canonical, og:url and hreflang are built on it\ninstead of baseDomain/slug, and the request is served on it.",
         "type": "string"
       },
       "quickViews": {

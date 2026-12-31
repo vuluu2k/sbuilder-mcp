@@ -9,7 +9,7 @@ export const SHAPE_SOURCE = {
   "fromHandlers": 378,
   "fromSwaggerOnly": 15,
   "withReadOnly": 31,
-  "structsRead": 4497
+  "structsRead": 4503
 } as const;
 
 export const REQUEST_SHAPES: Record<string, RequestShape> = {
@@ -5899,6 +5899,11 @@ export const REQUEST_SHAPES: Record<string, RequestShape> = {
       {
         "name": "name",
         "type": "string"
+      },
+      {
+        "name": "refuseCode",
+        "type": "boolean",
+        "note": "RefuseCode asks that a picture that is mostly a QR code not be stored: a clone of someone else's page."
       }
     ],
     "source": "go",
