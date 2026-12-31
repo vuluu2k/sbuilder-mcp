@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.154.0] - 2026-12-31
+
+### Changed
+- The bundled platform catalog is regenerated from web_builder v1.0.603, where `sb_api_find` now lists an optional `refuseCode` field for uploading media from a URL, which asks the platform not to store a picture that is mostly a QR code.
+
 ## [0.153.0] - 2026-12-31
 
 ### Internal
