@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.153.0] - 2026-12-31
+
+### Internal
+- The bundled platform catalog is regenerated from web_builder v1.0.586, adding order response fields for gift card, delivery and tax amounts, with no change to what any tool returns.
+
 ## [0.152.0] - 2026-12-30
 
 ### Changed

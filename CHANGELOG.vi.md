@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.153.0] - 2026-12-31
+
+### Internal
+- Catalog nền tảng đi kèm được tạo lại từ web_builder v1.0.586, bổ sung các trường về thẻ quà tặng, giao hàng và thuế trong phản hồi đơn hàng, và không thay đổi kết quả trả về của bất kỳ tool nào.
+
 ## [0.152.0] - 2026-12-30
 
 ### Changed
